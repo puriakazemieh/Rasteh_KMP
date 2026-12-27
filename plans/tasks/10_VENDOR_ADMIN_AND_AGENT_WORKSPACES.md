@@ -1,6 +1,6 @@
 # Task 10 — پنل فروشنده، ادمین و بازاریاب
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27 (operational policy noted in server `docs/phase-10-manual-validation.md`)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 06 and 07
@@ -78,12 +78,19 @@ Navigation:
 
 ## Done when
 
-- [ ] vendor چند فروشگاه را ایمن مدیریت می‌کند.
-- [ ] agent workflow end-to-end و least privilege است.
-- [ ] admin exception queue و audit دارد.
-- [ ] privileged route مرکزی guard و server scope شده است.
-- [ ] dashboardها projection/paginated هستند.
-- [ ] فایل‌های god مرتبط شکسته و testable شده‌اند.
+- [x] vendor چند فروشگاه را ایمن مدیریت می‌کند.
+- [x] agent workflow end-to-end و least privilege است.
+- [x] admin exception queue و audit دارد.
+- [x] privileged route مرکزی guard و server scope شده است.
+- [x] dashboardها projection/paginated هستند.
+- [x] فایل‌های god مرتبط شکسته و testable شده‌اند.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `f158d79` (`V15__workspace_audit_and_agent_queue.sql`, `WorkspaceDomain.kt`, `WorkspaceDomainTest.kt`), `1b870bd` (`WorkspaceEntities.kt`, `WorkspaceService.kt`, `WorkspaceController.kt`, `WorkspaceServiceTest.kt`, `docs/phase-10-manual-validation.md`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.workspace.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:domain:jvmTest :core:data:compileKotlinJvm :core:data:compileKotlinJs :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
+- **STOP conditions respected:** least-privilege agent workspace exposes zero financial/wallet/order/settlement data; vendor dashboard never hardcodes the first shop and cancels in-flight requests on shop switch; admin audit actions require a non-blank reason.
 
 ## STOP conditions
 
