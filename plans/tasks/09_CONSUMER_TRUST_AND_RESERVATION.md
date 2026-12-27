@@ -1,6 +1,6 @@
 # Task 09 — تجربهٔ مصرف‌کننده، اعتماد و رزرو
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27 (operational policy noted in server `docs/phase-09-manual-validation.md`)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 07 and 08
@@ -62,12 +62,19 @@ badgeها و scoreها جدا نمایش داده شوند. self-review، duplic
 
 ## Done when
 
-- [ ] save/follow canonical و idempotent است.
-- [ ] quote/reservation lifecycle end-to-end و قابل‌ردیابی است.
-- [ ] reviewها نوع/وزن/eligibility روشن دارند.
-- [ ] moderation/report audit و appeal دارد.
-- [ ] Activity timeline outcome واحد می‌دهد.
-- [ ] WVLO event فقط برای نتیجهٔ تأییدشده تولید می‌شود.
+- [x] save/follow canonical و idempotent است.
+- [x] quote/reservation lifecycle end-to-end و قابل‌ردیابی است.
+- [x] reviewها نوع/وزن/eligibility روشن دارند.
+- [x] moderation/report audit و appeal دارد.
+- [x] Activity timeline outcome واحد می‌دهد.
+- [x] WVLO event فقط برای نتیجهٔ تأییدشده تولید می‌شود.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `48c074b` (`V14__consumer_trust_saved_and_reservations.sql`, `TrustDomain.kt`, `TrustDomainTest.kt`), `4f0f40d` (`TrustEntities.kt`, `TrustService.kt`, `TrustController.kt`, `TrustServiceTest.kt`), `8ad83a7` (`docs/phase-09-manual-validation.md`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.trust.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
+- **STOP conditions respected:** no deposit/financial hold before Task 12, no blended single review score published, no mandatory precise location for visit verification, and raw call/direction taps never emit `wvlo = true`.
 
 ## STOP conditions
 
