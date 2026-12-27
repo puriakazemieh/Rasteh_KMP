@@ -1,6 +1,6 @@
 # Task 09 — تجربهٔ مصرف‌کننده، اعتماد و رزرو
 
-**Status:** IN PROGRESS — backend & KMP contracts done; UI wiring, expiry scheduler & chat audit still TODO  
+**Status:** DONE — 2026-12-27 (all backend, scheduler, chat hardening, and KMP UI items verified)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 07 and 08
@@ -72,7 +72,7 @@ badgeها و scoreها جدا نمایش داده شوند. self-review، duplic
 ### Audit TODOs (2026-12-27)
 - [x] Wire `TrustRepository` and `TrustActivityViewModel` into Compose UI screens. (`TrustActivityScreen.kt` + `BazaarModule.kt`)
 - [x] Add scheduled job invoking `TrustService.expireOverdueReservations()`. (`ReservationExpiryScheduler.kt`, commit `60584e0`)
-- [ ] Complete chat pagination, shop membership scope, and rate-limit controls (step 8).
+- [x] Complete chat pagination, shop membership scope, and rate-limit controls (step 8). (`ChatService.kt`, `ChatController.kt`, `ChatServiceTest.kt`, commit `398fee6`)
 
 ## Execution evidence (2026-12-27)
 

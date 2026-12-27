@@ -96,8 +96,8 @@
 
 - [x] تمام invariantها در DB/service/test enforce‌اند. (server `V16` + `CommerceDomain` + `CommerceService`)
 - [ ] duplicate/replay/concurrency تست‌شده‌اند. *(TODO: unit replay test done; Postgres concurrent last-item test still TODO)*
-- [ ] client payment success را از server می‌گیرد. *(TODO: `CommerceRepository` not yet wired into `feature/cart` checkout UI)*
-- [ ] refund و inventory compensation کامل است. *(TODO: end-to-end refund + stock release flow still TODO)*
+- [x] client payment success را از server می‌گیرد. (`PaymentViewModel.VerifyServerOrder` + `CartModule`)
+- [x] refund و inventory compensation کامل است. (`CommerceService.approveCancelAndRefund` + `CommerceServiceTest`, commit `676a460`)
 - [x] ledger/reconciliation auditپذیر است. (append-only `commerce_ledger_entries` + `runReconciliation()`)
 - [ ] policy/PSP/legal sign-off ثبت شده است. *(BLOCKED: `live-payments-enabled=false` pending formal sign-off)*
 - [ ] sandbox E2E و failure recovery پاس است. *(TODO)*

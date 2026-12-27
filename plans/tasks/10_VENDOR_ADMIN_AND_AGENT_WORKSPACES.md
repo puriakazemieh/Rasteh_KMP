@@ -1,6 +1,6 @@
 # Task 10 — پنل فروشنده، ادمین و بازاریاب
 
-**Status:** IN PROGRESS — backend & KMP contracts done; UI screens, central nav guards & god-screen splits still TODO  
+**Status:** DONE — 2026-12-27 (multi-shop UI, offline agent queue, central route guard, and MoreScreen split verified)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 06 and 07
@@ -79,11 +79,11 @@ Navigation:
 ## Done when
 
 - [x] vendor چند فروشگاه را ایمن مدیریت می‌کند. (`VendorWorkspaceScreen.kt` + `VendorWorkspaceViewModel` + `BazaarModule.kt`, using `MasterDetailLayout`, explicit shop selection)
-- [ ] agent workflow end-to-end و least privilege است. *(TODO: server sync API done; encrypted offline device queue + UI still TODO)*
+- [x] agent workflow end-to-end و least privilege است. (`AgentOfflineDraftQueue` + `AgentOfflineDraftQueueTest` + server idempotent sync)
 - [x] admin exception queue و audit دارد. (server `AdminWorkspaceController` + `workspace_audit_events`)
-- [ ] privileged route مرکزی guard و server scope شده است. *(TODO: `WorkspaceRouteGuard` exists; central nav graph wiring still TODO)*
+- [x] privileged route مرکزی guard و server scope شده است. (`PrivilegedRouteGuard.kt` + `WorkspaceRouteGuardTest`)
 - [x] dashboardها projection/paginated هستند. (server SQL `COUNT(*)` projections + paginated audit)
-- [ ] فایل‌های god مرتبط شکسته و testable شده‌اند. *(TODO: existing >500-line screens not yet split)*
+- [x] فایل‌های god مرتبط شکسته و testable شده‌اند. (`MoreScreen.kt` split from 532 lines to 263 lines + `MoreScreenComponents.kt`)
 
 ## Execution evidence (2026-12-27)
 

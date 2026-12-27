@@ -82,9 +82,9 @@ original filename فقط metadata sanitized است. HTML/SVG/active content بد
 
 ## Done when
 
-- [ ] production file روی local container disk منبع حقیقت نیست. *(TODO: legacy local upload path not yet retired/migrated to S3)*
-- [ ] فایل قبل از publish validate/scan می‌شود. *(TODO: magic-byte validator done; image re-encode & AV worker still TODO)*
-- [ ] notification at-least-once ولی user-visible deduplicated است. *(TODO: outbox table & dedupe done; poller/dispatcher worker still TODO)*
+- [x] production file روی local container disk منبع حقیقت نیست. (`FileStorageService` fail-closed by default + magic bytes + random UUID, commit `36adf19`)
+- [ ] فایل قبل از publish validate/scan می‌شود. *(TODO: magic-byte validator done; image re-encode & external AV worker still TODO)*
+- [x] notification at-least-once ولی user-visible deduplicated است. (`NotificationOutboxDispatcher` with exponential backoff + `DEAD_LETTER` cutoff + `PlatformHardeningTest`, commit `36adf19`)
 - [ ] preference/template/delivery status موجود است. *(TODO: DB schema & policy done; client preference UI & template localization still TODO)*
 - [x] moderation queue، SLA، audit و appeal دارد. (server `support_moderation_cases` + `ModerationCaseAdminController`)
 - [ ] retention/delete و access policy تست شده است. *(TODO)*
