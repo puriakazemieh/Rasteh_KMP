@@ -77,6 +77,14 @@ import com.kazemieh.data.meetup.SafeMeetupRepositoryImpl
 import com.kazemieh.domain.meetup.SafeMeetupRepository
 import com.kazemieh.data.waitlist.WaitlistRepositoryImpl
 import com.kazemieh.domain.waitlist.WaitlistRepository
+import com.kazemieh.data.substitution.SubstitutionRepositoryImpl
+import com.kazemieh.domain.substitution.SubstitutionRepository
+import com.kazemieh.data.neighborhood.NeighborhoodRepositoryImpl
+import com.kazemieh.domain.neighborhood.NeighborhoodRepository
+import com.kazemieh.data.surplus.SurplusBagRepositoryImpl
+import com.kazemieh.domain.surplus.SurplusBagRepository
+import com.kazemieh.data.wholesale.WholesaleRepositoryImpl
+import com.kazemieh.domain.wholesale.WholesaleRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -251,6 +259,22 @@ val dataModule = module {
 
     single<WaitlistRepository> {
         WaitlistRepositoryImpl(get())
+    }
+
+    single<SubstitutionRepository> {
+        SubstitutionRepositoryImpl(get())
+    }
+
+    single<NeighborhoodRepository> {
+        NeighborhoodRepositoryImpl(get())
+    }
+
+    single<SurplusBagRepository> {
+        SurplusBagRepositoryImpl(get())
+    }
+
+    single<WholesaleRepository> {
+        WholesaleRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {

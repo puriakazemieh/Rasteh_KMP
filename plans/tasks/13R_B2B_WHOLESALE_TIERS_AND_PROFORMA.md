@@ -1,6 +1,6 @@
 # Task 13R — عمده‌فروشی B2B، نرخ پلکانی (MOQ) و پیش‌فاکتور رسمی
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 07, 10, 13B  
 **Benchmark Sources:** Faire (US B2B Wholesale), بازارهای عمده‌فروشی ایران (بازار بزرگ، لاله‌زار، چارسو، صالح‌آباد)
@@ -30,9 +30,14 @@
 
 ## Done when
 
-- [ ] قیمت‌گذاری پلکانی عمده (MOQ) با صحت ریاضی `Long IRR` پیاده و تست شده است.
-- [ ] صدور و مدیریت چرخهٔ حیات پیش‌فاکتور رسمی B2B با انقضای زمان‌دار کار می‌کند.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] قیمت‌گذاری پلکانی عمده (MOQ) با صحت ریاضی `Long IRR` پیاده و تست شده است.
+- [x] صدور و مدیریت چرخهٔ حیات پیش‌فاکتور رسمی B2B با انقضای زمان‌دار کار می‌کند.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `10e0b04`): `V35__b2b_wholesale_tiers_and_proforma.sql`, `WholesaleDomain.kt`, `WholesaleEntities.kt`, `WholesaleService.kt`, `WholesaleController.kt`, `WholesaleTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `WholesaleModels.kt`, `WholesaleApi.kt`, `WholesaleRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 

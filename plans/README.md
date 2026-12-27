@@ -74,10 +74,10 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 13L | [نقد و بررسی تأییدشده و پرسش‌وپاسخ عمومی مغازه و کالا](./tasks/13L_VERIFIED_REVIEWS_AND_PUBLIC_QA.md) | 09،13،13H | نقد تأییدشده معامله/مراجعه + Q&A رسمی (Check24.de / Google Q&A) |
 | [x] | 13M | [نقاط تحویل امن بازار/پاساژ و چک‌لیست ملاقات حضوری](./tasks/13M_SAFE_MEETUP_SPOTS_AND_HANDOVER.md) | 06،09،13F | نقاط تحویل امن پاساژ + قرار حضوری (OfferUp / Kleinanzeigen) |
 | [x] | 13N | [صف زندهٔ مغازه (Waitlist) و پیشنهادهای Check-In حضوری](./tasks/13N_SHOP_WAITLIST_AND_CHECKIN_OFFERS.md) | 06،09،13D | صف نوبت زنده + پیشنهاد Check-In با QR (Yelp / Thumbtack) |
-| [ ] | 13O | [جایگزین هوشمند کالای ناموجود با تأیید زمان‌دار خریدار](./tasks/13O_SMART_OOS_SUBSTITUTION_WORKFLOW.md) | 09،12،13I | جایگزینی شفاف بدون افزایش قیمت خودسرانه (Instacart / دیجی‌کالا جت) |
-| [ ] | 13P | [حلقهٔ محله‌ای تأییدشده و منتخب همسایه‌ها](./tasks/13P_NEIGHBORHOOD_CIRCLES_AND_LOCAL_FAVES.md) | 06،13D،13H | حلقه محله‌ای و رأی فصلی ضدتقلب (Nebenan.de / Nextdoor) |
-| [ ] | 13Q | [بسته‌های مازاد و حراج پایان روز محلی](./tasks/13Q_SURPLUS_BAGS_AND_LOCAL_CLEARANCE.md) | 06،09،13A،13J | بسته مازاد/ته‌انباری با پنجره تحویل (Too Good To Go / تخفیفان) |
-| [ ] | 13R | [عمده‌فروشی B2B، نرخ پلکانی (MOQ) و پیش‌فاکتور رسمی](./tasks/13R_B2B_WHOLESALE_TIERS_AND_PROFORMA.md) | 07،10،13B | نرخ پلکانی MOQ و پیش‌فاکتور رسمی بازار عمده (Faire / لاله‌زار) |
+| [x] | 13O | [جایگزین هوشمند کالای ناموجود با تأیید زمان‌دار خریدار](./tasks/13O_SMART_OOS_SUBSTITUTION_WORKFLOW.md) | 09،12،13I | جایگزینی شفاف بدون افزایش قیمت خودسرانه (Instacart / دیجی‌کالا جت) |
+| [x] | 13P | [حلقهٔ محله‌ای تأییدشده و منتخب همسایه‌ها](./tasks/13P_NEIGHBORHOOD_CIRCLES_AND_LOCAL_FAVES.md) | 06،13D،13H | حلقه محله‌ای و رأی فصلی ضدتقلب (Nebenan.de / Nextdoor) |
+| [x] | 13Q | [بسته‌های مازاد و حراج پایان روز محلی](./tasks/13Q_SURPLUS_BAGS_AND_LOCAL_CLEARANCE.md) | 06،09،13A،13J | بسته مازاد/ته‌انباری با پنجره تحویل (Too Good To Go / تخفیفان) |
+| [x] | 13R | [عمده‌فروشی B2B، نرخ پلکانی (MOQ) و پیش‌فاکتور رسمی](./tasks/13R_B2B_WHOLESALE_TIERS_AND_PROFORMA.md) | 07،10،13B | نرخ پلکانی MOQ و پیش‌فاکتور رسمی بازار عمده (Faire / لاله‌زار) |
 | [ ] | 13S | [باشگاه وفاداری محله‌ای، کارت مهر دیجیتال و معرفی همسایه](./tasks/13S_LOCAL_LOYALTY_STAMP_CARDS_AND_REFERRALS.md) | 09،13N | کارت مهر دیجیتال غیرپولی + معرفی ضدتقلب (Square/Yelp / باسلام) |
 | [ ] | 13T | [ابزارهای چت تجاری، کارت آفر درون‌چت و پاسخ خودکار](./tasks/13T_STRUCTURED_COMMERCE_CHAT_AND_AUTOMATION.md) | 09،13D،13F | پاسخ آماده، Auto-Away تهران و کارت آفر چت (Kleinanzeigen / باسلام) |
 | [ ] | 13U | [رادار تقاضای بی‌پاسخ و هوش رقابت قیمتی فروشنده](./tasks/13U_MERCHANT_DEMAND_RADAR_AND_PRICE_BENCHMARK.md) | 08،10،13A | تقاضای بی‌پاسخ محلی با k-anonymity (Google LIA / idealo) |

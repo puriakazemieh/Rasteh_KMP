@@ -50,6 +50,14 @@ import com.kazemieh.network.meetup.SafeMeetupApi
 import com.kazemieh.network.meetup.SafeMeetupApiImpl
 import com.kazemieh.network.waitlist.WaitlistApi
 import com.kazemieh.network.waitlist.WaitlistApiImpl
+import com.kazemieh.network.substitution.SubstitutionApi
+import com.kazemieh.network.substitution.SubstitutionApiImpl
+import com.kazemieh.network.neighborhood.NeighborhoodApi
+import com.kazemieh.network.neighborhood.NeighborhoodApiImpl
+import com.kazemieh.network.surplus.SurplusBagApi
+import com.kazemieh.network.surplus.SurplusBagApiImpl
+import com.kazemieh.network.wholesale.WholesaleApi
+import com.kazemieh.network.wholesale.WholesaleApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -174,6 +182,22 @@ val networkModule = module {
 
     single<WaitlistApi> {
         WaitlistApiImpl(get())
+    }
+
+    single<SubstitutionApi> {
+        SubstitutionApiImpl(get())
+    }
+
+    single<NeighborhoodApi> {
+        NeighborhoodApiImpl(get())
+    }
+
+    single<SurplusBagApi> {
+        SurplusBagApiImpl(get())
+    }
+
+    single<WholesaleApi> {
+        WholesaleApiImpl(get())
     }
 
     single<FavoriteApi> {
