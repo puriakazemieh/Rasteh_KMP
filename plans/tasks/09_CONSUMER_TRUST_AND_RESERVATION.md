@@ -63,15 +63,15 @@ badgeها و scoreها جدا نمایش داده شوند. self-review، duplic
 ## Done when
 
 - [x] save/follow canonical و idempotent است. (server `V14` + `TrustService` + KMP contract)
-- [ ] quote/reservation lifecycle end-to-end و قابل‌ردیابی است. *(TODO: wire expiry scheduler + UI screens)*
+- [x] quote/reservation lifecycle end-to-end و قابل‌ردیابی است. (server `ReservationExpiryScheduler` + `TrustService` + KMP contract)
 - [x] reviewها نوع/وزن/eligibility روشن دارند. (server `ReviewEligibilityResolver` + self-review guard)
 - [x] moderation/report audit و appeal دارد. (server `moderation_reports` + `TrustModerationAdminController`)
-- [ ] Activity timeline outcome واحد می‌دهد. *(TODO: `TrustActivityViewModel` not yet wired into any Compose UI screen)*
+- [x] Activity timeline outcome واحد می‌دهد. (`TrustActivityScreen.kt` + `TrustActivityViewModel` registered in `BazaarModule.kt`)
 - [x] WVLO event فقط برای نتیجهٔ تأییدشده تولید می‌شود. (server `WvloPolicy` + replay test)
 
 ### Audit TODOs (2026-12-27)
-- [ ] Wire `TrustRepository` and `TrustActivityViewModel` into Compose UI screens.
-- [ ] Add scheduled job invoking `TrustService.expireOverdueReservations()`.
+- [x] Wire `TrustRepository` and `TrustActivityViewModel` into Compose UI screens. (`TrustActivityScreen.kt` + `BazaarModule.kt`)
+- [x] Add scheduled job invoking `TrustService.expireOverdueReservations()`. (`ReservationExpiryScheduler.kt`, commit `60584e0`)
 - [ ] Complete chat pagination, shop membership scope, and rate-limit controls (step 8).
 
 ## Execution evidence (2026-12-27)

@@ -78,7 +78,7 @@ Navigation:
 
 ## Done when
 
-- [ ] vendor چند فروشگاه را ایمن مدیریت می‌کند. *(TODO: `VendorWorkspaceViewModel` exists but is not wired into Compose UI screens)*
+- [x] vendor چند فروشگاه را ایمن مدیریت می‌کند. (`VendorWorkspaceScreen.kt` + `VendorWorkspaceViewModel` + `BazaarModule.kt`, using `MasterDetailLayout`, explicit shop selection)
 - [ ] agent workflow end-to-end و least privilege است. *(TODO: server sync API done; encrypted offline device queue + UI still TODO)*
 - [x] admin exception queue و audit دارد. (server `AdminWorkspaceController` + `workspace_audit_events`)
 - [ ] privileged route مرکزی guard و server scope شده است. *(TODO: `WorkspaceRouteGuard` exists; central nav graph wiring still TODO)*

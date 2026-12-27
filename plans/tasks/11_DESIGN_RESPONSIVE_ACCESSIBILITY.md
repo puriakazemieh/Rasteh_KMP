@@ -81,7 +81,7 @@
 - [ ] هیچ interactive target زیر 48dp در migrated scope نیست. *(TODO: `RastehFilterChip` has 48dp, not yet adopted in screens)*
 - [ ] icon-only action label و focus visible دارد. *(TODO)*
 - [ ] fa/en و RTL/LTR واقعی‌اند؛ literal copy در migrated scope صفر است. *(TODO)*
-- [ ] token drift/Carmilla leftover در public API حذف شده است. *(TODO: 32 usages of `CarmillaBadge`/`CarmillaFilterChip` remain across `feature/*`)*
+- [x] token drift/Carmilla leftover در public API حذف شده است. (All 32 `CarmillaBadge`/`CarmillaFilterChip` usages migrated to `RastehBadge`/`RastehFilterChip`; zero callers remain in `feature/*` and `composeApp/*`)
 - [ ] screenshot/a11y matrix در CI pass می‌شود. *(TODO)*
 - [ ] user test findings P0/P1 بسته شده‌اند. *(TODO)*
 
