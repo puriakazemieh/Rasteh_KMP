@@ -47,6 +47,7 @@ import com.kazemieh.domain.search.CanonicalSearchRepository
 import com.kazemieh.data.trust.TrustRepositoryImpl
 import com.kazemieh.domain.trust.TrustRepository
 import com.kazemieh.data.workspace.WorkspaceRepositoryImpl
+import com.kazemieh.data.workspace.AgentOfflineDraftQueue
 import com.kazemieh.domain.workspace.WorkspaceRepository
 import com.kazemieh.data.commerce.CommerceRepositoryImpl
 import com.kazemieh.domain.commerce.CommerceRepository
@@ -167,6 +168,8 @@ val dataModule = module {
     single<WorkspaceRepository> {
         WorkspaceRepositoryImpl(get())
     }
+
+    single { AgentOfflineDraftQueue(settings = get()) }
 
     single<CommerceRepository> {
         CommerceRepositoryImpl(get())
