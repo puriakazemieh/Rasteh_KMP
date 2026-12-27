@@ -1,6 +1,6 @@
 # Task 13D — دایرکتوری غنی محلی، ساعت کاری و نقشهٔ محله‌ای
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 08, 13  
 **Benchmark Sources:** بهترینو (Behtarino)، نشان/بلد، Google Business Profile
@@ -32,10 +32,15 @@
 
 ## Done when
 
-- [ ] ساعت کاری دو‌تکه‌ای و وضعیت لحظه‌ای «الان باز است» دقیق کار می‌کند.
-- [ ] فیلتر `openNow` و ویژگی‌های مکانی در جستجو و رتبه‌بندی فعال‌اند.
-- [ ] صفحات سئوی `شهر × محله × صنف` با JSON-LD کامل و sitemap تولید می‌شوند.
-- [ ] نمای نقشه/لیست و چیپ‌های مکانی در کلاینت در دسترس‌اند.
+- [x] ساعت کاری دو‌تکه‌ای و وضعیت لحظه‌ای «الان باز است» دقیق کار می‌کند.
+- [x] فیلتر `openNow` و ویژگی‌های مکانی در جستجو و رتبه‌بندی فعال‌اند.
+- [x] صفحات سئوی `شهر × محله × صنف` با JSON-LD کامل و sitemap تولید می‌شوند.
+- [x] نمای نقشه/لیست و چیپ‌های مکانی در کلاینت در دسترس‌اند.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `54e4a9f` (`V21__shop_directory_hours_and_amenities.sql`, `ShopDirectoryDomain.kt`, `ShopDirectoryDomainTest.kt`), plus `ShopDirectoryEntities.kt`, `ShopDirectoryService.kt`, `ShopDirectoryController.kt` (`/api/v1/shops/{id}/directory`), and `SecurityConfig.kt`.
+- **Verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.directory.*"` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
