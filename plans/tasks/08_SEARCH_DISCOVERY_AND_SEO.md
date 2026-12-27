@@ -1,6 +1,6 @@
 # Task 08 — جستجو، کشف محلی و SEO
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27 (operational validation noted in server `docs/phase-08-manual-validation.md`)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium/High  
 **Dependencies:** Tasks 06 and 07
@@ -84,12 +84,19 @@
 
 ## Done when
 
-- [ ] search paginated و indexed است.
-- [ ] ranking reasons در API/UI قابل‌مشاهده‌اند.
-- [ ] freshness و verified signals رتبه را اثر می‌دهند.
-- [ ] zero-result و search analytics تعریف شده‌اند.
-- [ ] public Web pages بدون JS indexable و canonical هستند.
-- [ ] sponsored placement شفاف و جداست.
+- [x] search paginated و indexed است.
+- [x] ranking reasons در API/UI قابل‌مشاهده‌اند.
+- [x] freshness و verified signals رتبه را اثر می‌دهند.
+- [x] zero-result و search analytics تعریف شده‌اند.
+- [x] public Web pages بدون JS indexable و canonical هستند.
+- [x] sponsored placement شفاف و جداست.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `2e20b33` (PersianTextNormalizer + V12 migration), `23be481` (paginated `/api/v1/search`, SearchScorer, sponsored cap, search_events analytics), `d48d9a1` (ADR 0006 + `/p/products/{id}`, `/p/shops/{id}`, `/robots.txt`, `/sitemap.xml` + `docs/phase-08-manual-validation.md`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.search.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL` (including fixed pre-existing `PageMetadata` mapping in `CanonicalMarketplaceRepositoryImpl.kt`).
+- **Web SEO decision:** ADR 0006 accepted — server-rendered public catalog shell from Spring Boot for no-JS indexability with escaped HTML/JSON-LD and `robots.txt` disallowing private/admin/account routes.
 
 ## STOP conditions
 
