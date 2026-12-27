@@ -16,6 +16,8 @@ import com.kazemieh.network.catalog.InteractionApi as CatalogInteractionApi
 import com.kazemieh.network.catalog.InteractionApiImpl as CatalogInteractionApiImpl
 import com.kazemieh.network.canonical.CanonicalMarketplaceApi
 import com.kazemieh.network.canonical.CanonicalMarketplaceApiImpl
+import com.kazemieh.network.search.CanonicalSearchApi
+import com.kazemieh.network.search.CanonicalSearchApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -72,6 +74,10 @@ val networkModule = module {
 
     single<CanonicalMarketplaceApi> {
         CanonicalMarketplaceApiImpl(get())
+    }
+
+    single<CanonicalSearchApi> {
+        CanonicalSearchApiImpl(get())
     }
 
     single<FavoriteApi> {
