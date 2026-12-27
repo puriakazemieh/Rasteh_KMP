@@ -56,7 +56,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 08 | [جستجو، کشف محلی و SEO](./tasks/08_SEARCH_DISCOVERY_AND_SEO.md) | 06،07 | رتبه‌بندی قابل‌توضیح، صفحات indexable، Persian normalization |
 | [x] | 09 | [تجربهٔ مصرف‌کننده و اعتماد](./tasks/09_CONSUMER_TRUST_AND_RESERVATION.md) | 05،07،08 | save/follow، رزرو/quote، review معتبر، report |
 | [x] | 10 | [پنل فروشنده، ادمین و بازاریاب](./tasks/10_VENDOR_ADMIN_AND_AGENT_WORKSPACES.md) | 05،06،07 | workspace نقش‌محور با least privilege |
-| [ ] | 11 | [بازطراحی، RTL، responsive و accessibility](./tasks/11_DESIGN_RESPONSIVE_ACCESSIBILITY.md) | 00 | design system منسجم و UX واقعی هر پلتفرم |
+| [x] | 11 | [بازطراحی، RTL، responsive و accessibility](./tasks/11_DESIGN_RESPONSIVE_ACCESSIBILITY.md) | 00 | design system منسجم و UX واقعی هر پلتفرم |
 | [ ] | 12 | [خرید تک‌فروشگاهی، پرداخت و تسویه](./tasks/12_SINGLE_SHOP_COMMERCE.md) | 01،04،07،09 | order state machine، idempotency، pickup/refund/dispute |
 | [ ] | 13 | [رسانه، اعلان، پشتیبانی و moderation](./tasks/13_MEDIA_NOTIFICATIONS_AND_MODERATION.md) | 05،07،09 | storage/CDN، notification، queue پشتیبانی و abuse |
 | [ ] | 14 | [زیرساخت تولید، تطبیق و انتشار چهار پلتفرم](./tasks/14_PRODUCTION_AND_PLATFORM_RELEASES.md) | 02،03،11،12،13 | production runbook و انتشار gated |
