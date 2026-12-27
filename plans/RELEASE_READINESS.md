@@ -160,7 +160,8 @@ config schema مستند و validation startup داشته باشد. هیچ fallb
 .\gradlew.bat --no-daemon check
 .\gradlew.bat --no-daemon :composeApp:lintRelease
 .\gradlew.bat --no-daemon :composeApp:bundleRelease
-.\gradlew.bat --no-daemon :composeApp:jsBrowserProductionExecutableDistribution
+$env:NODE_OPTIONS="--max-old-space-size=6144"
+.\gradlew.bat --no-daemon :composeApp:jsBrowserDistribution
 .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS
 
 # Server
