@@ -1,6 +1,6 @@
 # Task 13S — باشگاه وفاداری محله‌ای، کارت مهر دیجیتال و معرفی همسایه
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 09, 13N  
 **Benchmark Sources:** Square/Yelp Local Loyalty Stamp Cards, باسلام
@@ -32,9 +32,14 @@
 
 ## Done when
 
-- [ ] کارت مهر دیجیتال مغازه با دفترکل idempotent و بدون ریسک کیف‌پول پولی کار می‌کند.
-- [ ] مکانیزم معرفی همسایه با کنترل ضدتقلب تست شده است.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] کارت مهر دیجیتال مغازه با دفترکل idempotent و بدون ریسک کیف‌پول پولی کار می‌کند.
+- [x] مکانیزم معرفی همسایه با کنترل ضدتقلب تست شده است.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `53178fe`): `V36__local_loyalty_and_referrals.sql`, `LoyaltyEntities.kt`, `LoyaltyService.kt`, `LoyaltyController.kt`, `LoyaltyTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `LoyaltyModels.kt`, `LoyaltyApi.kt`, `LoyaltyRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
