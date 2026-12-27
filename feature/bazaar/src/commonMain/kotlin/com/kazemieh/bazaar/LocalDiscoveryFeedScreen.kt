@@ -1,0 +1,72 @@
+package com.kazemieh.bazaar
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.component.BadgeStyle
+import com.kazemieh.designsystem.component.RastehBadge
+import com.kazemieh.designsystem.minTouchTarget
+import com.kazemieh.designsystem.rastehHeading
+import com.kazemieh.domain.discovery.LocalFeedItem
+import com.kazemieh.domain.discovery.SavedSearch
+
+/** Saved searches & local discovery feed screen (Task 13E, inspired by Divar & Ring). */
+@Composable
+fun LocalDiscoveryFeedScreen(
+    savedSearches: List<SavedSearch>,
+    feedItems: List<LocalFeedItem>,
+    onDeleteSavedSearch: (String) -> Unit,
+    onOpenOffer: (LocalFeedItem) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "saved-title") {
+            Text("جستجوهای ذخیره‌شده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+        }
+        items(savedSearches, key = { "saved-${it.id}" }) { saved ->
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(saved.queryRaw, fontWeight = FontWeight.SemiBold, fontSize = FontSize.REGULAR)
+                        saved.maxPriceMinorUnits?.let {
+                            Text("سقف قیمت: ${RastehPriceFormatter.format(it)}", fontSize = FontSize.SMALL)
+                        }
+                    }
+                    TextButton(onClick = { onDeleteSavedSearch(saved.id) }, modifier = Modifier.minTouchTarget()) {
+                        Text("حذف", fontSize = FontSize.SMALL)
+                    }
+                }
+            }
+        }
+        item(key = "feed-title") {
+            Text("کشف محلی راسته", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+        }
+        items(feedItems, key = { "feed-${it.offerId}" }) { item ->
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), onClick = { onOpenOffer(item) }) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
+                        RastehBadge(item.saleMode, BadgeStyle.Rating)
+                    }
+                    Text(item.shopName, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    item.priceMinorUnits?.let { Text(RastehPriceFormatter.format(it, item.currency), fontWeight = FontWeight.SemiBold) }
+                }
+            }
+        }
+    }
+}
