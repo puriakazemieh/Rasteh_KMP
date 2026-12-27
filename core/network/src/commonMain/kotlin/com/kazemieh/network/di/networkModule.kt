@@ -18,6 +18,8 @@ import com.kazemieh.network.canonical.CanonicalMarketplaceApi
 import com.kazemieh.network.canonical.CanonicalMarketplaceApiImpl
 import com.kazemieh.network.search.CanonicalSearchApi
 import com.kazemieh.network.search.CanonicalSearchApiImpl
+import com.kazemieh.network.trust.TrustApi
+import com.kazemieh.network.trust.TrustApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -78,6 +80,10 @@ val networkModule = module {
 
     single<CanonicalSearchApi> {
         CanonicalSearchApiImpl(get())
+    }
+
+    single<TrustApi> {
+        TrustApiImpl(get())
     }
 
     single<FavoriteApi> {
