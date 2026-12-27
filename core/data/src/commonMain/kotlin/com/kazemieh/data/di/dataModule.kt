@@ -46,6 +46,8 @@ import com.kazemieh.data.search.CanonicalSearchRepositoryImpl
 import com.kazemieh.domain.search.CanonicalSearchRepository
 import com.kazemieh.data.trust.TrustRepositoryImpl
 import com.kazemieh.domain.trust.TrustRepository
+import com.kazemieh.data.workspace.WorkspaceRepositoryImpl
+import com.kazemieh.domain.workspace.WorkspaceRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -158,6 +160,10 @@ val dataModule = module {
 
     single<TrustRepository> {
         TrustRepositoryImpl(get())
+    }
+
+    single<WorkspaceRepository> {
+        WorkspaceRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {
