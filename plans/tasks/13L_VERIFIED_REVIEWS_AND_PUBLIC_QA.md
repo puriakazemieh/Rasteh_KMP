@@ -1,6 +1,6 @@
 # Task 13L — نقد و بررسی تأییدشده و پرسش‌وپاسخ عمومی مغازه و کالا
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 09, 13, 13H  
 **Benchmark Sources:** Check24.de (Geprüfte Bewertungen), Google Business Profile Q&A, Yelp
@@ -30,9 +30,14 @@
 
 ## Done when
 
-- [ ] نقدها با تفکیک `VERIFIED_PURCHASE` / `VERIFIED_VISIT` / `UNVERIFIED` و زیرمعیارهای شفاف ثبت و محاسبه می‌شوند.
-- [ ] پرسش‌وپاسخ عمومی با تفکیک پاسخ رسمی فروشنده کار می‌کند.
-- [ ] کلاینت KMP متصل و برای JVM و JS کامپایل شده است.
+- [x] نقدها با تفکیک `VERIFIED_PURCHASE` / `VERIFIED_VISIT` / `UNVERIFIED` و زیرمعیارهای شفاف ثبت و محاسبه می‌شوند.
+- [x] پرسش‌وپاسخ عمومی با تفکیک پاسخ رسمی فروشنده کار می‌کند.
+- [x] کلاینت KMP متصل و برای JVM و JS کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `40fd705`): `V29__verified_reviews_and_public_qa.sql`, `VerifiedReviewDomain.kt`, `VerifiedReviewEntities.kt`, `VerifiedReviewService.kt`, `VerifiedReviewController.kt`, `VerifiedReviewTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `VerifiedReviewModels.kt`, `VerifiedReviewApi.kt`, `VerifiedReviewRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
