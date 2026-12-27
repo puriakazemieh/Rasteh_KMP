@@ -1,6 +1,6 @@
 # Task 13A — هوش قیمت، مقایسهٔ چندفروشگاهی و تاریخچهٔ قیمت
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27  
 **Risk:** Medium  
 **Dependencies:** Tasks 07, 08, 13  
 **Benchmark Sources:** ترب (Torob)، ایمالز (Emalls)
@@ -35,10 +35,16 @@
 
 ## Done when
 
-- [ ] مقایسهٔ چندفروشگاهی با قیمت، فاصله و تازگی روی محصول مرجع کار می‌کند.
-- [ ] نمودار تاریخچهٔ قیمت ۳۰ و ۹۰ روزه با عدد صحیح `IRR` ارائه می‌شود.
-- [ ] هشدار افت قیمت به `notification_outbox` متصل و deduplicated است.
-- [ ] قیمت‌های غیرواقعی/فریبنده شناسایی و از برجسته‌سازی حذف می‌شوند.
+- [x] مقایسهٔ چندفروشگاهی با قیمت، فاصله و تازگی روی محصول مرجع کار می‌کند.
+- [x] نمودار تاریخچهٔ قیمت ۳۰ و ۹۰ روزه با عدد صحیح `IRR` ارائه می‌شود.
+- [x] هشدار افت قیمت به `notification_outbox` متصل و deduplicated است.
+- [x] قیمت‌های غیرواقعی/فریبنده شناسایی و از برجسته‌سازی حذف می‌شوند.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `80e3af6` (`V18__price_intelligence_and_alerts.sql`, `PriceIntelligenceDomain.kt`, `PriceIntelligenceDomainTest.kt`), `b1d31a0` (`PriceIntelligenceEntities.kt`, `PriceIntelligenceService.kt`, `PriceIntelligenceController.kt`, `SecurityConfig.kt`, `PriceIntelligenceServiceTest.kt`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.pricing.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
