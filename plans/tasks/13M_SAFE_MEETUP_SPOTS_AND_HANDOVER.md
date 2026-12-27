@@ -1,6 +1,6 @@
 # Task 13M — نقاط تحویل امن بازار/پاساژ و چک‌لیست ملاقات حضوری
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Low/Medium  
 **Dependencies:** Tasks 06, 09, 13F  
 **Benchmark Sources:** OfferUp (Community MeetUp Spots), Kleinanzeigen.de (Safe Handover)
@@ -29,9 +29,14 @@
 
 ## Done when
 
-- [ ] نقاط تحویل امن تأییدشده برای راسته‌ها و پاساژها قابل جستجو و انتخاب هستند.
-- [ ] ماشین حالت قرار ملاقات حضوری و چک‌لیست تحویل با تست کامل کار می‌کند.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] نقاط تحویل امن تأییدشده برای راسته‌ها و پاساژها قابل جستجو و انتخاب هستند.
+- [x] ماشین حالت قرار ملاقات حضوری و چک‌لیست تحویل با تست کامل کار می‌کند.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `a848a66`): `V30__safe_meetup_spots_and_handover.sql`, `SafeMeetupDomain.kt`, `SafeMeetupEntities.kt`, `SafeMeetupService.kt`, `SafeMeetupController.kt`, `SafeMeetupTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `SafeMeetupModels.kt`, `SafeMeetupApi.kt`, `SafeMeetupRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
