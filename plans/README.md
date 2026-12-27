@@ -68,7 +68,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 13F | [حریم خصوصی تماس، ضدکلاهبرداری چت و پرداخت امن](./tasks/13F_CHAT_PRIVACY_ANTI_SCAM_AND_SAFE_DEAL.md) | 09،12،13 | ضدکلاهبرداری چت، مسدودسازی، Safe Deal پارتنری (دیوار/شیپور) |
 | [x] | 13G | [اتصال خودکار فید فروشگاه/POS و ویترین حرفه‌ای](./tasks/13G_MERCHANT_FEED_SYNC_AND_STOREFRONT_PRO.md) | 07،10،13 | sync خودکار سایت/POS، کلکسیون، پورتفولیو، QR (ترب/شیپور/باسلام) |
 | [x] | 13H | [کارت امتیاز فروشنده، نشان‌های اعتماد و ضمانت](./tasks/13H_SELLER_SCORECARD_TRUST_AND_GUARANTEE.md) | 06،07،09،13 | Seller Scorecard واقعی، نشان‌های چندلایه، پیگیری شکایت (ترب/باسلام) |
-| [ ] | 13I | [لجستیک محلی همان‌روز و اتصال پیک همکار](./tasks/13I_LOCAL_LOGISTICS_PICKUP_AND_DISPATCH.md) | 06،09،12،13 | پیک محلی، بازه زمانی، POD یک‌بارمصرف، آداپتور پیک (شیپور/آچاره) |
+| [x] | 13I | [لجستیک محلی همان‌روز و اتصال پیک همکار](./tasks/13I_LOCAL_LOGISTICS_PICKUP_AND_DISPATCH.md) | 06،09،12،13 | پیک محلی، بازه زمانی، POD یک‌بارمصرف، آداپتور پیک (شیپور/آچاره) |
 | [ ] | 13J | [ابزارهای دیده‌شدن شفاف، تخفیف محلی و اکوسیستم پلاگین](./tasks/13J_PROMOTIONS_BOOSTS_AND_OPEN_ECOSYSTEM.md) | 08،10،12،13H | نردبان/تخفیف ضدتقلب + پلاگین «کنار راسته» (دیوار/شیپور/تخفیفان) |
 | [ ] | 14 | [زیرساخت تولید، تطبیق و انتشار چهار پلتفرم](./tasks/14_PRODUCTION_AND_PLATFORM_RELEASES.md) | 02،03،11،12،13،13A–13J | production runbook و انتشار gated |
 | [ ] | 15 | [پایلوت، analytics، رشد و درآمد](./tasks/15_PILOT_GROWTH_AND_MONETIZATION.md) | 08،09،10،14 | اجرای یک micro-cluster، WVLO و go/no-go |

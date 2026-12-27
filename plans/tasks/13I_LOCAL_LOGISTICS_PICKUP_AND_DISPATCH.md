@@ -1,6 +1,6 @@
 # Task 13I — لجستیک محلی همان‌روز و اتصال پیک همکار
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium/High  
 **Dependencies:** Tasks 06, 09, 12, 13  
 **Benchmark Sources:** شیپور (ارسال همکار)، آچاره (بازهٔ زمانی)، اسنپ‌باکس/الوپیک
@@ -32,9 +32,14 @@
 
 ## Done when
 
-- [ ] تحویل حضوری (Pickup) و ارسال محلی همان‌روز با هزینهٔ دقیق و بازهٔ زمانی پشتیبانی می‌شوند.
-- [ ] تأیید تحویل با کد یک‌بارمصرف و بدون امکان replay کار می‌کند.
-- [ ] آداپتور پیک همکار به‌صورت پلاگین fail-closed و با webhook idempotent آماده است.
+- [x] تحویل حضوری (Pickup) و ارسال محلی همان‌روز با هزینهٔ دقیق و بازهٔ زمانی پشتیبانی می‌شوند.
+- [x] تأیید تحویل با کد یک‌بارمصرف و بدون امکان replay کار می‌کند.
+- [x] آداپتور پیک همکار به‌صورت پلاگین fail-closed و با webhook idempotent آماده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `e4c045e`): `V26__local_logistics_and_dispatch.sql`, `LocalLogisticsDomain.kt`, `LocalLogisticsEntities.kt`, `LocalLogisticsService.kt`, `LocalLogisticsController.kt`, `app.logistics.partner-courier-enabled=false`, `LocalLogisticsTest.kt` (`.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.logistics.*"` -> `BUILD SUCCESSFUL`).
+- Client (`Rasteh_KMP`): `LocalLogisticsModels.kt`, `LocalLogisticsApi.kt`, `LocalLogisticsRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
