@@ -1,6 +1,6 @@
 # Task 13P — حلقهٔ محله‌ای تأییدشده و منتخب همسایه‌ها
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 13D, 13H  
 **Benchmark Sources:** Nebenan.de (Neighborhood Circles), Nextdoor (Neighborhood Faves)
@@ -31,9 +31,14 @@
 
 ## Done when
 
-- [ ] رأی‌گیری «منتخب همسایه‌ها» با محافظت ضدتقلب و رتبه‌بندی فصلی کار می‌کند.
-- [ ] اطلاعیه‌های محله‌ای بدون افشای PII کاربران ارائه می‌شوند.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] رأی‌گیری «منتخب همسایه‌ها» با محافظت ضدتقلب و رتبه‌بندی فصلی کار می‌کند.
+- [x] اطلاعیه‌های محله‌ای بدون افشای PII کاربران ارائه می‌شوند.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `7ecf7f5`): `V33__neighborhood_circles_and_local_faves.sql`, `NeighborhoodEntities.kt`, `NeighborhoodService.kt`, `NeighborhoodController.kt`, `NeighborhoodTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `NeighborhoodModels.kt`, `NeighborhoodApi.kt`, `NeighborhoodRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
