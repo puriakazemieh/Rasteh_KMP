@@ -1,6 +1,6 @@
 # Task 13J — ابزارهای دیده‌شدن شفاف، تخفیف محلی و اکوسیستم پلاگین
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 08, 10, 12, 13H  
 **Benchmark Sources:** دیوار (نردبان/فوری/کنار دیوار)، شیپور (ویتامین)، تخفیفان (تخفیف محلی)
@@ -37,9 +37,14 @@
 
 ## Done when
 
-- [ ] ابزارهای نردبان/تخفیف محلی فقط برای عرضهٔ تازه و تأییدشده و با برچسب شفاف فعال‌اند.
-- [ ] مکانیزم ضد تخفیف صوری با تاریخچهٔ قیمت (`13A`) کار می‌کند.
-- [ ] زیرساخت پلاگین («کنار راسته») با OAuth scoped، رضایت مالک، revocation و audit آماده است.
+- [x] ابزارهای نردبان/تخفیف محلی فقط برای عرضهٔ تازه و تأییدشده و با برچسب شفاف فعال‌اند.
+- [x] مکانیزم ضد تخفیف صوری با تاریخچهٔ قیمت (`13A`) کار می‌کند.
+- [x] زیرساخت پلاگین («کنار راسته») با OAuth scoped، رضایت مالک، revocation و audit آماده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `2b4d7aa`): `V27__promotions_and_kenar_rasteh.sql`, `EcosystemPromotionDomain.kt` (`PromotionEligibilityGuard`, `AntiFakeDiscountValidator`, `PartnerScopeGuard`), `EcosystemPromotionEntities.kt`, `EcosystemPromotionService.kt`, `EcosystemPromotionController.kt`, `EcosystemPromotionTest.kt` (`.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.ecosystem.*"` -> `BUILD SUCCESSFUL`).
+- Client (`Rasteh_KMP`): `EcosystemPromotionModels.kt`, `EcosystemPromotionApi.kt`, `EcosystemPromotionRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 

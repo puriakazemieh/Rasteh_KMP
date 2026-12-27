@@ -67,6 +67,8 @@ import com.kazemieh.data.scorecard.SellerScorecardRepositoryImpl
 import com.kazemieh.domain.scorecard.SellerScorecardRepository
 import com.kazemieh.data.logistics.LocalLogisticsRepositoryImpl
 import com.kazemieh.domain.logistics.LocalLogisticsRepository
+import com.kazemieh.data.ecosystem.EcosystemPromotionRepositoryImpl
+import com.kazemieh.domain.ecosystem.EcosystemPromotionRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -221,6 +223,10 @@ val dataModule = module {
 
     single<LocalLogisticsRepository> {
         LocalLogisticsRepositoryImpl(get())
+    }
+
+    single<EcosystemPromotionRepository> {
+        EcosystemPromotionRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {

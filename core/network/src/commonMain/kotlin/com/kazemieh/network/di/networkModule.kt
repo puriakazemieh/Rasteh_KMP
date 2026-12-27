@@ -40,6 +40,8 @@ import com.kazemieh.network.scorecard.SellerScorecardApi
 import com.kazemieh.network.scorecard.SellerScorecardApiImpl
 import com.kazemieh.network.logistics.LocalLogisticsApi
 import com.kazemieh.network.logistics.LocalLogisticsApiImpl
+import com.kazemieh.network.ecosystem.EcosystemPromotionApi
+import com.kazemieh.network.ecosystem.EcosystemPromotionApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -144,6 +146,10 @@ val networkModule = module {
 
     single<LocalLogisticsApi> {
         LocalLogisticsApiImpl(get())
+    }
+
+    single<EcosystemPromotionApi> {
+        EcosystemPromotionApiImpl(get())
     }
 
     single<FavoriteApi> {
