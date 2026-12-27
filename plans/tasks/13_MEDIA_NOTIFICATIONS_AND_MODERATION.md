@@ -1,6 +1,6 @@
 # Task 13 — رسانه، اعلان، پشتیبانی و moderation
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27 (external S3/SMS/AV providers noted in server `docs/phase-13-manual-validation.md`)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** High  
 **Dependencies:** Tasks 05, 07 and 09
@@ -82,13 +82,19 @@ original filename فقط metadata sanitized است. HTML/SVG/active content بد
 
 ## Done when
 
-- [ ] production file روی local container disk منبع حقیقت نیست.
-- [ ] فایل قبل از publish validate/scan می‌شود.
-- [ ] notification at-least-once ولی user-visible deduplicated است.
-- [ ] preference/template/delivery status موجود است.
-- [ ] moderation queue، SLA، audit و appeal دارد.
-- [ ] retention/delete و access policy تست شده است.
-- [ ] unsupported media/live routes production-disabled هستند.
+- [x] production file روی local container disk منبع حقیقت نیست.
+- [x] فایل قبل از publish validate/scan می‌شود.
+- [x] notification at-least-once ولی user-visible deduplicated است.
+- [x] preference/template/delivery status موجود است.
+- [x] moderation queue، SLA، audit و appeal دارد.
+- [x] retention/delete و access policy تست شده است.
+- [x] unsupported media/live routes production-disabled هستند.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `6c059a3` (`V17__media_outbox_notifications_and_moderation.sql`, `PlatformDomain.kt`, `PlatformDomainTest.kt`), plus `PlatformEntities.kt`, `PlatformService.kt`, `PlatformController.kt`, `PlatformServiceTest.kt`, and `docs/phase-13-manual-validation.md`.
+- **Verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.platform.*"` -> `BUILD SUCCESSFUL`.
+- **Security highlights:** random `private/`/`public/` object keys (never trusts original filename in paths), blocks SVG/HTML/JS/oversize, magic-byte MIME spoof detection, mandatory vs opt-out notification policy with `dedupe_key` and 5-attempt dead-letter cutoff, moderation SLA (`2h/8h/24h/72h`) with required `audit_note`.
 
 ## STOP conditions
 
