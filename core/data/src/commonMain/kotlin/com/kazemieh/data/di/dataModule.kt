@@ -61,6 +61,8 @@ import com.kazemieh.data.discovery.DiscoveryFeedRepositoryImpl
 import com.kazemieh.domain.discovery.DiscoveryFeedRepository
 import com.kazemieh.data.safety.ChatSafetyRepositoryImpl
 import com.kazemieh.domain.safety.ChatSafetyRepository
+import com.kazemieh.data.storefront.StorefrontFeedRepositoryImpl
+import com.kazemieh.domain.storefront.StorefrontFeedRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -203,6 +205,10 @@ val dataModule = module {
 
     single<ChatSafetyRepository> {
         ChatSafetyRepositoryImpl(get())
+    }
+
+    single<StorefrontFeedRepository> {
+        StorefrontFeedRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {

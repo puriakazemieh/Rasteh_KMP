@@ -1,6 +1,6 @@
 # Task 13G — اتصال خودکار فید فروشگاه/POS و ویترین حرفه‌ای
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 07, 10, 13  
 **Benchmark Sources:** ترب (اتصال خودکار سایت/فید)، شیپور (فروشگاه رسمی)، باسلام (غرفه و داستان)، سنجاق (نمونه‌کار)
@@ -33,9 +33,14 @@
 
 ## Done when
 
-- [ ] فروشگاه می‌تواند کاتالوگ و قیمت خود را از طریق فید/API به‌صورت خودکار و امن sync کند.
-- [ ] محافظت SSRF و scope تک‌فروشگاهی کلید API تست شده است.
-- [ ] ویترین حرفه‌ای شامل داستان، کلکسیون، نمونه‌کار و QR اختصاصی در دسترس است.
+- [x] فروشگاه می‌تواند کاتالوگ و قیمت خود را از طریق فید/API به‌صورت خودکار و امن sync کند.
+- [x] محافظت SSRF و scope تک‌فروشگاهی کلید API تست شده است.
+- [x] ویترین حرفه‌ای شامل داستان، کلکسیون، نمونه‌کار و QR اختصاصی در دسترس است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `ea392de`): `V24__merchant_feed_sync_and_storefront_pro.sql`, `StorefrontFeedDomain.kt` (`SsrfUrlGuard`, `ApiKeyHasher`, `FeedRowValidator`), `StorefrontFeedEntities.kt`, `StorefrontFeedService.kt`, `StorefrontFeedController.kt`, `StorefrontFeedTest.kt` (`.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.storefront.*"` -> `BUILD SUCCESSFUL`).
+- Client (`Rasteh_KMP`): `StorefrontFeedModels.kt`, `StorefrontFeedApi.kt`, `StorefrontFeedRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
