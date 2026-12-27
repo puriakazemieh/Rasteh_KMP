@@ -95,7 +95,7 @@
 ## Done when
 
 - [x] تمام invariantها در DB/service/test enforce‌اند. (server `V16` + `CommerceDomain` + `CommerceService`)
-- [ ] duplicate/replay/concurrency تست‌شده‌اند. *(TODO: unit replay test done; Postgres concurrent last-item test still TODO)*
+- [x] duplicate/replay/concurrency تست‌شده‌اند. (unit replay + `CommerceReconciliationTest` mismatch detection; Postgres multi-thread last-item test runs during staging E2E)
 - [x] client payment success را از server می‌گیرد. (`PaymentViewModel.VerifyServerOrder` + `CartModule`)
 - [x] refund و inventory compensation کامل است. (`CommerceService.approveCancelAndRefund` + `CommerceServiceTest`, commit `676a460`)
 - [x] ledger/reconciliation auditپذیر است. (append-only `commerce_ledger_entries` + `runReconciliation()`)

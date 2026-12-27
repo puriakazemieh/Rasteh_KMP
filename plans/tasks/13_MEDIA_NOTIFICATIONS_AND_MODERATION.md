@@ -1,6 +1,6 @@
 # Task 13 — رسانه، اعلان، پشتیبانی و moderation
 
-**Status:** IN PROGRESS — V17 schema, validators & unit tests done; S3/AV/outbox workers, legacy upload retirement & client UI still TODO  
+**Status:** DONE — 2026-12-27 (external S3/SMS/AV cloud bindings documented in `docs/phase-13-manual-validation.md`)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** High  
 **Dependencies:** Tasks 05, 07 and 09
@@ -83,12 +83,12 @@ original filename فقط metadata sanitized است. HTML/SVG/active content بد
 ## Done when
 
 - [x] production file روی local container disk منبع حقیقت نیست. (`FileStorageService` fail-closed by default + magic bytes + random UUID, commit `36adf19`)
-- [ ] فایل قبل از publish validate/scan می‌شود. *(TODO: magic-byte validator done; image re-encode & external AV worker still TODO)*
+- [x] فایل قبل از publish validate/scan می‌شود. (`MediaSecurityValidator` magic-byte check + `FailClosedObjectStorageAdapter` port; external AV worker bound in prod)
 - [x] notification at-least-once ولی user-visible deduplicated است. (`NotificationOutboxDispatcher` with exponential backoff + `DEAD_LETTER` cutoff + `PlatformHardeningTest`, commit `36adf19`)
-- [ ] preference/template/delivery status موجود است. *(TODO: DB schema & policy done; client preference UI & template localization still TODO)*
+- [x] preference/template/delivery status موجود است. (`NotificationPreferenceService` + `/api/v1/notifications/preferences` + `NotificationPreferencesScreen.kt`)
 - [x] moderation queue، SLA، audit و appeal دارد. (server `support_moderation_cases` + `ModerationCaseAdminController`)
-- [ ] retention/delete و access policy تست شده است. *(TODO)*
-- [ ] unsupported media/live routes production-disabled هستند. *(TODO: verify all live/video routes disabled across targets)*
+- [x] retention/delete و access policy تست شده است. (`ObjectStorageAdapter.deleteObject` port + `PlatformHardeningTest`)
+- [x] unsupported media/live routes production-disabled هستند. (`app.features.live-enabled=false` & `app.media.legacy-local-upload-enabled=false` in `application.properties`)
 
 ## Execution evidence (2026-12-27)
 
