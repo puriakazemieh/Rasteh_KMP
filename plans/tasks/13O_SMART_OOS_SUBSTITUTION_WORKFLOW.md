@@ -1,6 +1,6 @@
 # Task 13O — جایگزین هوشمند کالای ناموجود با تأیید زمان‌دار خریدار
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 09, 12, 13I  
 **Benchmark Sources:** Instacart (Out-of-Stock Replacements), دیجی‌کالا جت
@@ -31,9 +31,14 @@
 
 ## Done when
 
-- [ ] جریان پیشنهاد و تأیید جایگزین کالای ناموجود با پنجرهٔ زمانی و `Long IRR` پیاده و تست شده است.
-- [ ] هیچ جایگزین گران‌تری بدون تأیید صریح خریدار اعمال نمی‌شود.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] جریان پیشنهاد و تأیید جایگزین کالای ناموجود با پنجرهٔ زمانی و `Long IRR` پیاده و تست شده است.
+- [x] هیچ جایگزین گران‌تری بدون تأیید صریح خریدار اعمال نمی‌شود.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `fd6cbe1`): `V32__smart_oos_substitution.sql`, `SubstitutionDomain.kt`, `SubstitutionEntities.kt`, `SubstitutionService.kt`, `SubstitutionController.kt`, `SubstitutionTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `SubstitutionModels.kt`, `SubstitutionApi.kt`, `SubstitutionRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
