@@ -1,6 +1,6 @@
 # Task 13U — رادار تقاضای بی‌پاسخ و هوش رقابت قیمتی فروشنده
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 08, 10, 13A  
 **Benchmark Sources:** Google Local Inventory Insights, idealo.de Merchant Analytics, ترب
@@ -29,9 +29,14 @@
 
 ## Done when
 
-- [ ] رادار تقاضای بی‌پاسخ با اعمال سخت‌گیرانهٔ `k-anonymity >= 5` آماده و تست شده است.
-- [ ] تحلیل رقابت قیمتی فروشنده در برابر بازار محلی کار می‌کند.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] رادار تقاضای بی‌پاسخ با اعمال سخت‌گیرانهٔ `k-anonymity >= 5` آماده و تست شده است.
+- [x] تحلیل رقابت قیمتی فروشنده در برابر بازار محلی کار می‌کند.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `8a21db5`): `V38__merchant_demand_radar.sql`, `DemandRadarDomain.kt`, `DemandRadarEntities.kt`, `DemandRadarService.kt`, `DemandRadarController.kt`, `DemandRadarTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `DemandRadarModels.kt`, `DemandRadarApi.kt`, `DemandRadarRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
