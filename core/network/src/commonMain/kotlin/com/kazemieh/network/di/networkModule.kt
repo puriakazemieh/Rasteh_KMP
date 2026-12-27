@@ -22,6 +22,8 @@ import com.kazemieh.network.trust.TrustApi
 import com.kazemieh.network.trust.TrustApiImpl
 import com.kazemieh.network.workspace.WorkspaceApi
 import com.kazemieh.network.workspace.WorkspaceApiImpl
+import com.kazemieh.network.commerce.CommerceApi
+import com.kazemieh.network.commerce.CommerceApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -90,6 +92,10 @@ val networkModule = module {
 
     single<WorkspaceApi> {
         WorkspaceApiImpl(get())
+    }
+
+    single<CommerceApi> {
+        CommerceApiImpl(get())
     }
 
     single<FavoriteApi> {
