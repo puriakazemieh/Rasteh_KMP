@@ -1,6 +1,6 @@
 # Task 13F — حریم خصوصی تماس، ضدکلاهبرداری چت و پرداخت امن پارتنری
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** High  
 **Dependencies:** Tasks 09, 12, 13  
 **Benchmark Sources:** دیوار (کنار دیوار / پرداخت امن تومن)، شیپور (خرید امن)
@@ -36,9 +36,14 @@
 
 ## Done when
 
-- [ ] چت دارای هشدار ضدکلاهبرداری، تشخیص لینک مشکوک و مسدودسازی کاربر است.
-- [ ] نمایش شماره تماس فروشگاه قابل کنترل و rate-limited است.
-- [ ] ماشین حالت و آداپتور Safe Deal پارتنری به‌صورت fail-closed آماده و تست شده است.
+- [x] چت دارای هشدار ضدکلاهبرداری، تشخیص لینک مشکوک و مسدودسازی کاربر است.
+- [x] نمایش شماره تماس فروشگاه قابل کنترل و rate-limited است.
+- [x] ماشین حالت و آداپتور Safe Deal پارتنری به‌صورت fail-closed آماده و تست شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `90d26b6`): `V23__chat_safety_and_safe_deal.sql`, `ChatSafetyDomain.kt` (`ChatSafetyScanner`, `SafeDealStateMachine`, `FailClosedEscrowPartnerAdapter`, `ContactPrivacyEvaluator`), `ChatSafetyEntities.kt`, `ChatSafetyService.kt`, `ChatSafetyController.kt`, `app.escrow.partner-enabled=false`, `ChatSafetyTest.kt` (`.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.safety.*"` -> `BUILD SUCCESSFUL`).
+- Client (`Rasteh_KMP`): `ChatSafetyModels.kt`, `ChatSafetyApi.kt`, `ChatSafetyRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 

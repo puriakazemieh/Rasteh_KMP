@@ -32,6 +32,8 @@ import com.kazemieh.network.localservice.LocalServicesApi
 import com.kazemieh.network.localservice.LocalServicesApiImpl
 import com.kazemieh.network.discovery.DiscoveryFeedApi
 import com.kazemieh.network.discovery.DiscoveryFeedApiImpl
+import com.kazemieh.network.safety.ChatSafetyApi
+import com.kazemieh.network.safety.ChatSafetyApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -120,6 +122,10 @@ val networkModule = module {
 
     single<DiscoveryFeedApi> {
         DiscoveryFeedApiImpl(get())
+    }
+
+    single<ChatSafetyApi> {
+        ChatSafetyApiImpl(get())
     }
 
     single<FavoriteApi> {
