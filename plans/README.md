@@ -25,7 +25,8 @@
 
 1. [گزارش وضعیت فعلی](./CURRENT_STATE_AUDIT.md)
 2. [استراتژی محصول و تحلیل رقبا](./PRODUCT_AND_COMPETITIVE_STRATEGY.md)
-3. [معماری هدف](./TARGET_SYSTEM_DESIGN.md)
+3. [بنچمارک عمیق رقبای ایرانی (دیوار، شیپور، بهترینو، رینگ، ترب، آچاره، سنجاق)](./COMPETITIVE_BENCHMARK_DEEP_DIVE.md)
+4. [معماری هدف](./TARGET_SYSTEM_DESIGN.md)
 4. [ممیزی طراحی و تجربه کاربری](./DESIGN_AUDIT.md)
 5. [آمادگی انتشار](./RELEASE_READINESS.md)
 6. [پرامپت مادر اجرا](./MASTER_EXECUTION_PROMPT.md)
@@ -59,7 +60,17 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [-] | 11 | [بازطراحی، RTL، responsive و accessibility](./tasks/11_DESIGN_RESPONSIVE_ACCESSIBILITY.md) | 00 | design system منسجم و UX واقعی هر پلتفرم |
 | [?] | 12 | [خرید تک‌فروشگاهی، پرداخت و تسویه](./tasks/12_SINGLE_SHOP_COMMERCE.md) | 01،04،07،09 | order state machine، idempotency، pickup/refund/dispute |
 | [x] | 13 | [رسانه، اعلان، پشتیبانی و moderation](./tasks/13_MEDIA_NOTIFICATIONS_AND_MODERATION.md) | 05،07،09 | storage/CDN، notification، queue پشتیبانی و abuse |
-| [ ] | 14 | [زیرساخت تولید، تطبیق و انتشار چهار پلتفرم](./tasks/14_PRODUCTION_AND_PLATFORM_RELEASES.md) | 02،03،11،12،13 | production runbook و انتشار gated |
+| [ ] | 13A | [هوش قیمت، مقایسهٔ چندفروشگاهی و تاریخچهٔ قیمت](./tasks/13A_PRICE_INTELLIGENCE_AND_COMPARISON.md) | 07،08،13 | مقایسه قیمت (ترب)، نمودار قیمت، هشدار افت قیمت |
+| [ ] | 13B | [استعلام قیمت گروهی (RFQ) و پیشنهاد رقابتی](./tasks/13B_MULTI_QUOTE_RFQ_AND_REVERSE_BIDDING.md) | 06،09،13 | یک درخواست ← چند پیشنهاد قیمت در راسته (سنجاق) |
+| [ ] | 13C | [بازارچهٔ خدمات محلی، تعرفهٔ شفاف و نوبت‌دهی](./tasks/13C_LOCAL_SERVICES_TARIFFS_AND_BOOKING.md) | 05،06،09،13B | خدمات نصب/تعمیر با تعرفه پایه و Time-Slot (آچاره) |
+| [ ] | 13D | [دایرکتوری غنی محلی، ساعت کاری و نقشهٔ محله‌ای](./tasks/13D_HYPERLOCAL_MAP_INDOOR_AND_DIRECTORY.md) | 06،08،13 | «الان باز است»، امکانات مکانی، سئوی محله (بهترینو) |
+| [ ] | 13E | [جستجوی ذخیره‌شده، هشدار هوشمند و فید کشف محلی](./tasks/13E_SMART_ALERTS_SAVED_SEARCHES_AND_FEED.md) | 08،09،13 | ذخیره جستجو، هشدار موجودشدن، Quick-Post (دیوار/رینگ) |
+| [ ] | 13F | [حریم خصوصی تماس، ضدکلاهبرداری چت و پرداخت امن](./tasks/13F_CHAT_PRIVACY_ANTI_SCAM_AND_SAFE_DEAL.md) | 09،12،13 | ضدکلاهبرداری چت، مسدودسازی، Safe Deal پارتنری (دیوار/شیپور) |
+| [ ] | 13G | [اتصال خودکار فید فروشگاه/POS و ویترین حرفه‌ای](./tasks/13G_MERCHANT_FEED_SYNC_AND_STOREFRONT_PRO.md) | 07،10،13 | sync خودکار سایت/POS، کلکسیون، پورتفولیو، QR (ترب/شیپور/باسلام) |
+| [ ] | 13H | [کارت امتیاز فروشنده، نشان‌های اعتماد و ضمانت](./tasks/13H_SELLER_SCORECARD_TRUST_AND_GUARANTEE.md) | 06،07،09،13 | Seller Scorecard واقعی، نشان‌های چندلایه، پیگیری شکایت (ترب/باسلام) |
+| [ ] | 13I | [لجستیک محلی همان‌روز و اتصال پیک همکار](./tasks/13I_LOCAL_LOGISTICS_PICKUP_AND_DISPATCH.md) | 06،09،12،13 | پیک محلی، بازه زمانی، POD یک‌بارمصرف، آداپتور پیک (شیپور/آچاره) |
+| [ ] | 13J | [ابزارهای دیده‌شدن شفاف، تخفیف محلی و اکوسیستم پلاگین](./tasks/13J_PROMOTIONS_BOOSTS_AND_OPEN_ECOSYSTEM.md) | 08،10،12،13H | نردبان/تخفیف ضدتقلب + پلاگین «کنار راسته» (دیوار/شیپور/تخفیفان) |
+| [ ] | 14 | [زیرساخت تولید، تطبیق و انتشار چهار پلتفرم](./tasks/14_PRODUCTION_AND_PLATFORM_RELEASES.md) | 02،03،11،12،13،13A–13J | production runbook و انتشار gated |
 | [ ] | 15 | [پایلوت، analytics، رشد و درآمد](./tasks/15_PILOT_GROWTH_AND_MONETIZATION.md) | 08،09،10،14 | اجرای یک micro-cluster، WVLO و go/no-go |
 
 ## وابستگی کلان
@@ -81,7 +92,8 @@ flowchart LR
   J --> M["12 commerce"]
   J --> P["13 media/notification/moderation"]
   M --> N["14 production/release"]
-  P --> N
+  P --> Q["13A-13J قابلیت‌های بنچمارک بازار ایران"]
+  Q --> N
   C --> N
   D --> N
   L --> N
