@@ -85,6 +85,14 @@ import com.kazemieh.data.surplus.SurplusBagRepositoryImpl
 import com.kazemieh.domain.surplus.SurplusBagRepository
 import com.kazemieh.data.wholesale.WholesaleRepositoryImpl
 import com.kazemieh.domain.wholesale.WholesaleRepository
+import com.kazemieh.data.loyalty.LoyaltyRepositoryImpl
+import com.kazemieh.domain.loyalty.LoyaltyRepository
+import com.kazemieh.data.chattools.ChatToolsRepositoryImpl
+import com.kazemieh.domain.chattools.ChatToolsRepository
+import com.kazemieh.data.insights.DemandRadarRepositoryImpl
+import com.kazemieh.domain.insights.DemandRadarRepository
+import com.kazemieh.data.indoor.IndoorDirectoryRepositoryImpl
+import com.kazemieh.domain.indoor.IndoorDirectoryRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -275,6 +283,22 @@ val dataModule = module {
 
     single<WholesaleRepository> {
         WholesaleRepositoryImpl(get())
+    }
+
+    single<LoyaltyRepository> {
+        LoyaltyRepositoryImpl(get())
+    }
+
+    single<ChatToolsRepository> {
+        ChatToolsRepositoryImpl(get())
+    }
+
+    single<DemandRadarRepository> {
+        DemandRadarRepositoryImpl(get())
+    }
+
+    single<IndoorDirectoryRepository> {
+        IndoorDirectoryRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {

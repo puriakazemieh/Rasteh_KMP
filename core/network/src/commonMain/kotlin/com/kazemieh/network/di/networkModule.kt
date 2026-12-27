@@ -58,6 +58,14 @@ import com.kazemieh.network.surplus.SurplusBagApi
 import com.kazemieh.network.surplus.SurplusBagApiImpl
 import com.kazemieh.network.wholesale.WholesaleApi
 import com.kazemieh.network.wholesale.WholesaleApiImpl
+import com.kazemieh.network.loyalty.LoyaltyApi
+import com.kazemieh.network.loyalty.LoyaltyApiImpl
+import com.kazemieh.network.chattools.ChatToolsApi
+import com.kazemieh.network.chattools.ChatToolsApiImpl
+import com.kazemieh.network.insights.DemandRadarApi
+import com.kazemieh.network.insights.DemandRadarApiImpl
+import com.kazemieh.network.indoor.IndoorDirectoryApi
+import com.kazemieh.network.indoor.IndoorDirectoryApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -198,6 +206,22 @@ val networkModule = module {
 
     single<WholesaleApi> {
         WholesaleApiImpl(get())
+    }
+
+    single<LoyaltyApi> {
+        LoyaltyApiImpl(get())
+    }
+
+    single<ChatToolsApi> {
+        ChatToolsApiImpl(get())
+    }
+
+    single<DemandRadarApi> {
+        DemandRadarApiImpl(get())
+    }
+
+    single<IndoorDirectoryApi> {
+        IndoorDirectoryApiImpl(get())
     }
 
     single<FavoriteApi> {

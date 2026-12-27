@@ -1,6 +1,6 @@
 # Task 13V — نقشهٔ داخلی چندطبقهٔ پاساژ و راهنمای آفلاین بازار
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 13D  
 **Benchmark Sources:** Google Indoor Maps, نشان/بلد, پاساژها و بازارهای مسقف ایران (علاءالدین، چارسو، بازار بزرگ، پایتخت)
@@ -31,9 +31,14 @@
 
 ## Done when
 
-- [ ] ساختار چندطبقهٔ پاساژ (ساختمان، طبقه، راهرو، پلاک، ورودی نزدیک) پیاده و تست شده است.
-- [ ] بستهٔ راهنمای آفلاین نسخه‌دار با checksum آماده و عمومی است.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] ساختار چندطبقهٔ پاساژ (ساختمان، طبقه، راهرو، پلاک، ورودی نزدیک) پیاده و تست شده است.
+- [x] بستهٔ راهنمای آفلاین نسخه‌دار با checksum آماده و عمومی است.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `e51c57d`): `V39__indoor_passage_directory_and_offline_pack.sql`, `IndoorDirectoryEntities.kt`, `IndoorDirectoryService.kt`, `IndoorDirectoryController.kt`, `IndoorDirectoryTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `IndoorDirectoryModels.kt`, `IndoorDirectoryApi.kt`, `IndoorDirectoryRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
