@@ -46,7 +46,7 @@ import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Radius
 import com.kazemieh.designsystem.Resources
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
 import org.jetbrains.compose.resources.painterResource
@@ -200,21 +200,21 @@ fun CategorySearchScreen(
                         )
                     }
                     item {
-                        CarmillaFilterChip(
+                        RastehFilterChip(
                             text = stringResource(Resources.String.SortNewest),
                             selected = state.sort == "newest",
                             onClick = { viewModel.handleIntent(CategorySearchIntent.UpdateSort("newest")) }
                         )
                     }
                     item {
-                        CarmillaFilterChip(
+                        RastehFilterChip(
                             text = stringResource(Resources.String.SortPriceAsc),
                             selected = state.sort == "price_asc",
                             onClick = { viewModel.handleIntent(CategorySearchIntent.UpdateSort("price_asc")) }
                         )
                     }
                     item {
-                        CarmillaFilterChip(
+                        RastehFilterChip(
                             text = stringResource(Resources.String.SortPriceDesc),
                             selected = state.sort == "price_desc",
                             onClick = { viewModel.handleIntent(CategorySearchIntent.UpdateSort("price_desc")) }
@@ -229,7 +229,7 @@ fun CategorySearchScreen(
                         )
                     }
                     item {
-                        CarmillaFilterChip(
+                        RastehFilterChip(
                             text = " فقط تخفیف‌دار",
                             selected = state.discountedOnly,
                             onClick = { viewModel.handleIntent(CategorySearchIntent.SetDiscountedOnly(!state.discountedOnly)) }
@@ -254,7 +254,7 @@ fun CategorySearchScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(values.toList()) { value ->
-                                CarmillaFilterChip(
+                                RastehFilterChip(
                                     text = value,
                                     selected = state.selectedOptions[key] == value,
                                     onClick = { viewModel.handleIntent(CategorySearchIntent.ToggleOption(key, value)) }

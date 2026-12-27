@@ -6,7 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,7 +138,7 @@ fun BulkVariantBottomSheet(
                     ) {
                         option.values.forEach { valObj ->
                             val isSelected = selectedOptions[option.id]?.contains(valObj.id) == true
-                            CarmillaFilterChip(
+                            RastehFilterChip(
                                 text = valObj.value,
                                 selected = isSelected,
                                 onClick = {

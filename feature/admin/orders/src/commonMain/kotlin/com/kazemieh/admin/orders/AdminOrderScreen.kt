@@ -32,7 +32,7 @@ import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
@@ -162,7 +162,7 @@ fun StatusFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(statuses) { status ->
-            CarmillaFilterChip(
+            RastehFilterChip(
                 text = when (status) {
                     null -> stringResource(Resources.String.AllLabel)
                     "PLACED" -> stringResource(Resources.String.OrderStatusPlaced)

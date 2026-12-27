@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Radius
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.CustomTextField
 import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.domain.blog.Blog
@@ -144,7 +144,7 @@ fun ManageBlogScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         state.categories.forEach { cat ->
-                            CarmillaFilterChip(
+                            RastehFilterChip(
                                 text = cat.name,
                                 selected = categoryId == cat.id,
                                 onClick = { categoryId = cat.id }
@@ -178,13 +178,13 @@ fun ManageBlogScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    CarmillaFilterChip(text = "تیتر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Header("", 2)) })
-                    CarmillaFilterChip(text = "پاراگراف", selected = false, onClick = { viewModel.addBlock(BlogBlock.Paragraph("")) })
-                    CarmillaFilterChip(text = "تصویر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Image("")) })
-                    CarmillaFilterChip(text = "دکمه", selected = false, onClick = { viewModel.addBlock(BlogBlock.Button("", "")) })
-                    CarmillaFilterChip(text = "فهرست", selected = false, onClick = { viewModel.addBlock(BlogBlock.ListBlock(emptyList())) })
-                    CarmillaFilterChip(text = "نقل‌قول", selected = false, onClick = { viewModel.addBlock(BlogBlock.Quote("")) })
-                    CarmillaFilterChip(text = "جداکننده", selected = false, onClick = { viewModel.addBlock(BlogBlock.Divider) })
+                    RastehFilterChip(text = "تیتر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Header("", 2)) })
+                    RastehFilterChip(text = "پاراگراف", selected = false, onClick = { viewModel.addBlock(BlogBlock.Paragraph("")) })
+                    RastehFilterChip(text = "تصویر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Image("")) })
+                    RastehFilterChip(text = "دکمه", selected = false, onClick = { viewModel.addBlock(BlogBlock.Button("", "")) })
+                    RastehFilterChip(text = "فهرست", selected = false, onClick = { viewModel.addBlock(BlogBlock.ListBlock(emptyList())) })
+                    RastehFilterChip(text = "نقل‌قول", selected = false, onClick = { viewModel.addBlock(BlogBlock.Quote("")) })
+                    RastehFilterChip(text = "جداکننده", selected = false, onClick = { viewModel.addBlock(BlogBlock.Divider) })
                 }
 
                 HorizontalDivider()
@@ -213,12 +213,12 @@ fun ManageBlogScreen(
 
                 Text("وضعیت")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CarmillaFilterChip(
+                    RastehFilterChip(
                         text = "منتشرشده",
                         selected = status == "PUBLISHED",
                         onClick = { status = "PUBLISHED" }
                     )
-                    CarmillaFilterChip(
+                    RastehFilterChip(
                         text = "پیش‌نویس",
                         selected = status == "DRAFT",
                         onClick = { status = "DRAFT" }

@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.*
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,17 +104,17 @@ fun FilterSection(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(Icons.Default.FilterList, contentDescription = null)
-        CarmillaFilterChip(
+        RastehFilterChip(
             text = "همه",
             selected = isNewFilter == null,
             onClick = { onNewFilterChange(null) }
         )
-        CarmillaFilterChip(
+        RastehFilterChip(
             text = "جدید",
             selected = isNewFilter == true,
             onClick = { onNewFilterChange(true) }
         )
-        CarmillaFilterChip(
+        RastehFilterChip(
             text = "بررسی شده",
             selected = isNewFilter == false,
             onClick = { onNewFilterChange(false) }

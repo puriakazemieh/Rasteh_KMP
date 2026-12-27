@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
-import com.kazemieh.designsystem.component.CarmillaFilterChip
+import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.CustomTextField
 import com.kazemieh.designsystem.component.LoadingCard
 import com.seiko.imageloader.rememberImagePainter
@@ -93,14 +93,14 @@ fun BlogListScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
-                    CarmillaFilterChip(
+                    RastehFilterChip(
                         text = "همه",
                         selected = state.selectedCategoryId == null,
                         onClick = { viewModel.handleIntent(BlogListIntent.SelectCategory(null)) }
                     )
                 }
                 items(state.categories) { category ->
-                    CarmillaFilterChip(
+                    RastehFilterChip(
                         text = category.name,
                         selected = state.selectedCategoryId == category.id,
                         onClick = { viewModel.handleIntent(BlogListIntent.SelectCategory(category.id)) }
