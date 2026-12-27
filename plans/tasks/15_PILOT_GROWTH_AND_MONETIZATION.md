@@ -1,6 +1,6 @@
 # Task 15 — پایلوت خوشه‌ای، analytics، رشد و درآمد
 
-**Status:** NOT STARTED  
+**Status:** IN PROGRESS — `V40` privacy-safe analytics, WVLO engine, tests, and `docs/phase-15-pilot-playbook.md` complete; live field interviews, 2 cohorts, and Scale/Iterate/Stop decision log require real pilot users  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium/High  
 **Dependencies:** Tasks 08, 09, 10 and 14
@@ -147,6 +147,12 @@ Commerce guardrail:
 - [ ] monetization experiment بدون آسیب guardrail اجرا شده است.
 - [ ] تصمیم مکتوب Scale / Iterate / Stop گرفته شده است.
 - [ ] expansion بدون gate انجام نشده است.
+
+## Execution evidence (2026-12-27)
+
+- Server (`Rasteh_Kotlin_Spring_Boot`): `V40__pilot_analytics_and_wvlo.sql`, `PilotAnalyticsDomain.kt` (`PilotAnalyticsValidator` rejecting unconsented events & raw email/phone PII; `WvloCalculator` deduplicating `(consumerHash, shopLocationId)` per week), `PilotAnalyticsEntities.kt`, `PilotAnalyticsService.kt`, `PilotAnalyticsController.kt`, `PilotAnalyticsTest.kt`, and `docs/phase-15-pilot-playbook.md`.
+- Verification: full server test suite (`.\gradlew.bat --no-daemon test`, 145 tests including real PostgreSQL Flyway `V0`–`V40` and `ddl-auto=validate`) -> `BUILD SUCCESSFUL`.
+- Remaining field gates (cannot be faked locally): ≥15 merchant + ≥15 consumer + ≥3 stakeholder interviews, 2 live weekly cohorts, monetization experiment with real users, and signed `Scale / Iterate / Stop` decision log.
 
 ## STOP conditions
 

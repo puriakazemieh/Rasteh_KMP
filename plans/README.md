@@ -83,7 +83,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 13U | [رادار تقاضای بی‌پاسخ و هوش رقابت قیمتی فروشنده](./tasks/13U_MERCHANT_DEMAND_RADAR_AND_PRICE_BENCHMARK.md) | 08،10،13A | تقاضای بی‌پاسخ محلی با k-anonymity (Google LIA / idealo) |
 | [x] | 13V | [نقشهٔ داخلی چندطبقهٔ پاساژ و راهنمای آفلاین بازار](./tasks/13V_INDOOR_PASSAGE_DIRECTORY_AND_OFFLINE_PACK.md) | 06،13D | دایرکتوری طبقه/راهرو/پلاک + بسته آفلاین (Google Indoor / نشان) |
 | [-] | 14 | [زیرساخت تولید، تطبیق و انتشار چهار پلتفرم](./tasks/14_PRODUCTION_AND_PLATFORM_RELEASES.md) | 02،03،11،12،13،13A–13V | production runbook و انتشار gated |
-| [ ] | 15 | [پایلوت، analytics، رشد و درآمد](./tasks/15_PILOT_GROWTH_AND_MONETIZATION.md) | 08،09،10،14 | اجرای یک micro-cluster، WVLO و go/no-go |
+| [-] | 15 | [پایلوت، analytics، رشد و درآمد](./tasks/15_PILOT_GROWTH_AND_MONETIZATION.md) | 08،09،10،14 | اجرای یک micro-cluster، WVLO و go/no-go |
 
 ## وابستگی کلان
 
