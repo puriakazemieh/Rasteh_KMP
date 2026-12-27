@@ -15,10 +15,10 @@ class CanonicalMarketplaceRepositoryImpl(
         api.getOffers(page, size).let { response ->
             CanonicalOfferPage(
                 items = response.items.map { it.toDomain() },
-                page = response.page,
-                size = response.size,
-                totalElements = response.totalElements,
-                totalPages = response.totalPages,
+                page = response.page.number,
+                size = response.page.size,
+                totalElements = response.page.totalElements,
+                totalPages = response.page.totalPages,
             )
         }
     }
