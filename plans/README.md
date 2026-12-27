@@ -61,7 +61,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [?] | 12 | [خرید تک‌فروشگاهی، پرداخت و تسویه](./tasks/12_SINGLE_SHOP_COMMERCE.md) | 01،04،07،09 | order state machine، idempotency، pickup/refund/dispute |
 | [x] | 13 | [رسانه، اعلان، پشتیبانی و moderation](./tasks/13_MEDIA_NOTIFICATIONS_AND_MODERATION.md) | 05،07،09 | storage/CDN، notification، queue پشتیبانی و abuse |
 | [x] | 13A | [هوش قیمت، مقایسهٔ چندفروشگاهی و تاریخچهٔ قیمت](./tasks/13A_PRICE_INTELLIGENCE_AND_COMPARISON.md) | 07،08،13 | مقایسه قیمت (ترب)، نمودار قیمت، هشدار افت قیمت |
-| [ ] | 13B | [استعلام قیمت گروهی (RFQ) و پیشنهاد رقابتی](./tasks/13B_MULTI_QUOTE_RFQ_AND_REVERSE_BIDDING.md) | 06،09،13 | یک درخواست ← چند پیشنهاد قیمت در راسته (سنجاق) |
+| [x] | 13B | [استعلام قیمت گروهی (RFQ) و پیشنهاد رقابتی](./tasks/13B_MULTI_QUOTE_RFQ_AND_REVERSE_BIDDING.md) | 06،09،13 | یک درخواست ← چند پیشنهاد قیمت در راسته (سنجاق) |
 | [ ] | 13C | [بازارچهٔ خدمات محلی، تعرفهٔ شفاف و نوبت‌دهی](./tasks/13C_LOCAL_SERVICES_TARIFFS_AND_BOOKING.md) | 05،06،09،13B | خدمات نصب/تعمیر با تعرفه پایه و Time-Slot (آچاره) |
 | [ ] | 13D | [دایرکتوری غنی محلی، ساعت کاری و نقشهٔ محله‌ای](./tasks/13D_HYPERLOCAL_MAP_INDOOR_AND_DIRECTORY.md) | 06،08،13 | «الان باز است»، امکانات مکانی، سئوی محله (بهترینو) |
 | [ ] | 13E | [جستجوی ذخیره‌شده، هشدار هوشمند و فید کشف محلی](./tasks/13E_SMART_ALERTS_SAVED_SEARCHES_AND_FEED.md) | 08،09،13 | ذخیره جستجو، هشدار موجودشدن، Quick-Post (دیوار/رینگ) |

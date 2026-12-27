@@ -1,6 +1,6 @@
 # Task 13B — استعلام قیمت گروهی (RFQ) و پیشنهاد رقابتی
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 09, 13  
 **Benchmark Sources:** سنجاق (Sanjagh)، آچاره (Achareh)
@@ -37,10 +37,16 @@
 
 ## Done when
 
-- [ ] کاربر می‌تواند یک RFQ در راسته/خوشه ثبت کند و چند پیشنهاد قیمت بگیرد.
-- [ ] فروشندگان تأییدشدهٔ همان خوشه اعلان هدفمند دریافت می‌کنند.
-- [ ] پذیرش یک پیشنهاد به‌صورت اتمیک و بدون race condition انجام می‌شود.
-- [ ] چرخهٔ RFQ به تایم‌لاین فعالیت مشتری و WVLO واقعی متصل است.
+- [x] کاربر می‌تواند یک RFQ در راسته/خوشه ثبت کند و چند پیشنهاد قیمت بگیرد.
+- [x] فروشندگان تأییدشدهٔ همان خوشه اعلان هدفمند دریافت می‌کنند.
+- [x] پذیرش یک پیشنهاد به‌صورت اتمیک و بدون race condition انجام می‌شود.
+- [x] چرخهٔ RFQ به تایم‌لاین فعالیت مشتری و WVLO واقعی متصل است.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `b0f1780` (`V19__multi_quote_rfq.sql`, `RfqDomain.kt`, `RfqDomainTest.kt`), `813bf7f` (`RfqEntities.kt`, `RfqService.kt`, `RfqController.kt`, `RfqServiceTest.kt`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.rfq.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
