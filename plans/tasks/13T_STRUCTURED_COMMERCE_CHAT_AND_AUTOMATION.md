@@ -1,6 +1,6 @@
 # Task 13T — ابزارهای چت تجاری، کارت آفر درون‌چت و پاسخ خودکار
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Low/Medium  
 **Dependencies:** Tasks 09, 13D, 13F  
 **Benchmark Sources:** Kleinanzeigen.de, باسلام, WhatsApp Business
@@ -31,9 +31,14 @@
 
 ## Done when
 
-- [ ] پاسخ‌های آماده و پاسخ خودکار ساعات غیرکاری برای فروشندگان کار می‌کند.
-- [ ] کارت آفر درون‌چت با قیمت `Long IRR` و چرخهٔ حیات معتبر تست شده است.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] پاسخ‌های آماده و پاسخ خودکار ساعات غیرکاری برای فروشندگان کار می‌کند.
+- [x] کارت آفر درون‌چت با قیمت `Long IRR` و چرخهٔ حیات معتبر تست شده است.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `3f2b8d3`): `V37__structured_commerce_chat.sql`, `ChatToolsEntities.kt`, `ChatToolsService.kt`, `ChatToolsController.kt`, `ChatToolsTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `ChatToolsModels.kt`, `ChatToolsApi.kt`, `ChatToolsRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
