@@ -55,6 +55,8 @@ import com.kazemieh.data.pricing.PriceIntelligenceRepositoryImpl
 import com.kazemieh.domain.pricing.PriceIntelligenceRepository
 import com.kazemieh.data.rfq.RfqRepositoryImpl
 import com.kazemieh.domain.rfq.RfqRepository
+import com.kazemieh.data.localservice.LocalServicesRepositoryImpl
+import com.kazemieh.domain.localservice.LocalServicesRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -185,6 +187,10 @@ val dataModule = module {
 
     single<RfqRepository> {
         RfqRepositoryImpl(get())
+    }
+
+    single<LocalServicesRepository> {
+        LocalServicesRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {
