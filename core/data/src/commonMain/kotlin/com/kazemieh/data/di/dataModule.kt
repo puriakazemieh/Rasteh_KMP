@@ -57,6 +57,8 @@ import com.kazemieh.data.rfq.RfqRepositoryImpl
 import com.kazemieh.domain.rfq.RfqRepository
 import com.kazemieh.data.localservice.LocalServicesRepositoryImpl
 import com.kazemieh.domain.localservice.LocalServicesRepository
+import com.kazemieh.data.discovery.DiscoveryFeedRepositoryImpl
+import com.kazemieh.domain.discovery.DiscoveryFeedRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -191,6 +193,10 @@ val dataModule = module {
 
     single<LocalServicesRepository> {
         LocalServicesRepositoryImpl(get())
+    }
+
+    single<DiscoveryFeedRepository> {
+        DiscoveryFeedRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {

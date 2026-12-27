@@ -30,6 +30,8 @@ import com.kazemieh.network.rfq.RfqApi
 import com.kazemieh.network.rfq.RfqApiImpl
 import com.kazemieh.network.localservice.LocalServicesApi
 import com.kazemieh.network.localservice.LocalServicesApiImpl
+import com.kazemieh.network.discovery.DiscoveryFeedApi
+import com.kazemieh.network.discovery.DiscoveryFeedApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -114,6 +116,10 @@ val networkModule = module {
 
     single<LocalServicesApi> {
         LocalServicesApiImpl(get())
+    }
+
+    single<DiscoveryFeedApi> {
+        DiscoveryFeedApiImpl(get())
     }
 
     single<FavoriteApi> {
