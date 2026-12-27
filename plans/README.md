@@ -64,7 +64,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 13B | [استعلام قیمت گروهی (RFQ) و پیشنهاد رقابتی](./tasks/13B_MULTI_QUOTE_RFQ_AND_REVERSE_BIDDING.md) | 06،09،13 | یک درخواست ← چند پیشنهاد قیمت در راسته (سنجاق) |
 | [x] | 13C | [بازارچهٔ خدمات محلی، تعرفهٔ شفاف و نوبت‌دهی](./tasks/13C_LOCAL_SERVICES_TARIFFS_AND_BOOKING.md) | 05،06،09،13B | خدمات نصب/تعمیر با تعرفه پایه و Time-Slot (آچاره) |
 | [x] | 13D | [دایرکتوری غنی محلی، ساعت کاری و نقشهٔ محله‌ای](./tasks/13D_HYPERLOCAL_MAP_INDOOR_AND_DIRECTORY.md) | 06،08،13 | «الان باز است»، امکانات مکانی، سئوی محله (بهترینو) |
-| [ ] | 13E | [جستجوی ذخیره‌شده، هشدار هوشمند و فید کشف محلی](./tasks/13E_SMART_ALERTS_SAVED_SEARCHES_AND_FEED.md) | 08،09،13 | ذخیره جستجو، هشدار موجودشدن، Quick-Post (دیوار/رینگ) |
+| [x] | 13E | [جستجوی ذخیره‌شده، هشدار هوشمند و فید کشف محلی](./tasks/13E_SMART_ALERTS_SAVED_SEARCHES_AND_FEED.md) | 08،09،13 | ذخیره جستجو، هشدار موجودشدن، Quick-Post (دیوار/رینگ) |
 | [ ] | 13F | [حریم خصوصی تماس، ضدکلاهبرداری چت و پرداخت امن](./tasks/13F_CHAT_PRIVACY_ANTI_SCAM_AND_SAFE_DEAL.md) | 09،12،13 | ضدکلاهبرداری چت، مسدودسازی، Safe Deal پارتنری (دیوار/شیپور) |
 | [ ] | 13G | [اتصال خودکار فید فروشگاه/POS و ویترین حرفه‌ای](./tasks/13G_MERCHANT_FEED_SYNC_AND_STOREFRONT_PRO.md) | 07،10،13 | sync خودکار سایت/POS، کلکسیون، پورتفولیو، QR (ترب/شیپور/باسلام) |
 | [ ] | 13H | [کارت امتیاز فروشنده، نشان‌های اعتماد و ضمانت](./tasks/13H_SELLER_SCORECARD_TRUST_AND_GUARANTEE.md) | 06،07،09،13 | Seller Scorecard واقعی، نشان‌های چندلایه، پیگیری شکایت (ترب/باسلام) |

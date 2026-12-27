@@ -1,6 +1,6 @@
 # Task 13E — جستجوی ذخیره‌شده، هشدار هوشمند و فید کشف محلی
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27  
 **Risk:** Low/Medium  
 **Dependencies:** Tasks 08, 09, 13  
 **Benchmark Sources:** دیوار (Divar)، رینگ (Ring.ir)
@@ -32,9 +32,15 @@
 
 ## Done when
 
-- [ ] کاربر می‌تواند جستجوی فیلترشده ذخیره کند و اعلان موجودشدن بگیرد.
-- [ ] فید کشف محلی paginated و محدود به آفرهای معتبر و تازه است.
-- [ ] فروشنده می‌تواند در کمتر از ۳۰ ثانیه آفر جدید با رعایت invariantها ثبت کند.
+- [x] کاربر می‌تواند جستجوی فیلترشده ذخیره کند و اعلان موجودشدن بگیرد.
+- [x] فید کشف محلی paginated و محدود به آفرهای معتبر و تازه است.
+- [x] فروشنده می‌تواند در کمتر از ۳۰ ثانیه آفر جدید با رعایت invariantها ثبت کند.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `9611d37` (`V22__saved_searches_and_local_feed.sql`, `DiscoveryFeedDomain.kt`, `DiscoveryFeedDomainTest.kt`), `62f5880` (`DiscoveryFeedEntities.kt`, `DiscoveryFeedService.kt`, `DiscoveryFeedController.kt`, `SecurityConfig.kt`, `DiscoveryFeedServiceTest.kt`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.discovery.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
