@@ -1,6 +1,6 @@
 # Task 13K — فیلترهای پارامتریک تخصصی و بهینه‌ساز سبد چندکالایی
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 07, 08, 13A  
 **Benchmark Sources:** Geizhals.de (Parametric Filters & Merklisten), idealo.de, ایمالز
@@ -32,9 +32,14 @@
 
 ## Done when
 
-- [ ] فیلتر پارامتریک تخصصی برای دسته‌های فنی آماده و تست شده است.
-- [ ] بهینه‌ساز سبد چندکالایی (تک‌مغازه در برابر دو مغازه در یک راسته) با محاسبهٔ دقیق `Long IRR` کار می‌کند.
-- [ ] کلاینت KMP به APIهای لیست خرید و بهینه‌ساز متصل و کامپایل شده است.
+- [x] فیلتر پارامتریک تخصصی برای دسته‌های فنی آماده و تست شده است.
+- [x] بهینه‌ساز سبد چندکالایی (تک‌مغازه در برابر دو مغازه در یک راسته) با محاسبهٔ دقیق `Long IRR` کار می‌کند.
+- [x] کلاینت KMP به APIهای لیست خرید و بهینه‌ساز متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `1ee7521`): `V28__parametric_filters_and_basket_optimizer.sql`, `BasketOptimizerDomain.kt`, `BasketOptimizerEntities.kt`, `BasketOptimizerService.kt`, `BasketOptimizerController.kt`, `BasketOptimizerTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `BasketOptimizerModels.kt`, `BasketOptimizerApi.kt`, `BasketOptimizerRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
