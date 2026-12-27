@@ -137,7 +137,9 @@ Localhost implementation and automated tests are acceptable in earlier tasks, bu
 - Server artifact built cleanly (`.\gradlew.bat --no-daemon bootJar`): `Rasteh-0.0.1-SNAPSHOT.jar` (`85,554,609` bytes, `SHA-256=6E88458898F034CE1BD743C4A553BBA669F4D35D2F5679FCB91159140D8332BD`).
 - Server test suite: `143 / 143` passing on PostgreSQL Testcontainers (`V0`–`V39`, `ddl-auto=validate`).
 - Hardened server `Dockerfile` (non-root `rasteh:rasteh`, `MaxRAMPercentage=75.0`, readiness `HEALTHCHECK`), updated `.env.example` with all fail-closed flags, and authored `docs/phase-14-production-runbook.md`.
-- **Current verdict:** **NO-GO** for public launch / live money until external staging/domain/TLS/signing/PSP/legal/Web-prod gates above are completed.
+- Client Web **production** bundle built cleanly (`$env:NODE_OPTIONS="--max-old-space-size=6144"; .\gradlew.bat --no-daemon :composeApp:jsBrowserDistribution` -> `BUILD SUCCESSFUL in 16m 18s`): `composeApp.js` (`9,420,141` bytes / `8.98 MiB` minimized, `SHA-256=1E639D9145F944AC2CC1EB418984449AAEB653102F332B458E0FA9985F186D91`) + `e9b28911e687b1ee6b42.wasm` (`8.24 MiB`). Note: Webpack warned on missing `os`/`path` Node polyfills and large bundle size (add `resolve.fallback: false` and brotli/code-splitting budget before public launch).
+- Android release R8/resource shrinking enabled (`composeApp/build.gradle.kts` + `composeApp/proguard-rules.pro`); `kotlin.daemon.jvmargs=-Xmx6144M` in `gradle.properties`.
+- **Current verdict:** **NO-GO** for public launch / live money until external staging/domain/TLS/signing/PSP/legal/pilot-field gates above are completed.
 
 ## STOP conditions
 
