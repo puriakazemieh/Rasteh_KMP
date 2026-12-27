@@ -62,7 +62,8 @@ val cartModule = module {
 
     viewModel {
         PaymentViewModel(
-            clearCartUseCase = get()
+            clearCartUseCase = get(),
+            commerceRepository = getOrNull()
         )
     }
 }

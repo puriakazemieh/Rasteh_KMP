@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
 import com.kazemieh.domain.cart.ClearCartUseCase
+import com.kazemieh.domain.commerce.CommerceOrderStatus
+import com.kazemieh.domain.commerce.CommerceRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PaymentViewModel(
-    private val clearCartUseCase: ClearCartUseCase
+    private val clearCartUseCase: ClearCartUseCase,
+    private val commerceRepository: CommerceRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PaymentState())
@@ -24,10 +27,42 @@ class PaymentViewModel(
     fun handleIntent(intent: PaymentIntent) {
         when (intent) {
             is PaymentIntent.ClearCart -> clearCart()
+            is PaymentIntent.VerifyServerOrder -> verifyAndClearIfPaid(intent.orderId)
             is PaymentIntent.OnBackClick -> {
                 viewModelScope.launch {
                     _effect.send(PaymentEffect.NavigateBack)
                 }
+            }
+        }
+    }
+
+    private fun verifyAndClearIfPaid(orderId: String) {
+        val repo = commerceRepository ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(result = AppResult.Loading) }
+            when (val orderResult = repo.getOrder(orderId)) {
+                is AppResult.Success -> {
+                    val status = orderResult.data.status
+                    val paidStates = setOf(
+                        CommerceOrderStatus.PAID,
+                        CommerceOrderStatus.CONFIRMED,
+                        CommerceOrderStatus.READY_FOR_PICKUP,
+                        CommerceOrderStatus.COMPLETED,
+                    )
+                    if (status in paidStates) {
+                        val clearResult = clearCartUseCase()
+                        _state.update { it.copy(result = clearResult, verifiedOrderStatus = status) }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                result = AppResult.Error("پرداخت هنوز توسط سرور تأیید نشده است ($status)"),
+                                verifiedOrderStatus = status,
+                            )
+                        }
+                    }
+                }
+                is AppResult.Error -> _state.update { it.copy(result = orderResult) }
+                AppResult.Loading -> Unit
             }
         }
     }
