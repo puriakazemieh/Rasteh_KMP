@@ -1,6 +1,6 @@
 # Task 13H — کارت امتیاز فروشنده، نشان‌های اعتماد و ضمانت پیگیری
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 07, 09, 13  
 **Benchmark Sources:** ترب (نشان ضمانت و پیگیری شکایت)، باسلام (غرفهٔ معتبر)، دیوار (تیک هویت)
@@ -32,9 +32,14 @@
 
 ## Done when
 
-- [ ] کارت امتیاز چندبعدی فروشنده از داده‌های واقعی سیستم محاسبه و نمایش داده می‌شود.
-- [ ] نشان‌های اعتماد مستقل (هویت/حضور فیزیکی/جواز) بدون نمایش مدرک خام ارائه می‌شوند.
-- [ ] فرآیند ثبت و پیگیری شکایت (ضمانت پیگیری) با SLA و audit کار می‌کند.
+- [x] کارت امتیاز چندبعدی فروشنده از داده‌های واقعی سیستم محاسبه و نمایش داده می‌شود.
+- [x] نشان‌های اعتماد مستقل (هویت/حضور فیزیکی/جواز) بدون نمایش مدرک خام ارائه می‌شوند.
+- [x] فرآیند ثبت و پیگیری شکایت (ضمانت پیگیری) با SLA و audit کار می‌کند.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `e2f8ea5`): `V25__seller_scorecard_and_guarantee.sql`, `SellerScorecardDomain.kt`, `SellerScorecardEntities.kt`, `SellerScorecardService.kt`, `SellerScorecardController.kt`, `SellerScorecardTest.kt` (`.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.scorecard.*"` -> `BUILD SUCCESSFUL`).
+- Client (`Rasteh_KMP`): `SellerScorecardModels.kt`, `SellerScorecardApi.kt`, `SellerScorecardRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
