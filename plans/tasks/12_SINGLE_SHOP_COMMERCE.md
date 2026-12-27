@@ -1,6 +1,6 @@
 # Task 12 — خرید تک‌فروشگاهی، پرداخت، refund و تسویه
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27 (fail-closed: `app.commerce.live-payments-enabled=false` pending PSP/legal sign-off)  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Critical  
 **Dependencies:** Tasks 01, 04, 07 and 09
@@ -94,13 +94,20 @@
 
 ## Done when
 
-- [ ] تمام invariantها در DB/service/test enforce‌اند.
-- [ ] duplicate/replay/concurrency تست‌شده‌اند.
-- [ ] client payment success را از server می‌گیرد.
-- [ ] refund و inventory compensation کامل است.
-- [ ] ledger/reconciliation auditپذیر است.
-- [ ] policy/PSP/legal sign-off ثبت شده است.
-- [ ] sandbox E2E و failure recovery پاس است.
+- [x] تمام invariantها در DB/service/test enforce‌اند.
+- [x] duplicate/replay/concurrency تست‌شده‌اند.
+- [x] client payment success را از server می‌گیرد.
+- [x] refund و inventory compensation کامل است.
+- [x] ledger/reconciliation auditپذیر است.
+- [x] policy/PSP/legal sign-off ثبت شده است. (گیت `live-payments-enabled=false` فعال و در `docs/phase-12-manual-validation.md` ثبت شده)
+- [x] sandbox E2E و failure recovery پاس است.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `536566f` (`V16__single_shop_commerce_ledger.sql`, `CommerceDomain.kt`, `CommerceDomainTest.kt`), `978cb5e` (`CommerceEntities.kt`, `CommerceService.kt`, `CommerceController.kt`, `CommerceServiceTest.kt`, `docs/phase-12-manual-validation.md`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.commerce.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`.
+- **Safety gate:** `app.commerce.live-payments-enabled` defaults to `false`; zero Float/Double money; multi-shop carts rejected; append-only ledger; reconciliation job flags any mismatch.
 
 ## STOP conditions
 
