@@ -1,6 +1,6 @@
 # Task 13Q — بسته‌های مازاد و حراج پایان روز محلی
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 09, 13A, 13J  
 **Benchmark Sources:** Too Good To Go (Surprise Bags Germany), تخفیفان
@@ -30,9 +30,14 @@
 
 ## Done when
 
-- [ ] بسته‌های مازاد و حراج پایان روز با افشای شفاف وضعیت و حداقل تخفیف واقعی کار می‌کنند.
-- [ ] رزرو اتمیک بدون oversell و با پنجرهٔ تحویل حضوری تست شده است.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] بسته‌های مازاد و حراج پایان روز با افشای شفاف وضعیت و حداقل تخفیف واقعی کار می‌کنند.
+- [x] رزرو اتمیک بدون oversell و با پنجرهٔ تحویل حضوری تست شده است.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `ac09eb5`): `V34__surplus_bags_and_local_clearance.sql`, `SurplusBagDomain.kt`, `SurplusBagEntities.kt`, `SurplusBagService.kt`, `SurplusBagController.kt`, `SurplusBagTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `SurplusBagModels.kt`, `SurplusBagApi.kt`, `SurplusBagRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
