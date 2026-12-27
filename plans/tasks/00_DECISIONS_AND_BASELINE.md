@@ -139,13 +139,13 @@ Client repository:
 
 ## Done when
 
-- [ ] نقش حقوقی MVP ثبت شده یا task با owner تصمیم BLOCKED شده است.
-- [ ] واحد پول و مدل canonical تصویب شده‌اند.
-- [ ] خوشه/دستهٔ pilot و non-goals روشن‌اند.
-- [ ] deprecation owner/window مشخص است.
-- [ ] feature status matrix کامل است.
-- [ ] baseline commandها پاس و evidence ثبت شده است.
-- [ ] همه taskهای بعدی با تصمیم‌ها سازگارند.
+- [x] نقش حقوقی MVP ثبت شده یا task با owner تصمیم BLOCKED شده است.
+- [x] واحد پول و مدل canonical تصویب شده‌اند.
+- [x] خوشه/دستهٔ pilot و non-goals روشن‌اند.
+- [x] deprecation owner/window مشخص است.
+- [x] feature status matrix کامل است.
+- [x] baseline commandها پاس و evidence ثبت شده است.
+- [x] همه taskهای بعدی با تصمیم‌ها سازگارند.
 
 ## STOP conditions
 

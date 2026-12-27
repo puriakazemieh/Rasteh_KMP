@@ -52,7 +52,7 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 04 | [یکپارچه‌سازی دامنهٔ marketplace](./tasks/04_UNIFY_MARKETPLACE_DOMAIN.md) | 01،03 | حذف دوگانگی محصول/سفارش/نظر/ذخیره |
 | [x] | 05 | [هویت، عضویت فروشگاه و بازاریاب](./tasks/05_IDENTITY_MEMBERSHIP_AND_FIELD_AGENT.md) | 01،04 | نقش‌های پلتفرم و فروشگاه، maker-checker، audit |
 | [x] | 06 | [مکان، فروشگاه، claim و onboarding](./tasks/06_LOCATION_SHOP_AND_ONBOARDING.md) | 05 | گراف بازار/پاساژ/واحد، تأیید و claim |
-| [ ] | 07 | [کاتالوگ، Offer، واریانت و موجودی](./tasks/07_CATALOG_OFFERS_AND_INVENTORY.md) | 04،06 | سه mode فروش، freshness SLA، import و media |
+| [x] | 07 | [کاتالوگ، Offer، واریانت و موجودی](./tasks/07_CATALOG_OFFERS_AND_INVENTORY.md) | 04،06 | سه mode فروش، freshness SLA، import و media |
 | [ ] | 08 | [جستجو، کشف محلی و SEO](./tasks/08_SEARCH_DISCOVERY_AND_SEO.md) | 06،07 | رتبه‌بندی قابل‌توضیح، صفحات indexable، Persian normalization |
 | [ ] | 09 | [تجربهٔ مصرف‌کننده و اعتماد](./tasks/09_CONSUMER_TRUST_AND_RESERVATION.md) | 05،07،08 | save/follow، رزرو/quote، review معتبر، report |
 | [ ] | 10 | [پنل فروشنده، ادمین و بازاریاب](./tasks/10_VENDOR_ADMIN_AND_AGENT_WORKSPACES.md) | 05،06،07 | workspace نقش‌محور با least privilege |
