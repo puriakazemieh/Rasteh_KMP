@@ -1,6 +1,6 @@
 # Task 13C — بازارچهٔ خدمات محلی، تعرفهٔ شفاف و نوبت‌دهی
 
-**Status:** NOT STARTED  
+**Status:** DONE — 2026-12-27  
 **Risk:** Medium/High  
 **Dependencies:** Tasks 05, 06, 09, 13B  
 **Benchmark Sources:** آچاره (Achareh)، سنجاق (Sanjagh)
@@ -36,10 +36,16 @@
 
 ## Done when
 
-- [ ] کاتالوگ خدمات محلی با تعرفهٔ پایهٔ شفاف و ویزارد ثبت فعال است.
-- [ ] نوبت‌دهی بدون تداخل زمانی و با پروفایل متخصص تأییدشده کار می‌کند.
-- [ ] اتمام کار با کد یک‌بارمصرف، ضمانت پیگیری و امتیاز تأییدشده ثبت می‌شود.
-- [ ] پیشنهاد خدمت مکمل روی صفحات کالای مرتبط نمایش داده می‌شود.
+- [x] کاتالوگ خدمات محلی با تعرفهٔ پایهٔ شفاف و ویزارد ثبت فعال است.
+- [x] نوبت‌دهی بدون تداخل زمانی و با پروفایل متخصص تأییدشده کار می‌کند.
+- [x] اتمام کار با کد یک‌بارمصرف، ضمانت پیگیری و امتیاز تأییدشده ثبت می‌شود.
+- [x] پیشنهاد خدمت مکمل روی صفحات کالای مرتبط نمایش داده می‌شود.
+
+## Execution evidence (2026-12-27)
+
+- **Server commits:** `d9058c9` (`V20__local_services_and_bookings.sql`, `LocalServicesDomain.kt`, `LocalServicesDomainTest.kt`), `17d0dd1` (`LocalServicesEntities.kt`, `LocalServicesService.kt`, `LocalServicesController.kt`, `SecurityConfig.kt`, `LocalServicesServiceTest.kt`).
+- **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.localservice.*"` -> `BUILD SUCCESSFUL`.
+- **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
