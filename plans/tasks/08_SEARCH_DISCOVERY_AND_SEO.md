@@ -97,6 +97,7 @@
 - **Server verification:** `.\gradlew.bat --no-daemon test --tests "com.kazemieh.rasteh.search.*"` -> `BUILD SUCCESSFUL`.
 - **Client verification:** `:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL` (including fixed pre-existing `PageMetadata` mapping in `CanonicalMarketplaceRepositoryImpl.kt`).
 - **Web SEO decision:** ADR 0006 accepted — server-rendered public catalog shell from Spring Boot for no-JS indexability with escaped HTML/JSON-LD and `robots.txt` disallowing private/admin/account routes.
+- **Follow-up hardening (2026-12-27):** server `6a395ec` (V13 city/cluster columns, SQL push-down `SearchQueryRepository`, normalization backfill in `V13` & `CanonicalMarketplaceBackfillService`), `b4afa6d` (`BreadcrumbList` JSON-LD + `/p/cities/{id}` & `/p/clusters/{id}` SSR pages + sitemap), and `PersianSearchGoldenCorpusTest` (13/13 search tests green); client `b54440d` (`SearchScreen.kt` fresh-only chip, ranking-reason chips, zero-result recovery & pagination), `bef4729` (Koin DI wiring in `networkModule.kt`/`dataModule.kt` + `PersianNormalizerTest`). Client `:core:common:jvmTest :core:data:compileKotlinJvm :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 
 ## STOP conditions
 
