@@ -90,6 +90,7 @@
 - **Foundation implemented:** `RastehBadge`, `RastehFilterChip` (48dp min touch target + `Role.Button` + `selected` semantics), `@Deprecated` migration aliases for `CarmillaBadge` and `CarmillaFilterChip`, `RastehAccessibility.kt` (`minTouchTarget`, `rastehHeading`, `rastehStateDescription`, `RastehNumberFormatter`, exact integer `RastehPriceFormatter`), `MasterDetailLayout` (`compact/medium` single-pane vs `expanded >= 840dp` 2-pane), and `RastehFormattingTest`.
 - **Verification:** `.\gradlew.bat --no-daemon :core:designSystem:jvmTest :core:designSystem:compileKotlinJvm :core:designSystem:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 - **Manual/device checks remaining before public launch:** full fa/en × light/dark × compact/medium/expanded screenshot matrix in CI, TalkBack/VoiceOver/keyboard-tab device pass, and live pilot user testing.
+- **2026-12-27 update:** Added `RastehCapabilitiesHubScreen.kt` adopting `MasterDetailLayout` + `RastehFilterChip` (48dp) grouping all 22 capabilities (`13A`–`13V`) into 4 user journeys (marking partner-gated Safe Deal / Courier honestly), plus `BenchmarkModelsContractTest.kt` in `core:domain` (`:core:domain:jvmTest :core:designSystem:jvmTest :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 
