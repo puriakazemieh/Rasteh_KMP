@@ -4,17 +4,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -24,21 +35,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.kazemieh.bazaar.component.ShopCard
 import com.kazemieh.common.AppResult
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
+import com.kazemieh.domain.search.CanonicalSearchResult
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** جست‌وجویِ فروشگاه‌ها (تبِ جست‌وجو). */
-@OptIn(ExperimentalMaterial3Api::class)
+/** جست‌وجوی فروشگاه‌ها و محصولات (تب جست‌وجو) با پشتیبانی از ranking reasons و تازگی موجودی. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
     navigateToShop: (Long) -> Unit,
@@ -50,7 +59,7 @@ fun SearchScreen(
         TextField(
             value = state.query,
             onValueChange = viewModel::onQuery,
-            modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(16.dp)),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(16.dp)),
             placeholder = { Text("جست‌وجوی فروشگاه یا محصول", fontSize = FontSize.REGULAR) },
             leadingIcon = { Icon(painterResource(Resources.Icon.Search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
             singleLine = true,
@@ -65,24 +74,147 @@ fun SearchScreen(
             ),
         )
 
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = state.freshOnly,
+                onClick = {
+                    viewModel.onFreshOnly(!state.freshOnly)
+                    if (state.query.isNotBlank()) viewModel.search()
+                },
+                label = { Text("فقط موجودی تازه", fontSize = FontSize.SMALL) },
+            )
+            if (state.normalizedQuery.isNotBlank() && state.normalizedQuery != state.query.trim()) {
+                Text(
+                    text = "جستجو برای: ${state.normalizedQuery}",
+                    fontSize = FontSize.SMALL,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
-            when (val res = state.results) {
-                null -> Center { Text("برای جستجو یک عبارت وارد کنید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+            when (val canonical = state.canonicalResults) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در جستجو", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
-                    if (res.data.isEmpty()) {
-                        Center { Text("نتیجه‌ای یافت نشد", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                    val page = canonical.data
+                    if (page.zeroResult) {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text("نتیجه‌ای یافت نشد", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                            page.suggestions.forEach { suggestion ->
+                                Text(
+                                    text = "• $suggestion",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = FontSize.SMALL,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                        }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            items(res.data, key = { it.id }) { shop ->
-                                ShopCard(shop = shop, onClick = { navigateToShop(shop.id) })
+                            items(page.items, key = { it.id }) { item ->
+                                CanonicalSearchResultCard(item)
+                            }
+                            if (page.totalPages > 1) {
+                                item(key = "pagination") {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        TextButton(
+                                            enabled = page.page > 0,
+                                            onClick = { viewModel.search(page.page - 1) },
+                                        ) { Text("صفحه قبل") }
+                                        Text(
+                                            text = "صفحه ${page.page + 1} از ${page.totalPages}",
+                                            fontSize = FontSize.SMALL,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        TextButton(
+                                            enabled = page.page + 1 < page.totalPages,
+                                            onClick = { viewModel.search(page.page + 1) },
+                                        ) { Text("صفحه بعد") }
+                                    }
+                                }
                             }
                         }
+                    }
+                }
+                else -> LegacyShopSearchResults(state = state, navigateToShop = navigateToShop)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CanonicalSearchResultCard(item: CanonicalSearchResult) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
+                if (item.sponsored) {
+                    Text("تبلیغاتی", color = MaterialTheme.colorScheme.primary, fontSize = FontSize.SMALL)
+                }
+            }
+            Text(
+                text = buildString {
+                    append(item.shopName)
+                    if (item.stale) append(" • نیاز به استعلام مجدد")
+                    else append(" • تأییدشده")
+                },
+                fontSize = FontSize.SMALL,
+                color = if (item.stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            item.priceMinorUnits?.let { price ->
+                Text(text = "$price ${item.currency}", fontWeight = FontWeight.SemiBold, fontSize = FontSize.SMALL)
+            }
+            if (item.rankingReasons.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item.rankingReasons.forEach { reason ->
+                        AssistChip(
+                            onClick = {},
+                            label = { Text(reason.labelFa, fontSize = FontSize.SMALL) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegacyShopSearchResults(
+    state: SearchState,
+    navigateToShop: (Long) -> Unit,
+) {
+    when (val res = state.results) {
+        null -> Center { Text("برای جستجو یک عبارت وارد کنید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+        is AppResult.Loading -> Center { CircularProgressIndicator() }
+        is AppResult.Error -> Center { Text("خطا در جستجو", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+        is AppResult.Success -> {
+            if (res.data.isEmpty()) {
+                Center { Text("نتیجه‌ای یافت نشد", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(res.data, key = { it.id }) { shop ->
+                        ShopCard(shop = shop, onClick = { navigateToShop(shop.id) })
                     }
                 }
             }
