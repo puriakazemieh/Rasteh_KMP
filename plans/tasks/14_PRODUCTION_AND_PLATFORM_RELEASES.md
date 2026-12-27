@@ -1,6 +1,6 @@
 # Task 14 — زیرساخت تولید، تطبیق و انتشار چهار پلتفرم
 
-**Status:** NOT STARTED  
+**Status:** IN PROGRESS — server RC `bootJar` (SHA-256 recorded), non-root `Dockerfile`, `.env.example`, and `docs/phase-14-production-runbook.md` complete; blocked on external infra/signing/legal/Web-prod gates  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Critical  
 **Dependencies:** Tasks 02, 03, 11, 12 and 13
@@ -131,6 +131,13 @@ Localhost implementation and automated tests are acceptable in earlier tasks, bu
 - [ ] privacy/account deletion و policies live هستند.
 - [ ] alert/on-call/support آماده‌اند.
 - [ ] independent audit نتیجه GO یا شروط دقیق Conditional GO داده است.
+
+## Local RC evidence (2026-12-27)
+
+- Server artifact built cleanly (`.\gradlew.bat --no-daemon bootJar`): `Rasteh-0.0.1-SNAPSHOT.jar` (`85,554,609` bytes, `SHA-256=6E88458898F034CE1BD743C4A553BBA669F4D35D2F5679FCB91159140D8332BD`).
+- Server test suite: `143 / 143` passing on PostgreSQL Testcontainers (`V0`–`V39`, `ddl-auto=validate`).
+- Hardened server `Dockerfile` (non-root `rasteh:rasteh`, `MaxRAMPercentage=75.0`, readiness `HEALTHCHECK`), updated `.env.example` with all fail-closed flags, and authored `docs/phase-14-production-runbook.md`.
+- **Current verdict:** **NO-GO** for public launch / live money until external staging/domain/TLS/signing/PSP/legal/Web-prod gates above are completed.
 
 ## STOP conditions
 
