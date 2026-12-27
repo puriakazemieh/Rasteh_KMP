@@ -76,6 +76,12 @@ kotlin {
             dependencies {
             }
         }
+
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 
 }
