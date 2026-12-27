@@ -1,6 +1,6 @@
 # Task 13 — رسانه، اعلان، پشتیبانی و moderation
 
-**Status:** DONE — 2026-12-27 (external S3/SMS/AV providers noted in server `docs/phase-13-manual-validation.md`)  
+**Status:** IN PROGRESS — V17 schema, validators & unit tests done; S3/AV/outbox workers, legacy upload retirement & client UI still TODO  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** High  
 **Dependencies:** Tasks 05, 07 and 09
@@ -82,13 +82,13 @@ original filename فقط metadata sanitized است. HTML/SVG/active content بد
 
 ## Done when
 
-- [x] production file روی local container disk منبع حقیقت نیست.
-- [x] فایل قبل از publish validate/scan می‌شود.
-- [x] notification at-least-once ولی user-visible deduplicated است.
-- [x] preference/template/delivery status موجود است.
-- [x] moderation queue، SLA، audit و appeal دارد.
-- [x] retention/delete و access policy تست شده است.
-- [x] unsupported media/live routes production-disabled هستند.
+- [ ] production file روی local container disk منبع حقیقت نیست. *(TODO: legacy local upload path not yet retired/migrated to S3)*
+- [ ] فایل قبل از publish validate/scan می‌شود. *(TODO: magic-byte validator done; image re-encode & AV worker still TODO)*
+- [ ] notification at-least-once ولی user-visible deduplicated است. *(TODO: outbox table & dedupe done; poller/dispatcher worker still TODO)*
+- [ ] preference/template/delivery status موجود است. *(TODO: DB schema & policy done; client preference UI & template localization still TODO)*
+- [x] moderation queue، SLA، audit و appeal دارد. (server `support_moderation_cases` + `ModerationCaseAdminController`)
+- [ ] retention/delete و access policy تست شده است. *(TODO)*
+- [ ] unsupported media/live routes production-disabled هستند. *(TODO: verify all live/video routes disabled across targets)*
 
 ## Execution evidence (2026-12-27)
 

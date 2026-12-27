@@ -1,6 +1,6 @@
 # Task 10 — پنل فروشنده، ادمین و بازاریاب
 
-**Status:** DONE — 2026-12-27 (operational policy noted in server `docs/phase-10-manual-validation.md`)  
+**Status:** IN PROGRESS — backend & KMP contracts done; UI screens, central nav guards & god-screen splits still TODO  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 06 and 07
@@ -78,12 +78,12 @@ Navigation:
 
 ## Done when
 
-- [x] vendor چند فروشگاه را ایمن مدیریت می‌کند.
-- [x] agent workflow end-to-end و least privilege است.
-- [x] admin exception queue و audit دارد.
-- [x] privileged route مرکزی guard و server scope شده است.
-- [x] dashboardها projection/paginated هستند.
-- [x] فایل‌های god مرتبط شکسته و testable شده‌اند.
+- [ ] vendor چند فروشگاه را ایمن مدیریت می‌کند. *(TODO: `VendorWorkspaceViewModel` exists but is not wired into Compose UI screens)*
+- [ ] agent workflow end-to-end و least privilege است. *(TODO: server sync API done; encrypted offline device queue + UI still TODO)*
+- [x] admin exception queue و audit دارد. (server `AdminWorkspaceController` + `workspace_audit_events`)
+- [ ] privileged route مرکزی guard و server scope شده است. *(TODO: `WorkspaceRouteGuard` exists; central nav graph wiring still TODO)*
+- [x] dashboardها projection/paginated هستند. (server SQL `COUNT(*)` projections + paginated audit)
+- [ ] فایل‌های god مرتبط شکسته و testable شده‌اند. *(TODO: existing >500-line screens not yet split)*
 
 ## Execution evidence (2026-12-27)
 

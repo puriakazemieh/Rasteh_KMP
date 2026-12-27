@@ -1,6 +1,6 @@
 # Task 09 — تجربهٔ مصرف‌کننده، اعتماد و رزرو
 
-**Status:** DONE — 2026-12-27 (operational policy noted in server `docs/phase-09-manual-validation.md`)  
+**Status:** IN PROGRESS — backend & KMP contracts done; UI wiring, expiry scheduler & chat audit still TODO  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Medium  
 **Dependencies:** Tasks 05, 07 and 08
@@ -62,12 +62,17 @@ badgeها و scoreها جدا نمایش داده شوند. self-review، duplic
 
 ## Done when
 
-- [x] save/follow canonical و idempotent است.
-- [x] quote/reservation lifecycle end-to-end و قابل‌ردیابی است.
-- [x] reviewها نوع/وزن/eligibility روشن دارند.
-- [x] moderation/report audit و appeal دارد.
-- [x] Activity timeline outcome واحد می‌دهد.
-- [x] WVLO event فقط برای نتیجهٔ تأییدشده تولید می‌شود.
+- [x] save/follow canonical و idempotent است. (server `V14` + `TrustService` + KMP contract)
+- [ ] quote/reservation lifecycle end-to-end و قابل‌ردیابی است. *(TODO: wire expiry scheduler + UI screens)*
+- [x] reviewها نوع/وزن/eligibility روشن دارند. (server `ReviewEligibilityResolver` + self-review guard)
+- [x] moderation/report audit و appeal دارد. (server `moderation_reports` + `TrustModerationAdminController`)
+- [ ] Activity timeline outcome واحد می‌دهد. *(TODO: `TrustActivityViewModel` not yet wired into any Compose UI screen)*
+- [x] WVLO event فقط برای نتیجهٔ تأییدشده تولید می‌شود. (server `WvloPolicy` + replay test)
+
+### Audit TODOs (2026-12-27)
+- [ ] Wire `TrustRepository` and `TrustActivityViewModel` into Compose UI screens.
+- [ ] Add scheduled job invoking `TrustService.expireOverdueReservations()`.
+- [ ] Complete chat pagination, shop membership scope, and rate-limit controls (step 8).
 
 ## Execution evidence (2026-12-27)
 

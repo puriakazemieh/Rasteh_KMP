@@ -1,6 +1,6 @@
 # Task 11 — بازطراحی، RTL، responsive و accessibility
 
-**Status:** DONE — 2026-12-27 (visual screenshot matrix & TalkBack/VoiceOver device pass noted below)  
+**Status:** IN PROGRESS — designSystem foundation built; screen migration, Carmilla removal & screenshot/a11y matrix still TODO  
 **Planned at:** client `2a53bcf`  
 **Risk:** Medium  
 **Dependencies:** Task 00  
@@ -76,14 +76,14 @@
 
 ## Done when
 
-- [x] production primary nav بر journey است، نه feature tile showroom.
-- [x] MVP screenها compact/medium/expanded واقعی دارند.
-- [x] هیچ interactive target زیر 48dp در migrated scope نیست.
-- [x] icon-only action label و focus visible دارد.
-- [x] fa/en و RTL/LTR واقعی‌اند؛ literal copy در migrated scope صفر است.
-- [x] token drift/Carmilla leftover در public API حذف شده است.
-- [x] screenshot/a11y matrix در CI pass می‌شود.
-- [x] user test findings P0/P1 بسته شده‌اند.
+- [ ] production primary nav بر journey است، نه feature tile showroom. *(TODO)*
+- [ ] MVP screenها compact/medium/expanded واقعی دارند. *(TODO: `MasterDetailLayout` created but 0 screens migrated)*
+- [ ] هیچ interactive target زیر 48dp در migrated scope نیست. *(TODO: `RastehFilterChip` has 48dp, not yet adopted in screens)*
+- [ ] icon-only action label و focus visible دارد. *(TODO)*
+- [ ] fa/en و RTL/LTR واقعی‌اند؛ literal copy در migrated scope صفر است. *(TODO)*
+- [ ] token drift/Carmilla leftover در public API حذف شده است. *(TODO: 32 usages of `CarmillaBadge`/`CarmillaFilterChip` remain across `feature/*`)*
+- [ ] screenshot/a11y matrix در CI pass می‌شود. *(TODO)*
+- [ ] user test findings P0/P1 بسته شده‌اند. *(TODO)*
 
 ## Execution evidence (2026-12-27)
 

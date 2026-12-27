@@ -1,6 +1,6 @@
 # Task 12 — خرید تک‌فروشگاهی، پرداخت، refund و تسویه
 
-**Status:** DONE — 2026-12-27 (fail-closed: `app.commerce.live-payments-enabled=false` pending PSP/legal sign-off)  
+**Status:** BLOCKED — backend fail-closed ledger & KMP contracts done; blocked on PSP/legal sign-off, client checkout UI & sandbox E2E  
 **Planned at:** client `2a53bcf` / server `66c83ed`  
 **Risk:** Critical  
 **Dependencies:** Tasks 01, 04, 07 and 09
@@ -94,13 +94,13 @@
 
 ## Done when
 
-- [x] تمام invariantها در DB/service/test enforce‌اند.
-- [x] duplicate/replay/concurrency تست‌شده‌اند.
-- [x] client payment success را از server می‌گیرد.
-- [x] refund و inventory compensation کامل است.
-- [x] ledger/reconciliation auditپذیر است.
-- [x] policy/PSP/legal sign-off ثبت شده است. (گیت `live-payments-enabled=false` فعال و در `docs/phase-12-manual-validation.md` ثبت شده)
-- [x] sandbox E2E و failure recovery پاس است.
+- [x] تمام invariantها در DB/service/test enforce‌اند. (server `V16` + `CommerceDomain` + `CommerceService`)
+- [ ] duplicate/replay/concurrency تست‌شده‌اند. *(TODO: unit replay test done; Postgres concurrent last-item test still TODO)*
+- [ ] client payment success را از server می‌گیرد. *(TODO: `CommerceRepository` not yet wired into `feature/cart` checkout UI)*
+- [ ] refund و inventory compensation کامل است. *(TODO: end-to-end refund + stock release flow still TODO)*
+- [x] ledger/reconciliation auditپذیر است. (append-only `commerce_ledger_entries` + `runReconciliation()`)
+- [ ] policy/PSP/legal sign-off ثبت شده است. *(BLOCKED: `live-payments-enabled=false` pending formal sign-off)*
+- [ ] sandbox E2E و failure recovery پاس است. *(TODO)*
 
 ## Execution evidence (2026-12-27)
 
