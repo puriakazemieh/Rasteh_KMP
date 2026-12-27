@@ -26,6 +26,8 @@ import com.kazemieh.network.commerce.CommerceApi
 import com.kazemieh.network.commerce.CommerceApiImpl
 import com.kazemieh.network.pricing.PriceIntelligenceApi
 import com.kazemieh.network.pricing.PriceIntelligenceApiImpl
+import com.kazemieh.network.rfq.RfqApi
+import com.kazemieh.network.rfq.RfqApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -102,6 +104,10 @@ val networkModule = module {
 
     single<PriceIntelligenceApi> {
         PriceIntelligenceApiImpl(get())
+    }
+
+    single<RfqApi> {
+        RfqApiImpl(get())
     }
 
     single<FavoriteApi> {

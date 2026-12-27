@@ -1,0 +1,118 @@
+package com.kazemieh.bazaar
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.component.BadgeStyle
+import com.kazemieh.designsystem.component.RastehBadge
+import com.kazemieh.designsystem.minTouchTarget
+import com.kazemieh.designsystem.rastehHeading
+import com.kazemieh.domain.rfq.RfqQuote
+import com.kazemieh.domain.rfq.RfqQuoteStatus
+import com.kazemieh.domain.rfq.RfqWithQuotes
+
+/**
+ * Multi-quote RFQ comparison screen (Task 13B, inspired by Sanjagh).
+ * Displays competing merchant quotes sorted by exact Long IRR price and lets the consumer accept one atomically.
+ */
+@Composable
+fun RfqComparisonScreen(
+    data: RfqWithQuotes,
+    onAcceptQuote: (String) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "rfq-header") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = data.rfq.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.rastehHeading(),
+                )
+                data.rfq.description?.let {
+                    Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                RastehBadge(
+                    text = "وضعیت: ${data.rfq.status.name}",
+                    style = if (data.rfq.acceptedQuoteId != null) BadgeStyle.InStock else BadgeStyle.New,
+                )
+            }
+        }
+
+        if (data.quotes.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    text = "هنوز پیشنهادی از فروشگاه‌های این راسته ثبت نشده است.",
+                    fontSize = FontSize.REGULAR,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            items(data.quotes, key = { it.id }) { quote ->
+                RfqQuoteCard(
+                    quote = quote,
+                    canAccept = data.rfq.acceptedQuoteId == null && quote.status == RfqQuoteStatus.SUBMITTED,
+                    onAccept = { onAcceptQuote(quote.id) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RfqQuoteCard(
+    quote: RfqQuote,
+    canAccept: Boolean,
+    onAccept: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = RastehPriceFormatter.format(quote.priceMinorUnits, quote.currency),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = FontSize.REGULAR,
+                )
+                RastehBadge(
+                    text = quote.status.name,
+                    style = when (quote.status) {
+                        RfqQuoteStatus.ACCEPTED -> BadgeStyle.InStock
+                        RfqQuoteStatus.DECLINED, RfqQuoteStatus.EXPIRED -> BadgeStyle.LastStock
+                        RfqQuoteStatus.SUBMITTED -> BadgeStyle.Rating
+                    },
+                )
+            }
+            quote.availabilityNote?.let {
+                Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (canAccept) {
+                Button(
+                    onClick = onAccept,
+                    modifier = Modifier.fillMaxWidth().minTouchTarget(),
+                ) {
+                    Text("پذیرش این پیشنهاد", fontSize = FontSize.SMALL)
+                }
+            }
+        }
+    }
+}
