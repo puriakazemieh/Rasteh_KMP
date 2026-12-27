@@ -51,6 +51,8 @@ import com.kazemieh.data.workspace.AgentOfflineDraftQueue
 import com.kazemieh.domain.workspace.WorkspaceRepository
 import com.kazemieh.data.commerce.CommerceRepositoryImpl
 import com.kazemieh.domain.commerce.CommerceRepository
+import com.kazemieh.data.pricing.PriceIntelligenceRepositoryImpl
+import com.kazemieh.domain.pricing.PriceIntelligenceRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -173,6 +175,10 @@ val dataModule = module {
 
     single<CommerceRepository> {
         CommerceRepositoryImpl(get())
+    }
+
+    single<PriceIntelligenceRepository> {
+        PriceIntelligenceRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {
