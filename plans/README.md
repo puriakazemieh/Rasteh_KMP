@@ -70,10 +70,10 @@ checkbox این جدول و فیلد `Status` داخل فایل همان task ب
 | [x] | 13H | [کارت امتیاز فروشنده، نشان‌های اعتماد و ضمانت](./tasks/13H_SELLER_SCORECARD_TRUST_AND_GUARANTEE.md) | 06،07،09،13 | Seller Scorecard واقعی، نشان‌های چندلایه، پیگیری شکایت (ترب/باسلام) |
 | [x] | 13I | [لجستیک محلی همان‌روز و اتصال پیک همکار](./tasks/13I_LOCAL_LOGISTICS_PICKUP_AND_DISPATCH.md) | 06،09،12،13 | پیک محلی، بازه زمانی، POD یک‌بارمصرف، آداپتور پیک (شیپور/آچاره) |
 | [x] | 13J | [ابزارهای دیده‌شدن شفاف، تخفیف محلی و اکوسیستم پلاگین](./tasks/13J_PROMOTIONS_BOOSTS_AND_OPEN_ECOSYSTEM.md) | 08،10،12،13H | نردبان/تخفیف ضدتقلب + پلاگین «کنار راسته» (دیوار/شیپور/تخفیفان) |
-| [ ] | 13K | [فیلترهای پارامتریک تخصصی و بهینه‌ساز سبد چندکالایی](./tasks/13K_PARAMETRIC_FILTERS_AND_BASKET_OPTIMIZER.md) | 07،08،13A | فیلتر فنی پارامتریک + بهینه‌ساز سبد (Geizhals.de / ایمالز) |
-| [ ] | 13L | [نقد و بررسی تأییدشده و پرسش‌وپاسخ عمومی مغازه و کالا](./tasks/13L_VERIFIED_REVIEWS_AND_PUBLIC_QA.md) | 09،13،13H | نقد تأییدشده معامله/مراجعه + Q&A رسمی (Check24.de / Google Q&A) |
-| [ ] | 13M | [نقاط تحویل امن بازار/پاساژ و چک‌لیست ملاقات حضوری](./tasks/13M_SAFE_MEETUP_SPOTS_AND_HANDOVER.md) | 06،09،13F | نقاط تحویل امن پاساژ + قرار حضوری (OfferUp / Kleinanzeigen) |
-| [ ] | 13N | [صف زندهٔ مغازه (Waitlist) و پیشنهادهای Check-In حضوری](./tasks/13N_SHOP_WAITLIST_AND_CHECKIN_OFFERS.md) | 06،09،13D | صف نوبت زنده + پیشنهاد Check-In با QR (Yelp / Thumbtack) |
+| [x] | 13K | [فیلترهای پارامتریک تخصصی و بهینه‌ساز سبد چندکالایی](./tasks/13K_PARAMETRIC_FILTERS_AND_BASKET_OPTIMIZER.md) | 07،08،13A | فیلتر فنی پارامتریک + بهینه‌ساز سبد (Geizhals.de / ایمالز) |
+| [x] | 13L | [نقد و بررسی تأییدشده و پرسش‌وپاسخ عمومی مغازه و کالا](./tasks/13L_VERIFIED_REVIEWS_AND_PUBLIC_QA.md) | 09،13،13H | نقد تأییدشده معامله/مراجعه + Q&A رسمی (Check24.de / Google Q&A) |
+| [x] | 13M | [نقاط تحویل امن بازار/پاساژ و چک‌لیست ملاقات حضوری](./tasks/13M_SAFE_MEETUP_SPOTS_AND_HANDOVER.md) | 06،09،13F | نقاط تحویل امن پاساژ + قرار حضوری (OfferUp / Kleinanzeigen) |
+| [x] | 13N | [صف زندهٔ مغازه (Waitlist) و پیشنهادهای Check-In حضوری](./tasks/13N_SHOP_WAITLIST_AND_CHECKIN_OFFERS.md) | 06،09،13D | صف نوبت زنده + پیشنهاد Check-In با QR (Yelp / Thumbtack) |
 | [ ] | 13O | [جایگزین هوشمند کالای ناموجود با تأیید زمان‌دار خریدار](./tasks/13O_SMART_OOS_SUBSTITUTION_WORKFLOW.md) | 09،12،13I | جایگزینی شفاف بدون افزایش قیمت خودسرانه (Instacart / دیجی‌کالا جت) |
 | [ ] | 13P | [حلقهٔ محله‌ای تأییدشده و منتخب همسایه‌ها](./tasks/13P_NEIGHBORHOOD_CIRCLES_AND_LOCAL_FAVES.md) | 06،13D،13H | حلقه محله‌ای و رأی فصلی ضدتقلب (Nebenan.de / Nextdoor) |
 | [ ] | 13Q | [بسته‌های مازاد و حراج پایان روز محلی](./tasks/13Q_SURPLUS_BAGS_AND_LOCAL_CLEARANCE.md) | 06،09،13A،13J | بسته مازاد/ته‌انباری با پنجره تحویل (Too Good To Go / تخفیفان) |

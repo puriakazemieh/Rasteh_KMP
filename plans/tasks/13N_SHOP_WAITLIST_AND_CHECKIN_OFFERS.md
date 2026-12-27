@@ -1,6 +1,6 @@
 # Task 13N — صف زندهٔ مغازه (Waitlist) و پیشنهادهای Check-In حضوری
 
-**Status:** NOT STARTED  
+**Status:** DONE  
 **Risk:** Medium  
 **Dependencies:** Tasks 06, 09, 13D  
 **Benchmark Sources:** Yelp Waitlist, Yelp Check-In Offers, Thumbtack Instant Book
@@ -30,9 +30,14 @@
 
 ## Done when
 
-- [ ] صف زندهٔ حضوری با مدیریت نوبت و تخمین زمان انتظار کار می‌کند.
-- [ ] پیشنهادهای Check-In حضوری با تأیید QR و سقف ضدسوءاستفاده تست شده‌اند.
-- [ ] کلاینت KMP متصل و کامپایل شده است.
+- [x] صف زندهٔ حضوری با مدیریت نوبت و تخمین زمان انتظار کار می‌کند.
+- [x] پیشنهادهای Check-In حضوری با تأیید QR و سقف ضدسوءاستفاده تست شده‌اند.
+- [x] کلاینت KMP متصل و کامپایل شده است.
+
+## Execution evidence
+
+- Server (`Rasteh_Kotlin_Spring_Boot`, commit `654bc3a`): `V31__shop_waitlist_and_checkin_offers.sql`, `WaitlistDomain.kt`, `WaitlistEntities.kt`, `WaitlistService.kt`, `WaitlistController.kt` (public DTO omits `qrSecretHash`), `WaitlistTest.kt` -> `BUILD SUCCESSFUL`.
+- Client (`Rasteh_KMP`): `WaitlistModels.kt`, `WaitlistApi.kt`, `WaitlistRepositoryImpl.kt`, Koin wiring (`:core:data:compileKotlinJvm :core:data:compileKotlinJs` -> `BUILD SUCCESSFUL`).
 
 ## STOP conditions
 

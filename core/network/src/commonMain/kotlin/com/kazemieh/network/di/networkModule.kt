@@ -42,6 +42,14 @@ import com.kazemieh.network.logistics.LocalLogisticsApi
 import com.kazemieh.network.logistics.LocalLogisticsApiImpl
 import com.kazemieh.network.ecosystem.EcosystemPromotionApi
 import com.kazemieh.network.ecosystem.EcosystemPromotionApiImpl
+import com.kazemieh.network.basket.BasketOptimizerApi
+import com.kazemieh.network.basket.BasketOptimizerApiImpl
+import com.kazemieh.network.reviews.VerifiedReviewApi
+import com.kazemieh.network.reviews.VerifiedReviewApiImpl
+import com.kazemieh.network.meetup.SafeMeetupApi
+import com.kazemieh.network.meetup.SafeMeetupApiImpl
+import com.kazemieh.network.waitlist.WaitlistApi
+import com.kazemieh.network.waitlist.WaitlistApiImpl
 import com.kazemieh.network.common.HttpClientFactory
 import com.kazemieh.network.features.FeaturesApi
 import com.kazemieh.network.features.FeaturesApiImpl
@@ -150,6 +158,22 @@ val networkModule = module {
 
     single<EcosystemPromotionApi> {
         EcosystemPromotionApiImpl(get())
+    }
+
+    single<BasketOptimizerApi> {
+        BasketOptimizerApiImpl(get())
+    }
+
+    single<VerifiedReviewApi> {
+        VerifiedReviewApiImpl(get())
+    }
+
+    single<SafeMeetupApi> {
+        SafeMeetupApiImpl(get())
+    }
+
+    single<WaitlistApi> {
+        WaitlistApiImpl(get())
     }
 
     single<FavoriteApi> {

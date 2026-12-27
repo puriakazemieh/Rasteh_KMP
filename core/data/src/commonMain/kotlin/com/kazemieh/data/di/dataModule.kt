@@ -69,6 +69,14 @@ import com.kazemieh.data.logistics.LocalLogisticsRepositoryImpl
 import com.kazemieh.domain.logistics.LocalLogisticsRepository
 import com.kazemieh.data.ecosystem.EcosystemPromotionRepositoryImpl
 import com.kazemieh.domain.ecosystem.EcosystemPromotionRepository
+import com.kazemieh.data.basket.BasketOptimizerRepositoryImpl
+import com.kazemieh.domain.basket.BasketOptimizerRepository
+import com.kazemieh.data.reviews.VerifiedReviewRepositoryImpl
+import com.kazemieh.domain.reviews.VerifiedReviewRepository
+import com.kazemieh.data.meetup.SafeMeetupRepositoryImpl
+import com.kazemieh.domain.meetup.SafeMeetupRepository
+import com.kazemieh.data.waitlist.WaitlistRepositoryImpl
+import com.kazemieh.domain.waitlist.WaitlistRepository
 import com.kazemieh.data.favorite.repository.FavoriteRepositoryImpl
 import com.kazemieh.data.favorite.source.FavoriteDataSource
 import com.kazemieh.data.favorite.source.FavoriteDataSourceImpl
@@ -227,6 +235,22 @@ val dataModule = module {
 
     single<EcosystemPromotionRepository> {
         EcosystemPromotionRepositoryImpl(get())
+    }
+
+    single<BasketOptimizerRepository> {
+        BasketOptimizerRepositoryImpl(get())
+    }
+
+    single<VerifiedReviewRepository> {
+        VerifiedReviewRepositoryImpl(get())
+    }
+
+    single<SafeMeetupRepository> {
+        SafeMeetupRepositoryImpl(get())
+    }
+
+    single<WaitlistRepository> {
+        WaitlistRepositoryImpl(get())
     }
 
     single<FavoriteRepository> {
