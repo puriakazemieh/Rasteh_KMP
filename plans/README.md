@@ -9,10 +9,10 @@
 | تاریخ ممیزی اولیه | 2026-08-02 |
 | تاریخ آخرین هم‌ترازی وضعیت | 2026-12-28 |
 | مخزن کلاینت | `C:\Users\p.kazemiyeh\StudioProjects\Rasteh_KMP` |
-| SHA مبنای کلاینت (پیش از این کامیت) | `a2c6b3c` (توسعه‌یافته روی `2a53bcf`) |
+| SHA مبنای کلاینت (پیش از این کامیت) | `9ed63da` |
 | مخزن سرور | `C:\Users\p.kazemiyeh\StudioProjects\Rasteh_Kotlin_Spring_Boot` |
 | SHA سرور | `350510f` (توسعه‌یافته روی `66c83ed`) |
-| وضعیت اعتبارسنجی کلاینت | کامپایل JVM/JS (`feature:bazaar`، `core:navigation`، `composeApp`، `feature:main`) موفق؛ `core:domain:jvmTest` (۳/۳) و `core:designSystem:jvmTest` (۲/۲) سبز؛ `22/22` مسیر زندهٔ `CapabilitiesHub`؛ `ZERO_CARMILLA_REFS`؛ `ZERO_PERSIAN_LITERALS_IN_ALL_BAZAAR_SCREENS`؛ عملیات نوشتاری واقعی در `13H/13M/13Q/13T/13V` |
+| وضعیت اعتبارسنجی کلاینت | **67/67 تست سبز** در **29** فایل تست روی **18** ماژول JVM (شامل `MockEngine` برای تمام **17/17** API بنچمارکی با `safeHttpCall`)؛ بیلد تولید وب (`17m 44s` + `prune-web-dist.ps1`): `19,828,870 B` خام / `5,908,071 B` gzip (بدون `.map` و `.wasm` تکراری)؛ `11` صفحهٔ `MasterDetailLayout`؛ `22/22` مسیر زندهٔ `CapabilitiesHub`؛ `ZERO_CARMILLA_REFS`؛ `ZERO_PERSIAN_LITERALS_IN_FEATURE_BAZAAR`؛ عملیات نوشتاری واقعی در `13H/13M/13Q/13T/13V` |
 | وضعیت اعتبارسنجی سرور | **160/160 تست سبز** در **78** suite؛ Flyway **`V0`–`V40`** (۴۱ مهاجرت، `175` جدول public، `ddl-auto=validate`)؛ `ShopOwnershipGuard` + تست IDOR روی ۱۰ کنترلر فروشنده؛ `bootJar` RC: `85,615,431 B` (`SHA-256: 767A1FC8...`) |
 | تمرین بازیابی محلی Docker PG | `postgres:16-alpine`؛ بوت سرور `16,404 ms`؛ `/actuator/health` و `/actuator/health/readiness` هر دو `200 UP` (رفع P0 `MailHealthIndicator`)؛ `pg_dump -Fc` در `350 ms` (`443,070 B`)؛ `pg_restore` با **`RTO=5.44 s`** (`5,444 ms`)؛ تطابق `175/175` جدول و checksumهای Flyway |
 | محدودیت مهم | گیت‌های بیرونی همچنان باز هستند: فاز `11` (تست دستگاهی TalkBack/VoiceOver و UX پایلوت)، فاز `12` (`BLOCKED`؛ قرارداد حقوقی/مالی و سندباکس واقعی زرین‌پال، `live-payments-enabled=false`)، فاز `14` (DNS/TLS/HSTS، امضای AAB/iOS، PITR مدیریت‌شده، alertهای on-call و بیلد Docker در CI)، فاز `15` (مصاحبه‌های میدانی و ۲ cohort زندهٔ لاله‌زار) |

@@ -4,7 +4,7 @@
 
 **NO-GO برای انتشار عمومی و دریافت پول واقعی.**
 
-تمام کارهای کدنویسی داخلی سرور و کلاینت (۱۶۰/۱۶۰ تست سرور در ۷۸ suite، مهاجرت‌های Flyway `V0`–`V40`، تمرین بازیابی محلی Docker PostgreSQL با `RTO=5.44s` و تطابق `175/175` جدول، `ShopOwnershipGuard` + تست IDOR روی ۱۰ کنترلر فروشنده، اتصال‌های بین‌ماژولی، ۲۲/۲۲ مسیر زندهٔ `CapabilitiesHub`، عملیات نوشتاری واقعی `13H/13M/13Q/13T/13V`، پاک‌سازی کامل برند `Carmilla`، مهاجرت تمام `*Screen.kt`های `feature/bazaar` به Compose Resources `fa`/`en`، و بیلد تولید وب بدون `.map`/`.wasm` تکراری) تکمیل و راستی‌آزمایی شده‌اند. بااین‌حال، گیت‌های بیرونی/انسانی (فاز `11` تست دستگاهی TalkBack/VoiceOver، فاز `12` قرارداد حقوقی/مالی و سندباکس زرین‌پال، فاز `14` DNS/TLS/HSTS و امضای AAB/iOS و PITR مدیریت‌شده، فاز `15` مصاحبه‌های میدانی و ۲ cohort زندهٔ لاله‌زار) همچنان باز هستند.
+تمام کارهای کدنویسی داخلی سرور و کلاینت (۱۶۰/۱۶۰ تست سرور در ۷۸ suite، مهاجرت‌های Flyway `V0`–`V40`، تمرین بازیابی محلی Docker PostgreSQL با `RTO=5.44s` و تطابق `175/175` جدول، `ShopOwnershipGuard` + تست IDOR روی ۱۰ کنترلر فروشنده، اتصال‌های بین‌ماژولی، ۲۲/۲۲ مسیر زندهٔ `CapabilitiesHub`، عملیات نوشتاری واقعی `13H/13M/13Q/13T/13V`، رفع باگ `safeHttpCall` روی ۱۷ API بنچمارکی، پاک‌سازی کامل برند `Carmilla`، مهاجرت تمام `feature/` به Compose Resources `fa`/`en`، ۱۱ صفحهٔ دوپنی `MasterDetailLayout`، **۶۷/۶۷ تست سبز KMP در ۲۹ فایل تست (۱۸ ماژول)** و بیلد تولید وب بدون `.map`/`.wasm` تکراری) تکمیل و راستی‌آزمایی شده‌اند. بااین‌حال، گیت‌های بیرونی/انسانی (فاز `11` تست دستگاهی TalkBack/VoiceOver، فاز `12` قرارداد حقوقی/مالی و سندباکس زرین‌پال، فاز `14` DNS/TLS/HSTS و امضای AAB/iOS و PITR مدیریت‌شده، فاز `15` مصاحبه‌های میدانی و ۲ cohort زندهٔ لاله‌زار) همچنان باز هستند.
 
 ### شواهد فنی تأییدشده (2026-12-28)
 
@@ -15,14 +15,16 @@
   - اتصال‌های بین‌ماژولی و زمان‌بندی: سقف ۲۰٪ Sponsored در `SearchService`، تازه‌سازی واقعی `Offer` در `StorefrontFeedService`، اتصال `GuaranteeClaim`/`ChatSafety` به moderation، تغییر وضعیت سفارش به `COMPLETED` در تأیید POD، و `DailyHealthAndAlertsScheduler` (`7bad400`، `d8a2934`).
   - RC `bootJar`: `85,615,431` B (`SHA-256: 767A1FC8E429A2C22EC054A106B3BB9990028FC1743C17F1F69830A44E6CD032`).
   - تمرین Docker `postgres:16-alpine`: بوت سرور `16,404 ms`، `/actuator/health` و `/actuator/health/readiness` هر دو `200 UP` (رفع P0 `MailHealthIndicator` با `management.health.mail.enabled=${MAIL_HEALTH_ENABLED:false}`)، `pg_dump -Fc` در `350 ms` (`443,070 B`، `SHA-256: b890b274...`)، **`pg_restore` با `RTO=5,444 ms` (`5.44 s`)**، تطابق `175/175` جدول و checksumهای Flyway.
-- **کلاینت (`Rasteh_KMP`):**
-  - کامپایل JVM/JS موفق (`feature:bazaar`، `core:navigation`، `composeApp`، `feature:main`)؛ `core:domain:jvmTest` (`3/3`) و `core:designSystem:jvmTest` (`2/2`) سبز.
-  - `CapabilitiesHub`: **`22/22` مسیر زنده** + عملیات نوشتاری واقعی در `13H` (`GuaranteeClaim`)، `13M` (`POST /api/v1/handovers`)، `13Q` (`POST /api/v1/surplus-bags/{bagId}/reserve`)، `13T` (`POST /api/v1/chat-tools/offer-cards/{cardId}/accept`) و بازخوانی/اعتبارسنجی SHA-256 بستهٔ آفلاین در `13V`.
-  - برند و i18n: `ZERO_CARMILLA_REFS` در `core/`، `feature/` و `composeApp/`؛ `ZERO_PERSIAN_LITERALS_IN_ALL_BAZAAR_SCREENS` در تمام فایل‌های `*Screen.kt` (منابع `fa`/`en` در Compose Resources).
-  - بیلد تولید وب (`:composeApp:jsBrowserDistribution`، `BUILD SUCCESSFUL in 16m 26s`) پس از `scripts/prune-web-dist.ps1`:
+- **کلاینت (`Rasteh_KMP` @ `9ed63da`):**
+  - تست‌ها: **67/67 سبز** در **29** فایل تست روی **18** ماژول JVM (`core:common`: 10، `core:domain`: 3، `core:designSystem`: 2، `core:network`: 16 شامل `MockEngine` برای تمام **17/17** API بنچمارکی، `core:data`: 9، `feature:cart`: 1، `feature:bazaar`: 6، و ۱۱ ماژول دیگر `feature/*`: 20).
+  - رفع باگ شبکه (`63edda1`): افزودن `safeHttpCall` روی هر ۱۷ API بنچمارکی (۴۶ فراخوانی)، fallback به `response.status.value` وقتی سرور `code` برنمی‌گرداند، و `contentType(ContentType.Application.Json)` صریح در `SafeMeetupApiImpl` و `SurplusBagApiImpl`.
+  - `CapabilitiesHub`: **`22/22` مسیر زنده** + عملیات نوشتاری واقعی در `13H/13M/13Q/13T/13V`، حذف کامل پیش‌فرض‌های `1L` و تاریخ ثابت، و اتصال مستقیم در سفر خریدار (`ProductDetail → 13R/13H`، `MyOrders → 13O/13H`، `ChatList/ChatThread → 13M/13T`، `ShopDetail → 13D/13H/13L`).
+  - طراحی تطبیقی و کد تمیز: **`11` صفحهٔ `MasterDetailLayout`** (`CapabilitiesHub`، `VendorWorkspace`، `AdminManage`، `AdminShops`، `ChatList`↔`ChatThread`، `RastehHome`، `Search`، `OrderList`، `AdminOrder`، `AdminPanel`، `Profile`) + رفع deprecateهای `TabRow`، `Divider`، `menuAnchor()` و `centerAlignedTopAppBarColors`.
+  - برند و i18n: `ZERO_CARMILLA_REFS` در `core/`، `feature/` و `composeApp/`؛ `ZERO_PERSIAN_LITERALS_IN_FEATURE_BAZAAR` (و در کل `feature/` تنها کلیدواژهٔ رنگ/سایز در `DetailsScreen.kt`).
+  - بیلد تولید وب (`:composeApp:jsBrowserDistribution`، `BUILD SUCCESSFUL in 17m 44s`) پس از `scripts/prune-web-dist.ps1`:
     - `composeApp.js.map` (`13,388,886` B) به‌طور کامل حذف شد (`productionOptimize.js`: `devtool = false`).
     - `e9b28911e687b1ee6b42.wasm` (`8,641,646` B، تکراری با `skiko.wasm`) توسط `prune-web-dist.ps1` حذف شد.
-    - مجموع فایل‌های اصلی پس از پاک‌سازی: **`19,478,448` B** خام / **`5,854,621` B** gzip (`~5.58 MiB`، کاهش `69.9%` با فشرده‌سازی).
+    - مجموع فایل‌های بحرانی پس از پاک‌سازی: **`19,828,870` B** خام / **`5,908,071` B** gzip (`~5.63 MiB`، کاهش `70.2%` با فشرده‌سازی).
 
 ## گیت‌های اجباری
 
@@ -252,7 +254,7 @@ Google Play برای همه appهای منتشرشده Data Safety می‌خوا
 
 | فایل | حجم خام | Gzip (Optimal) | نسبت | SHA-256 (پیشوند) | وضعیت |
 | --- | ---: | ---: | ---: | --- | --- |
-| `composeApp.js` | `10,142,040` B | `2,466,685` B | `24.3%` | `E43E5A04476C` | حفظ‌شده |
+| `composeApp.js` | `10,492,462` B | `2,520,135` B | `24.0%` | `EE7F500658D7` | حفظ‌شده |
 | `skiko.wasm` | `8,641,646` B | `3,283,123` B | `38.0%` | `58CAA327BBAC` | حفظ‌شده |
 | `skiko.mjs` | `632,832` B | `70,088` B | `11.1%` | `4A561651D82D` | حفظ‌شده |
 | `skikod8.mjs` | `630,883` B | `69,501` B | `11.0%` | `8994033D50B2` | حفظ‌شده |
@@ -262,7 +264,7 @@ Google Play برای همه appهای منتشرشده Data Safety می‌خوا
 | `composeApp.js.map` | `0` B (پیش‌تر `13,388,886` B) | — | — | — | حذف در بیلد تولید (`devtool = false`) |
 | `e9b28911e687b1ee6b42.wasm` | `0` B (پیش‌تر `8,641,646` B) | — | — | `58CAA327BBAC` | حذف‌شده توسط `scripts/prune-web-dist.ps1` |
 
-**مجموع بحرانی بارگذاری اولیه** (`composeApp.js` + `skiko.wasm` + `skiko.mjs` + `typeface_fa.ttf` + `index.html` + `styles.css` + `120.js`): `19,478,448` B خام / **`5,854,621` B** gzip. پیش از دیپلوی عمومی هنوز موارد زیر باقی است:
+**مجموع بحرانی بارگذاری اولیه** (`composeApp.js` + `skiko.wasm` + `skiko.mjs` + `typeface_fa.ttf` + `index.html` + `styles.css` + `120.js`): `19,828,870` B خام / **`5,908,071` B** gzip. پیش از دیپلوی عمومی هنوز موارد زیر باقی است:
 
 - production minified/hashed bundle و bundle budget؛
 - tree shaking/code splitting/lazy feature loading؛
