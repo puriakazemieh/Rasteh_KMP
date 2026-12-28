@@ -5,7 +5,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 // =====================================================================================
-//  Carmilla Design System · Shape / Radius
+//  Rasteh Design System · Shape / Radius
 //  مقیاس شعاع از پروتوتایپ: 8 · 11 · 13(دکمه) · 16 · 22 · full
 // =====================================================================================
 

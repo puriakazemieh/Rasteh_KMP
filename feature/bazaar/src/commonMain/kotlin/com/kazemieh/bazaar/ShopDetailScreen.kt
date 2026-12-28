@@ -73,7 +73,13 @@ import com.kazemieh.domain.marketplace.Shop
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
 
-private val SHOP_TABS = listOf("محصولات", "حراجی", "ویترینو", "نظرات", "اطلاعات")
+private val SHOP_TAB_RES = listOf(
+    Resources.String.LegacyTabProducts,
+    Resources.String.LegacyTabSale,
+    Resources.String.LegacyTabShowcase,
+    Resources.String.LegacyTabReviews,
+    Resources.String.LegacyTabInfo,
+)
 
 /**
  * صفحهٔ فروشگاه (shopDetail v3): کاور + بلوکِ هویت + اکشن‌ها + ۵ تب
@@ -116,16 +122,16 @@ fun ShopDetailScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("فروشگاه", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.LegacyShopTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.toggleBookmark() }, enabled = !state.bookmarkBusy) {
                         val marked = state.bookmarkId != null
                         Icon(
                             if (marked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "نشان‌کردن",
+                            contentDescription = stringResource(Resources.String.LegacyBookmark),
                             tint = if (marked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -136,7 +142,7 @@ fun ShopDetailScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val shop = state.shop) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ فروشگاه", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.LegacyShopLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> Content(
                     shop = shop.data,
                     products = state.products,
@@ -216,8 +222,8 @@ private fun Content(
             3 -> {
                 item {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("نظرات", modifier = Modifier.weight(1f), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        TextButton(onClick = onAddReview) { Text("افزودنِ نظر") }
+                        Text(stringResource(Resources.String.LegacyTabReviews), modifier = Modifier.weight(1f), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        TextButton(onClick = onAddReview) { Text(stringResource(Resources.String.LegacyAddReview)) }
                     }
                 }
                 reviewItems(reviews)
@@ -236,10 +242,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.productItems(
 ) {
     when (products) {
         is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(80.dp), Alignment.Center) { CircularProgressIndicator() } }
-        is AppResult.Error -> item { PadText("خطا در دریافتِ کالاها") }
+        is AppResult.Error -> item { PadText(stringResource(Resources.String.LegacyProductsLoadError)) }
         is AppResult.Success -> {
             val list = products.data.filter(filter)
-            if (list.isEmpty()) item { PadText("موردی نیست") }
+            if (list.isEmpty()) item { PadText(stringResource(Resources.String.LegacyNoItems)) }
             else items(list, key = { it.id }) { product ->
                 Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                     ProductCard(product = product, buying = orderBusyProductId == product.id, onClick = { onProduct(product.id) }, onBuy = { onBuy(product) })
@@ -252,13 +258,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.productItems(
 private fun androidx.compose.foundation.lazy.LazyListScope.reviewItems(reviews: AppResult<List<Review>>) {
     when (reviews) {
         is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-        is AppResult.Error -> item { PadText("خطا در دریافتِ نظرات") }
+        is AppResult.Error -> item { PadText(stringResource(Resources.String.LegacyReviewsLoadError)) }
         is AppResult.Success -> {
-            if (reviews.data.isEmpty()) item { PadText("هنوز نظری ثبت نشده است") }
+            if (reviews.data.isEmpty()) item { PadText(stringResource(Resources.String.LegacyNoReviews)) }
             else items(reviews.data, key = { "r-${it.id}" }) { review ->
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(review.authorName ?: "کاربر", modifier = Modifier.weight(1f), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(review.authorName ?: stringResource(Resources.String.LegacyUser), modifier = Modifier.weight(1f), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Icon(Icons.Default.Star, contentDescription = null, tint = AppTheme.colors.star, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.size(3.dp))
                         Text(review.rating.toFaDigits(), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -299,7 +305,7 @@ private fun ShopHeader(
                         Text(shop.name, fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         if (shop.verified) {
                             Spacer(Modifier.size(6.dp))
-                            Icon(painterResource(Resources.Icon.Checkmark), contentDescription = "تأییدشده", tint = AppTheme.colors.ok, modifier = Modifier.size(15.dp))
+                            Icon(painterResource(Resources.Icon.Checkmark), contentDescription = stringResource(Resources.String.LegacyVerified), tint = AppTheme.colors.ok, modifier = Modifier.size(15.dp))
                         }
                     }
                     val loc = listOfNotNull(shop.rastehLabel, shop.locationName, shop.floor).joinToString(" · ")
@@ -308,7 +314,7 @@ private fun ShopHeader(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Star, contentDescription = null, tint = AppTheme.colors.star, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.size(3.dp))
-                        Text("${shop.rating.toString().toFaDigits()} · ${shop.reviewsCount.toFaDigits()} نظر", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Resources.String.LegacyRatingReviewsFormat, shop.rating.toString().toFaDigits(), shop.reviewsCount.toFaDigits()), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -317,7 +323,7 @@ private fun ShopHeader(
                 if (shop.hasChat) {
                     Button(onClick = onMessage, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) {
                         Icon(Icons.AutoMirrored.Filled.Message, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.size(8.dp)); Text("پیام به فروشگاه")
+                        Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyMessageShop))
                     }
                 }
                 OutlinedButton(
@@ -328,7 +334,7 @@ private fun ShopHeader(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(11.dp),
                 ) {
-                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text("تماس")
+                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyCall))
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -349,12 +355,12 @@ private fun ShopHeader(
             if (shop.acceptsOffers) {
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(onClick = onOffer, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
-                    Icon(Icons.Default.Sell, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text("پیشنهادِ قیمت")
+                    Icon(Icons.Default.Sell, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyMakeOffer))
                 }
             }
             if (showPhone) {
                 Spacer(Modifier.height(10.dp))
-                Text(shop.phone?.let { "شمارهٔ تماس: ${it.toFaDigits()}" } ?: "شماره‌ای ثبت نشده است", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurface)
+                Text(shop.phone?.let { stringResource(Resources.String.LegacyPhoneFormat, it.toFaDigits()) } ?: stringResource(Resources.String.LegacyNoPhone), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -367,14 +373,14 @@ private fun TabRow(tab: Int, onTab: (Int) -> Unit) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            SHOP_TABS.forEachIndexed { i, title ->
+            SHOP_TAB_RES.forEachIndexed { i, titleRes ->
                 val sel = i == tab
                 Column(
                     modifier = Modifier.clickable { onTab(i) }.padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        title,
+                        stringResource(titleRes),
                         fontSize = FontSize.SMALL,
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                         color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -397,13 +403,13 @@ private fun TabRow(tab: Int, onTab: (Int) -> Unit) {
 @Composable
 private fun InfoTab(shop: Shop, onReport: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-        shop.about?.let { InfoRow("درباره", it) }
-        shop.workingHoursJson?.let { InfoRow("ساعاتِ کاری", it) }
-        shop.address?.let { InfoRow("آدرس", it) }
-        shop.phone?.let { InfoRow("تلفن", it.toFaDigits()) }
+        shop.about?.let { InfoRow(stringResource(Resources.String.LegacyAbout), it) }
+        shop.workingHoursJson?.let { InfoRow(stringResource(Resources.String.LegacyWorkingHours), it) }
+        shop.address?.let { InfoRow(stringResource(Resources.String.LegacyAddress), it) }
+        shop.phone?.let { InfoRow(stringResource(Resources.String.LegacyPhone), it.toFaDigits()) }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = onReport, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
-            Text("گزارشِ تخلف", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(Resources.String.LegacyReportViolation), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -425,16 +431,16 @@ private fun OfferDialog(submitting: Boolean, onDismiss: () -> Unit, onSubmit: (D
     val amountValue = amount.toDoubleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("پیشنهادِ قیمت", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(Resources.String.LegacyMakeOffer), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                TextField(value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() } }, placeholder = { Text("مبلغِ پیشنهادی (تومان)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextField(value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() } }, placeholder = { Text(stringResource(Resources.String.LegacyOfferAmountPlaceholder)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Spacer(Modifier.height(10.dp))
-                TextField(value = message, onValueChange = { message = it }, placeholder = { Text("توضیح (اختیاری)") })
+                TextField(value = message, onValueChange = { message = it }, placeholder = { Text(stringResource(Resources.String.LegacyNoteOptional)) })
             }
         },
-        confirmButton = { TextButton(onClick = { amountValue?.let { onSubmit(it, message.ifBlank { null }) } }, enabled = !submitting && amountValue != null && amountValue > 0) { Text("ثبتِ پیشنهاد") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        confirmButton = { TextButton(onClick = { amountValue?.let { onSubmit(it, message.ifBlank { null }) } }, enabled = !submitting && amountValue != null && amountValue > 0) { Text(stringResource(Resources.String.LegacySubmitOffer)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 
@@ -445,7 +451,7 @@ private fun ReviewDialog(submitting: Boolean, onDismiss: () -> Unit, onSubmit: (
     var comment by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("ثبتِ نظر", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(Resources.String.LegacySubmitReview), fontWeight = FontWeight.Bold) },
         text = {
             Column {
                 Row {
@@ -456,11 +462,11 @@ private fun ReviewDialog(submitting: Boolean, onDismiss: () -> Unit, onSubmit: (
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                TextField(value = comment, onValueChange = { comment = it }, placeholder = { Text("توضیح (اختیاری)") })
+                TextField(value = comment, onValueChange = { comment = it }, placeholder = { Text(stringResource(Resources.String.LegacyNoteOptional)) })
             }
         },
-        confirmButton = { TextButton(onClick = { onSubmit(rating, comment.ifBlank { null }) }, enabled = !submitting) { Text("ثبت") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        confirmButton = { TextButton(onClick = { onSubmit(rating, comment.ifBlank { null }) }, enabled = !submitting) { Text(stringResource(Resources.String.LegacySubmit)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 
@@ -470,10 +476,10 @@ private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String?) -> Unit) {
     var reason by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("گزارشِ تخلف", fontWeight = FontWeight.Bold) },
-        text = { TextField(value = reason, onValueChange = { reason = it }, placeholder = { Text("علتِ گزارش") }) },
-        confirmButton = { TextButton(onClick = { onSubmit(reason.ifBlank { null }) }) { Text("ارسال") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        title = { Text(stringResource(Resources.String.LegacyReportViolation), fontWeight = FontWeight.Bold) },
+        text = { TextField(value = reason, onValueChange = { reason = it }, placeholder = { Text(stringResource(Resources.String.LegacyReportReasonPlaceholder)) }) },
+        confirmButton = { TextButton(onClick = { onSubmit(reason.ifBlank { null }) }) { Text(stringResource(Resources.String.LegacySend)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 

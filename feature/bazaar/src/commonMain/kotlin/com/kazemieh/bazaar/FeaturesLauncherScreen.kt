@@ -45,37 +45,39 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.Resources
 import androidx.compose.foundation.layout.size
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.launch
 
-/**
- * لانچرِ «قابلیت‌ها» (features): گریدِ دوستونهٔ کاشی‌ها.
- * کاشی‌های فعال → صفحهٔ مربوطه؛ بقیه «به‌زودی» را نشان می‌دهند.
- * `onOpen` کلیدِ کاشیِ فعال را می‌فرستد و ناوبری در لایهٔ navigation انجام می‌شود.
- */
-private data class FeatureTile(val key: String, val label: String, val icon: org.jetbrains.compose.resources.DrawableResource, val enabled: Boolean)
+private data class FeatureTile(
+    val key: String,
+    val labelRes: StringResource,
+    val icon: org.jetbrains.compose.resources.DrawableResource,
+    val enabled: Boolean,
+)
 
 private val FEATURE_TILES = listOf(
-    FeatureTile("deals", "پیشنهادها و جوایز", Resources.Icon.Dollar, true),
-    FeatureTile("pricealert", "هشدارِ قیمت", Resources.Icon.Warning, true),
-    FeatureTile("giftcard", "کارتِ هدیه", Resources.Icon.Orders, true),
-    FeatureTile("appointment", "نوبتِ بازدید", Resources.Icon.Clock, true),
-    FeatureTile("returns", "بازگشتِ کالا", Resources.Icon.BackArrow, true),
-    FeatureTile("vipsub", "بازارچه پلاس", Resources.Icon.Checkmark, true),
-    FeatureTile("community", "انجمنِ محله", Resources.Icon.NavChat, true),
-    FeatureTile("loyalty", "باشگاهِ وفاداری", Resources.Icon.Dollar, true),
-    FeatureTile("events", "رویدادها", Resources.Icon.Clock, true),
-    FeatureTile("referral", "دعوتِ دوستان", Resources.Icon.Person, true),
-    FeatureTile("warranty", "ضمانت‌نامه", Resources.Icon.Checkmark, true),
-    FeatureTile("activity", "فعالیت‌های من", Resources.Icon.Clock, true),
-    FeatureTile("tracking", "ردیابیِ سفارش", Resources.Icon.MapPin, true),
-    FeatureTile("parking", "پارکینگِ من", Resources.Icon.MapPin, true),
-    FeatureTile("concierge", "دستیارِ خرید", Resources.Icon.NavChat, true),
-    FeatureTile("live", "لایوشاپینگ", Resources.Icon.Warning, true),
-    FeatureTile("escrow", "پرداختِ امانی", Resources.Icon.Unlock, true),
-    FeatureTile("visualsearch", "جست‌وجوی تصویری", Resources.Icon.Search, true),
-    FeatureTile("wayfind", "مسیریابِ پاساژ", Resources.Icon.MapPin, false),
-    FeatureTile("stories", "استوریِ فروشگاه‌ها", Resources.Icon.Book, false),
+    FeatureTile("deals", Resources.String.FeatDeals, Resources.Icon.Dollar, true),
+    FeatureTile("pricealert", Resources.String.FeatPriceAlert, Resources.Icon.Warning, true),
+    FeatureTile("giftcard", Resources.String.FeatGiftCard, Resources.Icon.Orders, true),
+    FeatureTile("appointment", Resources.String.FeatAppointment, Resources.Icon.Clock, true),
+    FeatureTile("returns", Resources.String.FeatReturns, Resources.Icon.BackArrow, true),
+    FeatureTile("vipsub", Resources.String.FeatVipSub, Resources.Icon.Checkmark, true),
+    FeatureTile("community", Resources.String.FeatCommunity, Resources.Icon.NavChat, true),
+    FeatureTile("loyalty", Resources.String.FeatLoyalty, Resources.Icon.Dollar, true),
+    FeatureTile("events", Resources.String.FeatEvents, Resources.Icon.Clock, true),
+    FeatureTile("referral", Resources.String.FeatReferral, Resources.Icon.Person, true),
+    FeatureTile("warranty", Resources.String.FeatWarranty, Resources.Icon.Checkmark, true),
+    FeatureTile("activity", Resources.String.FeatActivity, Resources.Icon.Clock, true),
+    FeatureTile("tracking", Resources.String.FeatTracking, Resources.Icon.MapPin, true),
+    FeatureTile("parking", Resources.String.FeatParking, Resources.Icon.MapPin, true),
+    FeatureTile("concierge", Resources.String.FeatConcierge, Resources.Icon.NavChat, true),
+    FeatureTile("live", Resources.String.FeatLive, Resources.Icon.Warning, true),
+    FeatureTile("escrow", Resources.String.FeatEscrow, Resources.Icon.Unlock, true),
+    FeatureTile("visualsearch", Resources.String.FeatVisualSearch, Resources.Icon.Search, true),
+    FeatureTile("wayfind", Resources.String.FeatWayfind, Resources.Icon.MapPin, false),
+    FeatureTile("stories", Resources.String.FeatStories, Resources.Icon.Book, false),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,15 +88,16 @@ fun FeaturesLauncherScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val comingSoonMsg = stringResource(Resources.String.LegacyComingSoon)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("قابلیت‌ها", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.LegacyFeaturesTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -111,7 +114,7 @@ fun FeaturesLauncherScreen(
                     tile = tile,
                     onClick = {
                         if (tile.enabled) onOpen(tile.key)
-                        else scope.launch { snackbar.showSnackbar("به‌زودی") }
+                        else scope.launch { snackbar.showSnackbar(comingSoonMsg) }
                     },
                 )
             }
@@ -139,7 +142,7 @@ private fun FeatureTileCard(tile: FeatureTile, onClick: () -> Unit) {
         ) { Icon(painterResource(tile.icon), contentDescription = null, tint = AppTheme.colors.primary, modifier = Modifier.size(24.dp)) }
         Spacer(Modifier.height(8.dp))
         Text(
-            tile.label,
+            stringResource(tile.labelRes),
             fontSize = FontSize.SMALL,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -147,7 +150,7 @@ private fun FeatureTileCard(tile: FeatureTile, onClick: () -> Unit) {
         )
         if (!tile.enabled) {
             Spacer(Modifier.height(4.dp))
-            Text("به‌زودی", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Resources.String.LegacyComingSoon), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

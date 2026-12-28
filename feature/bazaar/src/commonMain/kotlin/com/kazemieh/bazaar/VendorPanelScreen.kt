@@ -56,9 +56,16 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val VENDOR_TABS = listOf("داشبورد", "محصولات", "سفارش‌ها", "پیشنهادها")
+private val VENDOR_TAB_RES = listOf(
+    Resources.String.VendorTabDashboard,
+    Resources.String.VendorTabProducts,
+    Resources.String.VendorTabOrders,
+    Resources.String.VendorTabOffers,
+)
 
 /** پنلِ فروشنده (Vendor app v3): داشبورد/محصولات/سفارش‌ها/پیشنهادها. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,27 +85,27 @@ fun VendorPanelScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(state.shopName.ifBlank { "پنلِ فروشنده" }, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") } },
+                title = { Text(state.shopName.ifBlank { stringResource(Resources.String.VendorPanelTitle) }, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) } },
             )
         },
         floatingActionButton = {
             if (state.shopId != null && state.tab == 1) {
-                FloatingActionButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = "افزودنِ محصول") }
+                FloatingActionButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(Resources.String.VendorAddProduct)) }
             }
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val shops = state.shops) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ فروشگاه‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.VendorLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     if (shops.data.isEmpty() || state.shopId == null) {
                         Center {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("هنوز فروشگاهی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                                Text(stringResource(Resources.String.VendorNoShops), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
                                 Spacer(Modifier.height(12.dp))
-                                OutlinedButton(onClick = navigateToBecomeVendor, shape = RoundedCornerShape(11.dp)) { Text("ثبتِ فروشگاه") }
+                                OutlinedButton(onClick = navigateToBecomeVendor, shape = RoundedCornerShape(11.dp)) { Text(stringResource(Resources.String.VendorRegisterShop)) }
                             }
                         }
                     } else {
@@ -127,11 +134,11 @@ fun VendorPanelScreen(
 @Composable
 private fun TabBar(tab: Int, onTab: (Int) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        VENDOR_TABS.forEachIndexed { i, title ->
+        VENDOR_TAB_RES.forEachIndexed { i, titleRes ->
             val sel = i == tab
             Box(
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant).clickable { onTab(i) }.padding(horizontal = 16.dp, vertical = 8.dp),
-            ) { Text(title, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+            ) { Text(stringResource(titleRes), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -142,18 +149,18 @@ private fun DashboardTab(state: VendorPanelState) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (a == null) { Box(Modifier.fillMaxWidth().height(80.dp), Alignment.Center) { CircularProgressIndicator() }; return@Column }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            StatCard("محصولات", a.productCount.toFaDigits(), Modifier.weight(1f))
-            StatCard("سفارش‌ها", a.orderCount.toFaDigits(), Modifier.weight(1f))
+            StatCard(stringResource(Resources.String.VendorTabProducts), a.productCount.toFaDigits(), Modifier.weight(1f))
+            StatCard(stringResource(Resources.String.VendorTabOrders), a.orderCount.toFaDigits(), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            StatCard("پیشنهادِ معلق", a.pendingOffers.toFaDigits(), Modifier.weight(1f))
-            StatCard("امتیاز", a.rating.toString().toFaDigits(), Modifier.weight(1f))
+            StatCard(stringResource(Resources.String.VendorPendingOffers), a.pendingOffers.toFaDigits(), Modifier.weight(1f))
+            StatCard(stringResource(Resources.String.VendorRating), a.rating.toString().toFaDigits(), Modifier.weight(1f))
         }
         Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(18.dp)) {
             Column {
-                Text("درآمدِ کل", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(Resources.String.VendorTotalRevenue), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(6.dp))
-                Text("${a.revenue.toLong().toFaPrice()} تومان", fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(Resources.String.VendorPriceTomanFormat, a.revenue.toLong().toFaPrice()), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }
@@ -172,9 +179,9 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private fun ProductsTab(state: VendorPanelState, onDelete: (Long) -> Unit, onToggle: (Long, Boolean) -> Unit) {
     when (val p = state.products) {
         is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("خطا", color = MaterialTheme.colorScheme.error) }
+        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorError), color = MaterialTheme.colorScheme.error) }
         is AppResult.Success -> {
-            if (p.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("محصولی ندارید · با دکمهٔ + اضافه کنید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+            if (p.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorNoProducts), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
             else LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(p.data, key = { it.id }) { product ->
                     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)).padding(14.dp)) {
@@ -183,23 +190,23 @@ private fun ProductsTab(state: VendorPanelState, onDelete: (Long) -> Unit, onTog
                                 Text(product.name, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                 Spacer(Modifier.height(3.dp))
                                 Text(
-                                    if (product.active) "فعال" else "غیرفعال",
+                                    stringResource(if (product.active) Resources.String.VendorActive else Resources.String.VendorInactive),
                                     fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold,
                                     color = if (product.active) Color(0xFF157A3A) else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Text("${product.price.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(Resources.String.VendorPriceTomanFormat, product.price.toLong().toFaPrice()), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)).clickable { onToggle(product.id, !product.active) }.padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(if (product.active) "توقفِ موقت" else "فعال‌سازی", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
+                            ) { Text(stringResource(if (product.active) Resources.String.VendorPause else Resources.String.VendorActivate), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
                             Box(
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f), RoundedCornerShape(10.dp)).clickable { onDelete(product.id) }.padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("حذف", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
+                            ) { Text(stringResource(Resources.String.VendorDelete), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
                         }
                     }
                 }
@@ -212,20 +219,20 @@ private fun ProductsTab(state: VendorPanelState, onDelete: (Long) -> Unit, onTog
 private fun OrdersTab(state: VendorPanelState, onStatus: (Long, String) -> Unit) {
     when (val o = state.orders) {
         is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("خطا", color = MaterialTheme.colorScheme.error) }
+        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorError), color = MaterialTheme.colorScheme.error) }
         is AppResult.Success -> {
-            if (o.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("سفارشی نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+            if (o.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorNoOrders), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
             else LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(o.data, key = { it.id }) { order ->
                     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("سفارشِ #${order.id.toFaDigits()}", modifier = Modifier.weight(1f), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                            Text("${order.totalAmount.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(Resources.String.VendorOrderIdFormat, order.id.toFaDigits()), modifier = Modifier.weight(1f), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(stringResource(Resources.String.VendorPriceTomanFormat, order.totalAmount.toLong().toFaPrice()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { onStatus(order.id, "PREPARING") }, shape = RoundedCornerShape(10.dp)) { Text("آماده‌سازی", fontSize = FontSize.EXTRA_SMALL) }
-                            OutlinedButton(onClick = { onStatus(order.id, "COMPLETED") }, shape = RoundedCornerShape(10.dp)) { Text("تکمیل", fontSize = FontSize.EXTRA_SMALL) }
+                            OutlinedButton(onClick = { onStatus(order.id, "PREPARING") }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.VendorPreparing), fontSize = FontSize.EXTRA_SMALL) }
+                            OutlinedButton(onClick = { onStatus(order.id, "COMPLETED") }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.VendorComplete), fontSize = FontSize.EXTRA_SMALL) }
                         }
                     }
                 }
@@ -238,22 +245,22 @@ private fun OrdersTab(state: VendorPanelState, onStatus: (Long, String) -> Unit)
 private fun OffersTab(state: VendorPanelState, onAccept: (Long) -> Unit, onReject: (Long) -> Unit) {
     when (val o = state.offers) {
         is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("خطا", color = MaterialTheme.colorScheme.error) }
+        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorError), color = MaterialTheme.colorScheme.error) }
         is AppResult.Success -> {
-            if (o.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("پیشنهادی نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+            if (o.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorNoOffers), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
             else LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(o.data, key = { it.id }) { offer ->
                     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
-                        Text("${offer.customerName ?: "کاربر"} · ${offer.amount.toLong().toFaPrice()} تومان", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("${offer.customerName ?: stringResource(Resources.String.LegacyUser)} · ${stringResource(Resources.String.VendorPriceTomanFormat, offer.amount.toLong().toFaPrice())}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         offer.message?.let { Spacer(Modifier.height(4.dp)); Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         Spacer(Modifier.height(8.dp))
                         if (offer.status == "PENDING") {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { onAccept(offer.id) }) { Text("پذیرش") }
-                                OutlinedButton(onClick = { onReject(offer.id) }, shape = RoundedCornerShape(10.dp)) { Text("رد") }
+                                TextButton(onClick = { onAccept(offer.id) }) { Text(stringResource(Resources.String.VendorAccept)) }
+                                OutlinedButton(onClick = { onReject(offer.id) }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.VendorReject)) }
                             }
                         } else {
-                            Text(if (offer.status == "ACCEPTED") "پذیرفته‌شده" else "ردشده", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(if (offer.status == "ACCEPTED") Resources.String.VendorAccepted else Resources.String.VendorRejected), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -271,24 +278,25 @@ private fun AddProductDialog(busy: Boolean, onDismiss: () -> Unit, onSubmit: (St
     var condition by remember { mutableStateOf("NEW") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("افزودنِ محصول", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(Resources.String.VendorAddProduct), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                TextField(value = name, onValueChange = { name = it }, placeholder = { Text("نامِ محصول") }, singleLine = true)
+                TextField(value = name, onValueChange = { name = it }, placeholder = { Text(stringResource(Resources.String.VendorProductName)) }, singleLine = true)
                 Spacer(Modifier.height(8.dp))
-                TextField(value = price, onValueChange = { price = it.filter { c -> c.isDigit() } }, placeholder = { Text("قیمت (تومان)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextField(value = price, onValueChange = { price = it.filter { c -> c.isDigit() } }, placeholder = { Text(stringResource(Resources.String.VendorPriceInput)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Spacer(Modifier.height(8.dp))
-                TextField(value = stock, onValueChange = { stock = it.filter { c -> c.isDigit() } }, placeholder = { Text("موجودی") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextField(value = stock, onValueChange = { stock = it.filter { c -> c.isDigit() } }, placeholder = { Text(stringResource(Resources.String.VendorStockInput)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("NEW" to "نو", "USED" to "کارکرده").forEach { (v, lbl) ->
+                    listOf("NEW" to Resources.String.VendorConditionNew, "USED" to Resources.String.VendorConditionUsed).forEach { (v, lblRes) ->
+                        val lbl = stringResource(lblRes)
                         OutlinedButton(onClick = { condition = v }, shape = RoundedCornerShape(10.dp)) { Text(if (condition == v) "● $lbl" else lbl) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSubmit(name, price.toDoubleOrNull() ?: 0.0, stock.toIntOrNull() ?: 0, condition) }, enabled = !busy && name.isNotBlank()) { Text("افزودن") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        confirmButton = { TextButton(onClick = { onSubmit(name, price.toDoubleOrNull() ?: 0.0, stock.toIntOrNull() ?: 0, condition) }, enabled = !busy && name.isNotBlank()) { Text(stringResource(Resources.String.VendorAdd)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 

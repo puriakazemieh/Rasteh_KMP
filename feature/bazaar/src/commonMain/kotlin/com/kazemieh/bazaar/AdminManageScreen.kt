@@ -47,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** پنلِ مدیریتِ ادمین: مدیریتِ راسته/محل + رسیدگی به گزارش‌ها. */
@@ -65,19 +67,19 @@ fun AdminManageScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("مدیریتِ بازارچه", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") } },
+                title = { Text(stringResource(Resources.String.AdminManageTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) } },
             )
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("راسته و محل", "گزارش‌ها").forEachIndexed { i, title ->
+                listOf(Resources.String.AdminTabRastehLoc, Resources.String.AdminTabReports).forEachIndexed { i, titleRes ->
                     val sel = i == state.tab
                     Box(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant).clickable { viewModel.onTab(i) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(title, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    ) { Text(stringResource(titleRes), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             if (state.tab == 0) ManageTab(state, viewModel) else ReportsTab(state, viewModel)
@@ -90,24 +92,24 @@ private fun ManageTab(state: AdminManageState, viewModel: AdminManageViewModel) 
     var rastehLabel by remember { mutableStateOf("") }
     var locName by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("افزودنِ راسته", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Resources.String.AdminAddRasteh), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = rastehLabel, onValueChange = { rastehLabel = it }, modifier = Modifier.weight(1f), placeholder = { Text("نامِ راسته") }, singleLine = true)
-            Button(onClick = { viewModel.createRasteh(rastehLabel); rastehLabel = "" }, enabled = !state.busy) { Text("افزودن") }
+            TextField(value = rastehLabel, onValueChange = { rastehLabel = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.AdminRastehName)) }, singleLine = true)
+            Button(onClick = { viewModel.createRasteh(rastehLabel); rastehLabel = "" }, enabled = !state.busy) { Text(stringResource(Resources.String.VendorAdd)) }
         }
 
-        Text("افزودنِ محل", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Resources.String.AdminAddLocation), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         val cityId = state.cities.firstOrNull()?.id
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = locName, onValueChange = { locName = it }, modifier = Modifier.weight(1f), placeholder = { Text("نامِ محل" + (state.cities.firstOrNull()?.let { " (${it.name})" } ?: "")) }, singleLine = true)
-            Button(onClick = { cityId?.let { viewModel.createLocation(it, locName, "PASSAGE"); locName = "" } }, enabled = !state.busy && cityId != null) { Text("افزودن") }
+            TextField(value = locName, onValueChange = { locName = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.AdminLocationName) + (state.cities.firstOrNull()?.let { " (${it.name})" } ?: "")) }, singleLine = true)
+            Button(onClick = { cityId?.let { viewModel.createLocation(it, locName, "PASSAGE"); locName = "" } }, enabled = !state.busy && cityId != null) { Text(stringResource(Resources.String.VendorAdd)) }
         }
 
         Spacer(Modifier.height(4.dp))
-        Text("راسته‌های موجود", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Resources.String.AdminExistingRastehs), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         when (val r = state.rastehs) {
             is AppResult.Loading -> Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() }
-            is AppResult.Error -> Text("خطا", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL)
+            is AppResult.Error -> Text(stringResource(Resources.String.VendorError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL)
             is AppResult.Success -> r.data.forEach { rasteh ->
                 Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                     Text(rasteh.label, fontSize = FontSize.REGULAR, color = MaterialTheme.colorScheme.onSurface)
@@ -121,19 +123,20 @@ private fun ManageTab(state: AdminManageState, viewModel: AdminManageViewModel) 
 private fun ReportsTab(state: AdminManageState, viewModel: AdminManageViewModel) {
     when (val r = state.reports) {
         is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("خطا", color = MaterialTheme.colorScheme.error) }
+        is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.VendorError), color = MaterialTheme.colorScheme.error) }
         is AppResult.Success -> {
-            if (r.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("گزارشی نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+            if (r.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.AdminNoReports), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
             else LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(r.data, key = { it.id }) { report ->
                     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
-                        Text("${if (report.targetType == "SHOP") "فروشگاه" else "محصول"} #${report.targetId} · وضعیت: ${report.status}", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        val targetLabel = stringResource(if (report.targetType == "SHOP") Resources.String.AdminTargetShop else Resources.String.AdminTargetProduct)
+                        Text(stringResource(Resources.String.AdminReportRowFormat, targetLabel, report.targetId.toString(), report.status), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         report.reason?.let { Spacer(Modifier.height(4.dp)); Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (report.status == "OPEN") {
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { viewModel.resolveReport(report.id, "RESOLVED") }) { Text("رسیدگی‌شد") }
-                                OutlinedButton(onClick = { viewModel.resolveReport(report.id, "DISMISSED") }, shape = RoundedCornerShape(10.dp)) { Text("رد") }
+                                TextButton(onClick = { viewModel.resolveReport(report.id, "RESOLVED") }) { Text(stringResource(Resources.String.AdminResolved)) }
+                                OutlinedButton(onClick = { viewModel.resolveReport(report.id, "DISMISSED") }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.AdminDismiss)) }
                             }
                         }
                     }
