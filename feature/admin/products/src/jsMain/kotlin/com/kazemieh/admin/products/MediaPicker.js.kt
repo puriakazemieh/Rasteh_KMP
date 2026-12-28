@@ -13,7 +13,7 @@ actual class MediaPicker actual constructor() {
     private var onMediaSelect: ((ByteArray, Boolean) -> Unit)? = null
 
     @Composable
-    actual fun InitializeMediaPicker(onMediaSelect: (ByteArray, Boolean) -> Unit) {
+    actual fun InitializeMediaPicker(onMediaSelect: (bytes: ByteArray, isVideo: Boolean) -> Unit) {
         this.onMediaSelect = onMediaSelect
     }
 

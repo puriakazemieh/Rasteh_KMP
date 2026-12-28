@@ -38,8 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -303,7 +301,7 @@ internal fun MessageBar(
     spacing: Dp,
     onMessageCopied: (() -> Unit)? = null,
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val copyText = rememberCopyText()
 
     Row(
         modifier = Modifier
@@ -352,9 +350,7 @@ internal fun MessageBar(
             ) {
                 TextButton(
                     onClick = {
-                        clipboardManager.setText(
-                            AnnotatedString(text = errorMessage ?: successMessage ?: unknownError)
-                        )
+                        copyText(errorMessage ?: successMessage ?: unknownError)
                         onMessageCopied?.invoke()
                     },
                     contentPadding = PaddingValues(vertical = 0.dp)

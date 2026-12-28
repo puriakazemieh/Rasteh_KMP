@@ -12,7 +12,7 @@ actual class MediaPicker actual constructor() {
     private var launcher: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>? = null
 
     @Composable
-    actual fun InitializeMediaPicker(onMediaSelect: (ByteArray, Boolean) -> Unit) {
+    actual fun InitializeMediaPicker(onMediaSelect: (bytes: ByteArray, isVideo: Boolean) -> Unit) {
         val context = LocalContext.current
         launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             uri?.let {
