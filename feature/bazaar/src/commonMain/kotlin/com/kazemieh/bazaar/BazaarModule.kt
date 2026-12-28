@@ -38,4 +38,15 @@ val bazaarModule = module {
     viewModel { AdminManageViewModel(repository = get()) }
     viewModel { AddProductViewModel(repository = get()) }
     viewModel { ProfileDashboardViewModel(repository = get()) }
+    viewModel { RfqComparisonViewModel(repository = get()) }
+    viewModel { ShopDirectoryViewModel(repository = get()) }
+    viewModel { BasketOptimizerViewModel(repository = get()) }
+    viewModel { VerifiedReviewsViewModel(repository = get()) }
+    viewModel { SafeMeetupSpotsViewModel(repository = get()) }
+    viewModel { SubstitutionProposalsViewModel(repository = get()) }
+    viewModel { SurplusBagsViewModel(repository = get()) }
+    viewModel { WholesaleB2bViewModel(repository = get()) }
+    viewModel { CommerceChatToolsViewModel(repository = get()) }
+    viewModel { DemandRadarViewModel(repository = get()) }
+    viewModel { IndoorDirectoryViewModel(repository = get()) }
 }

@@ -10,10 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
+import org.jetbrains.compose.resources.stringResource
 
 data class ShopDirectorySummaryUi(
     val shopName: String,
@@ -41,7 +43,7 @@ fun ShopDirectoryScreen(
             ) {
                 Text(directory.shopName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
                 RastehBadge(
-                    text = if (directory.isOpenNow) "الان باز است" else "الان بسته است",
+                    text = stringResource(if (directory.isOpenNow) Resources.String.CapDirOpenNow else Resources.String.CapDirClosedNow),
                     style = if (directory.isOpenNow) BadgeStyle.InStock else BadgeStyle.LastStock,
                 )
             }
@@ -49,13 +51,13 @@ fun ShopDirectoryScreen(
         item(key = "details") {
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("ساعت کاری امروز: ${directory.todayHoursLabel}", fontSize = FontSize.REGULAR)
-                    Text("نشانی: ${directory.addressLabel}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Resources.String.CapDirTodayHoursFormat, directory.todayHoursLabel), fontSize = FontSize.REGULAR)
+                    Text(stringResource(Resources.String.CapDirAddressFormat, directory.addressLabel), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (directory.amenities.isNotEmpty()) {
-                        Text("امکانات: ${directory.amenities.joinToString(" • ")}", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapDirAmenitiesFormat, directory.amenities.joinToString(" • ")), fontSize = FontSize.SMALL)
                     }
                     Button(onClick = onNavigateToShop, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
-                        Text("مسیریابی تا فروشگاه", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapDirNavigateCta), fontSize = FontSize.SMALL)
                     }
                 }
             }

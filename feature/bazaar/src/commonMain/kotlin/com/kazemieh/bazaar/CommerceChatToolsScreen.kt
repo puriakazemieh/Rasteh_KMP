@@ -12,12 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.chattools.ChatOfferCard
 import com.kazemieh.domain.chattools.MerchantQuickReply
+import org.jetbrains.compose.resources.stringResource
 
 /** Structured commerce chat quick replies & in-chat offer cards screen (Task 13T). */
 @Composable
@@ -31,7 +33,7 @@ fun CommerceChatToolsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("ابزارهای چت تجاری و کارت پیشنهاد", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapChatToolsTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(offerCards, key = { "card-${it.id}" }) { card ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
@@ -43,7 +45,7 @@ fun CommerceChatToolsScreen(
                     Text(RastehPriceFormatter.format(card.quotedPriceMinorUnits), fontWeight = FontWeight.SemiBold)
                     if (card.status == "SENT") {
                         Button(onClick = { onAcceptOfferCard(card) }, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
-                            Text("پذیرش پیشنهاد", fontSize = FontSize.SMALL)
+                            Text(stringResource(Resources.String.CapChatToolsAcceptCard), fontSize = FontSize.SMALL)
                         }
                     }
                 }

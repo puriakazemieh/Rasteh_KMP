@@ -93,6 +93,39 @@ sealed class Screen {
     data object CapabilitiesHub : Screen()
 
     @Serializable
+    data class RfqComparison(val rfqId: String = "") : Screen()
+
+    @Serializable
+    data class ShopDirectory(val shopId: Long = 0L) : Screen()
+
+    @Serializable
+    data class BasketOptimizer(val categoryId: Long = 1L) : Screen()
+
+    @Serializable
+    data class VerifiedReviews(val shopLocationId: Long = 1L) : Screen()
+
+    @Serializable
+    data class SafeMeetupSpots(val clusterId: Long = 1L) : Screen()
+
+    @Serializable
+    data class SubstitutionProposals(val orderId: Long = 1L) : Screen()
+
+    @Serializable
+    data object SurplusBags : Screen()
+
+    @Serializable
+    data class WholesaleB2b(val offerId: Long = 1L) : Screen()
+
+    @Serializable
+    data class CommerceChatTools(val shopLocationId: Long = 1L, val conversationId: Long = 1L) : Screen()
+
+    @Serializable
+    data class DemandRadar(val clusterId: Long = 1L) : Screen()
+
+    @Serializable
+    data class IndoorDirectory(val clusterId: Long = 1L) : Screen()
+
+    @Serializable
     data object Appointments : Screen()
 
     @Serializable

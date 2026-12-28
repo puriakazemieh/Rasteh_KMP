@@ -83,6 +83,20 @@ actual fun getInitialDestination(): Any? {
             Screen.Checkout(amount)
         }
         pathPart == "/capabilities" -> Screen.CapabilitiesHub
+        pathPart == "/rfq" -> Screen.RfqComparison(params.get("id") ?: "")
+        pathPart == "/shop-directory" -> Screen.ShopDirectory(params.get("shopId")?.toLongOrNull() ?: 0L)
+        pathPart == "/basket-optimizer" -> Screen.BasketOptimizer(params.get("categoryId")?.toLongOrNull() ?: 1L)
+        pathPart == "/verified-reviews" -> Screen.VerifiedReviews(params.get("shopId")?.toLongOrNull() ?: 1L)
+        pathPart == "/safe-meetup" -> Screen.SafeMeetupSpots(params.get("clusterId")?.toLongOrNull() ?: 1L)
+        pathPart == "/substitutions" -> Screen.SubstitutionProposals(params.get("orderId")?.toLongOrNull() ?: 1L)
+        pathPart == "/surplus-bags" -> Screen.SurplusBags
+        pathPart == "/wholesale" -> Screen.WholesaleB2b(params.get("offerId")?.toLongOrNull() ?: 1L)
+        pathPart == "/chat-tools" -> Screen.CommerceChatTools(
+            shopLocationId = params.get("shopId")?.toLongOrNull() ?: 1L,
+            conversationId = params.get("conversationId")?.toLongOrNull() ?: 1L,
+        )
+        pathPart == "/demand-radar" -> Screen.DemandRadar(params.get("clusterId")?.toLongOrNull() ?: 1L)
+        pathPart == "/indoor-directory" -> Screen.IndoorDirectory(params.get("clusterId")?.toLongOrNull() ?: 1L)
         pathPart == "/contact" -> Screen.ContactUs
         pathPart.startsWith("/product/") -> {
             val slug = pathPart.substringAfter("/product/")
@@ -146,6 +160,17 @@ private fun mapRouteToPath(entry: NavBackStackEntry): String {
                 "/search?id=${search.id}&name=${search.name}"
             }
             route.contains("CapabilitiesHub") -> "/capabilities"
+            route.contains("RfqComparison") -> "/rfq"
+            route.contains("ShopDirectory") -> "/shop-directory"
+            route.contains("BasketOptimizer") -> "/basket-optimizer"
+            route.contains("VerifiedReviews") -> "/verified-reviews"
+            route.contains("SafeMeetupSpots") -> "/safe-meetup"
+            route.contains("SubstitutionProposals") -> "/substitutions"
+            route.contains("SurplusBags") -> "/surplus-bags"
+            route.contains("WholesaleB2b") -> "/wholesale"
+            route.contains("CommerceChatTools") -> "/chat-tools"
+            route.contains("DemandRadar") -> "/demand-radar"
+            route.contains("IndoorDirectory") -> "/indoor-directory"
             route.contains("ContactUs") -> "/contact"
             route.contains("ProductDetail") -> {
                 val slug = entry.toRoute<Screen.ProductDetail>().slug

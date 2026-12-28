@@ -41,6 +41,17 @@ import com.kazemieh.bazaar.NotificationsScreen
 import com.kazemieh.bazaar.GiftCardsScreen
 import com.kazemieh.bazaar.FeaturesLauncherScreen
 import com.kazemieh.bazaar.RastehCapabilitiesHubScreen
+import com.kazemieh.bazaar.RfqComparisonRoute
+import com.kazemieh.bazaar.ShopDirectoryRoute
+import com.kazemieh.bazaar.BasketOptimizerRoute
+import com.kazemieh.bazaar.VerifiedReviewsRoute
+import com.kazemieh.bazaar.SafeMeetupSpotsRoute
+import com.kazemieh.bazaar.SubstitutionProposalsRoute
+import com.kazemieh.bazaar.SurplusBagsRoute
+import com.kazemieh.bazaar.WholesaleB2bRoute
+import com.kazemieh.bazaar.CommerceChatToolsRoute
+import com.kazemieh.bazaar.DemandRadarRoute
+import com.kazemieh.bazaar.IndoorDirectoryRoute
 import com.kazemieh.bazaar.AppointmentsScreen
 import com.kazemieh.bazaar.ReturnsScreen
 import com.kazemieh.bazaar.VipSubScreen
@@ -255,16 +266,27 @@ fun AppNavHost(
                 onOpenCapability = { key ->
                     val target: Screen? = when (key) {
                         "13A" -> Screen.PriceAlerts
+                        "13B" -> Screen.RfqComparison()
                         "13C" -> Screen.Concierge
+                        "13D" -> Screen.ShopDirectory()
                         "13E" -> Screen.Search
                         "13F" -> Screen.ChatList
                         "13G" -> Screen.VendorPanel
                         "13H" -> Screen.Activity
                         "13I" -> Screen.MarketOrders
                         "13J" -> Screen.Deals
+                        "13K" -> Screen.BasketOptimizer()
+                        "13L" -> Screen.VerifiedReviews()
+                        "13M" -> Screen.SafeMeetupSpots()
                         "13N" -> Screen.Appointments
+                        "13O" -> Screen.SubstitutionProposals()
                         "13P" -> Screen.Community
+                        "13Q" -> Screen.SurplusBags
+                        "13R" -> Screen.WholesaleB2b()
                         "13S" -> Screen.Referral
+                        "13T" -> Screen.CommerceChatTools()
+                        "13U" -> Screen.DemandRadar()
+                        "13V" -> Screen.IndoorDirectory()
                         else -> null
                     }
                     if (target != null) {
@@ -275,6 +297,68 @@ fun AppNavHost(
                     }
                 },
             )
+        }
+
+        composable<Screen.RfqComparison> {
+            val args = it.toRoute<Screen.RfqComparison>()
+            RfqComparisonRoute(rfqId = args.rfqId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.ShopDirectory> {
+            val args = it.toRoute<Screen.ShopDirectory>()
+            ShopDirectoryRoute(
+                shopId = args.shopId,
+                navigateToShop = { id -> navController.navigate(Screen.ShopDetail(id)) },
+                navigateBack = { navController.navigateBack() },
+            )
+        }
+
+        composable<Screen.BasketOptimizer> {
+            val args = it.toRoute<Screen.BasketOptimizer>()
+            BasketOptimizerRoute(categoryId = args.categoryId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.VerifiedReviews> {
+            val args = it.toRoute<Screen.VerifiedReviews>()
+            VerifiedReviewsRoute(shopLocationId = args.shopLocationId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.SafeMeetupSpots> {
+            val args = it.toRoute<Screen.SafeMeetupSpots>()
+            SafeMeetupSpotsRoute(clusterId = args.clusterId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.SubstitutionProposals> {
+            val args = it.toRoute<Screen.SubstitutionProposals>()
+            SubstitutionProposalsRoute(orderId = args.orderId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.SurplusBags> {
+            SurplusBagsRoute(navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.WholesaleB2b> {
+            val args = it.toRoute<Screen.WholesaleB2b>()
+            WholesaleB2bRoute(offerId = args.offerId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.CommerceChatTools> {
+            val args = it.toRoute<Screen.CommerceChatTools>()
+            CommerceChatToolsRoute(
+                shopLocationId = args.shopLocationId,
+                conversationId = args.conversationId,
+                navigateBack = { navController.navigateBack() },
+            )
+        }
+
+        composable<Screen.DemandRadar> {
+            val args = it.toRoute<Screen.DemandRadar>()
+            DemandRadarRoute(clusterId = args.clusterId, navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.IndoorDirectory> {
+            val args = it.toRoute<Screen.IndoorDirectory>()
+            IndoorDirectoryRoute(clusterId = args.clusterId, navigateBack = { navController.navigateBack() })
         }
 
         composable<Screen.FeaturesLauncher> {

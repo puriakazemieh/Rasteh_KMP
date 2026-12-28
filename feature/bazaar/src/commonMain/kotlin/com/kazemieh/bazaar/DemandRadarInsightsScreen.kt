@@ -13,11 +13,13 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.insights.DemandRadarItem
 import com.kazemieh.domain.insights.PriceCompetitivenessReport
+import org.jetbrains.compose.resources.stringResource
 
 /** Merchant demand radar (k-anonymity >= 5) & price competitiveness screen (Task 13U). */
 @Composable
@@ -30,18 +32,18 @@ fun DemandRadarInsightsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("رادار تقاضای محلی و رقابت قیمتی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapRadarTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         priceReport?.let { rep ->
             item(key = "benchmark") {
                 Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("جایگاه قیمت شما", fontWeight = FontWeight.Bold)
+                            Text(stringResource(Resources.String.CapRadarPositionTitle), fontWeight = FontWeight.Bold)
                             RastehBadge(rep.position, if (rep.position == "BELOW_MEDIAN") BadgeStyle.InStock else BadgeStyle.Rating)
                         }
-                        Text("قیمت شما: ${RastehPriceFormatter.format(rep.myPriceMinorUnits)}", fontSize = FontSize.REGULAR)
-                        Text("میانهٔ بازار محلی: ${RastehPriceFormatter.format(rep.localMedianMinorUnits)}", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapRadarMyPriceFormat, RastehPriceFormatter.format(rep.myPriceMinorUnits)), fontSize = FontSize.REGULAR)
+                        Text(stringResource(Resources.String.CapRadarLocalMedianFormat, RastehPriceFormatter.format(rep.localMedianMinorUnits)), fontSize = FontSize.SMALL)
                     }
                 }
             }
@@ -51,9 +53,9 @@ fun DemandRadarInsightsScreen(
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text(item.normalizedQuery, fontWeight = FontWeight.SemiBold)
-                        Text("بدون نتیجه: ${RastehNumberFormatter.toLocalizedDigits(item.zeroResultCount.toString())}", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapRadarZeroResultsFormat, RastehNumberFormatter.toLocalizedDigits(item.zeroResultCount.toString())), fontSize = FontSize.SMALL)
                     }
-                    RastehBadge("${RastehNumberFormatter.toLocalizedDigits(item.searchCount.toString())} جستجو", BadgeStyle.New)
+                    RastehBadge(stringResource(Resources.String.CapRadarSearchesCountFormat, RastehNumberFormatter.toLocalizedDigits(item.searchCount.toString())), BadgeStyle.New)
                 }
             }
         }

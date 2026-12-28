@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
@@ -27,6 +28,7 @@ import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.rfq.RfqQuote
 import com.kazemieh.domain.rfq.RfqQuoteStatus
 import com.kazemieh.domain.rfq.RfqWithQuotes
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Multi-quote RFQ comparison screen (Task 13B, inspired by Sanjagh).
@@ -53,7 +55,7 @@ fun RfqComparisonScreen(
                     Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 RastehBadge(
-                    text = "وضعیت: ${data.rfq.status.name}",
+                    text = stringResource(Resources.String.CapRfqStatusFormat, data.rfq.status.name),
                     style = if (data.rfq.acceptedQuoteId != null) BadgeStyle.InStock else BadgeStyle.New,
                 )
             }
@@ -62,7 +64,7 @@ fun RfqComparisonScreen(
         if (data.quotes.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    text = "هنوز پیشنهادی از فروشگاه‌های این راسته ثبت نشده است.",
+                    text = stringResource(Resources.String.CapRfqEmptyQuotes),
                     fontSize = FontSize.REGULAR,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -110,7 +112,7 @@ private fun RfqQuoteCard(
                     onClick = onAccept,
                     modifier = Modifier.fillMaxWidth().minTouchTarget(),
                 ) {
-                    Text("پذیرش این پیشنهاد", fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.CapRfqAcceptQuote), fontSize = FontSize.SMALL)
                 }
             }
         }
