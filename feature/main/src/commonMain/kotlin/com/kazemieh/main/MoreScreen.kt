@@ -48,6 +48,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** نقشِ فعالِ نمایشِ پروفایل. */
 private enum class ProfileRole { CUSTOMER, VENDOR, ADMIN }
@@ -109,11 +110,11 @@ fun MoreScreen(
             Spacer(Modifier.height(16.dp))
             // میهمان فقط منوی عمومی را می‌بیند.
             MenuGroup {
-                MenuRow(Resources.Icon.Categories, "امکانات ویژهٔ بازارچه", onFeaturesClick)
+                MenuRow(Resources.Icon.Categories, stringResource(Resources.String.MoreSpecialFeatures), onFeaturesClick)
                 MenuDivider()
-                MenuRow(Resources.Icon.Settings, "تنظیمات حساب", onSettingsClick)
+                MenuRow(Resources.Icon.Settings, stringResource(Resources.String.MoreAccountSettings), onSettingsClick)
                 MenuDivider()
-                MenuRow(Resources.Icon.Edit, "پشتیبانی", onSupportClick)
+                MenuRow(Resources.Icon.Edit, stringResource(Resources.String.MoreSupport), onSupportClick)
             }
             return@Column
         }
@@ -122,7 +123,7 @@ fun MoreScreen(
         Spacer(Modifier.height(16.dp))
 
         if (isVendor || isAdmin) {
-            Text("نمایشِ اپ به‌عنوان", fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.MoreViewAppAs), fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             RoleSwitcher(role = role, isVendor = isVendor, isAdmin = isAdmin, onRole = { role = it })
             Spacer(Modifier.height(16.dp))
@@ -136,7 +137,7 @@ fun MoreScreen(
             )
             ProfileRole.VENDOR -> VendorContent(
                 dash = dash,
-                shopName = dash.vendorShop?.name ?: userName.ifBlank { "فروشگاهِ من" },
+                shopName = dash.vendorShop?.name ?: userName.ifBlank { stringResource(Resources.String.VmMyShopFallback) },
                 onOrders = onMarketOrdersClick, onPanel = onVendorPanelClick, onDeals = onDealsClick,
                 onAddProduct = onAddProductClick,
             )
@@ -156,8 +157,8 @@ fun MoreScreen(
 @Composable
 private fun UserHeader(name: String, phone: String, onClick: () -> Unit) {
     val colors = AppTheme.colors
-    val displayName = name.ifBlank { "کاربرِ راسته" }
-    val initial = displayName.trim().firstOrNull()?.toString() ?: "؟"
+    val displayName = name.ifBlank { stringResource(Resources.String.MoreUserFallback) }
+    val initial = displayName.trim().firstOrNull()?.toString() ?: "?"
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -184,9 +185,9 @@ private fun UserHeader(name: String, phone: String, onClick: () -> Unit) {
 private fun RoleSwitcher(role: ProfileRole, isVendor: Boolean, isAdmin: Boolean, onRole: (ProfileRole) -> Unit) {
     val colors = AppTheme.colors
     val items = buildList {
-        add(ProfileRole.CUSTOMER to "خریدار")
-        if (isVendor) add(ProfileRole.VENDOR to "فروشنده")
-        if (isAdmin) add(ProfileRole.ADMIN to "ادمین")
+        add(ProfileRole.CUSTOMER to stringResource(Resources.String.MoreRoleCustomer))
+        if (isVendor) add(ProfileRole.VENDOR to stringResource(Resources.String.MoreRoleVendor))
+        if (isAdmin) add(ProfileRole.ADMIN to stringResource(Resources.String.MoreRoleAdmin))
     }
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant).padding(3.dp),
@@ -218,23 +219,23 @@ private fun CustomerContent(
     onBecomeVendor: () -> Unit, showBecomeVendor: Boolean, onLogout: () -> Unit,
 ) {
     MenuGroup {
-        MenuRow(Resources.Icon.Orders, "کالاها و سفارش‌های من", onOrders)
+        MenuRow(Resources.Icon.Orders, stringResource(Resources.String.MoreMyOrders), onOrders)
         MenuDivider()
-        MenuRow(Resources.Icon.StorePin, "فروشگاه‌های دنبال‌شده", onFollowed)
+        MenuRow(Resources.Icon.StorePin, stringResource(Resources.String.MoreFollowedShops), onFollowed)
         MenuDivider()
-        MenuRow(Resources.Icon.Clock, "فعالیت‌ها", onActivity)
+        MenuRow(Resources.Icon.Clock, stringResource(Resources.String.MoreActivity), onActivity)
         MenuDivider()
-        MenuRow(Resources.Icon.Categories, "امکانات ویژهٔ بازارچه", onFeatures)
+        MenuRow(Resources.Icon.Categories, stringResource(Resources.String.MoreSpecialFeatures), onFeatures)
         MenuDivider()
-        MenuRow(Resources.Icon.Checkmark, "امتیازها و نظرات من", onReviews)
+        MenuRow(Resources.Icon.Checkmark, stringResource(Resources.String.MoreMyReviews), onReviews)
         MenuDivider()
-        MenuRow(Resources.Icon.Dollar, "کیف‌پول و امتیاز وفاداری", onWallet)
+        MenuRow(Resources.Icon.Dollar, stringResource(Resources.String.MoreWalletLoyalty), onWallet)
         MenuDivider()
-        MenuRow(Resources.Icon.Person, "دعوت از دوستان", onReferral)
+        MenuRow(Resources.Icon.Person, stringResource(Resources.String.MoreReferral), onReferral)
         MenuDivider()
-        MenuRow(Resources.Icon.Settings, "تنظیماتِ حساب", onSettings)
+        MenuRow(Resources.Icon.Settings, stringResource(Resources.String.MoreAccountSettings), onSettings)
         MenuDivider()
-        MenuRow(Resources.Icon.Edit, "پشتیبانی", onSupport)
+        MenuRow(Resources.Icon.Edit, stringResource(Resources.String.MoreSupport), onSupport)
     }
     if (showBecomeVendor) {
         Spacer(Modifier.height(14.dp))
@@ -246,8 +247,8 @@ private fun CustomerContent(
             Icon(painterResource(Resources.Icon.StorePin), null, tint = AppTheme.colors.primary, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("فروشنده شوید", fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = AppTheme.colors.onSurface)
-                Text("فروشگاهِ خود را در راسته ثبت کنید", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = AppTheme.colors.onSurfaceVariant)
+                Text(stringResource(Resources.String.MoreBecomeVendor), fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = AppTheme.colors.onSurface)
+                Text(stringResource(Resources.String.MoreBecomeVendorSub), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = AppTheme.colors.onSurfaceVariant)
             }
         }
     }
@@ -258,6 +259,6 @@ private fun CustomerContent(
     ) {
         Icon(Icons.AutoMirrored.Filled.Logout, null, tint = AppTheme.colors.sale, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Text("خروج از حساب", fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = AppTheme.colors.sale)
+        Text(stringResource(Resources.String.MoreLogout), fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = AppTheme.colors.sale)
     }
 }

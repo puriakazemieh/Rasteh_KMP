@@ -371,7 +371,7 @@ fun OrderDetailDialog(
                                             if (item.optionsSnapshot.isNotEmpty()) {
                                                 Spacer(Modifier.height(2.dp))
                                                 Text(
-                                                    text = item.optionsSnapshot.entries.joinToString("، ") { "${it.key}: ${it.value}" },
+                                                    text = item.optionsSnapshot.entries.joinToString(", ") { "${it.key}: ${it.value}" },
                                                     fontSize = FontSize.EXTRA_SMALL,
                                                     color = colors.onSurfaceVariant,
                                                     fontFamily = AppFont()

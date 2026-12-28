@@ -207,7 +207,7 @@ fun ProfileScreen(
                                         Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = "ویرایش اطلاعات",
+                                            text = stringResource(Resources.String.ProfEditInfo),
                                             color = MaterialTheme.colorScheme.primary,
                                             fontFamily = AppFont(),
                                             fontSize = FontSize.REGULAR,
@@ -215,14 +215,13 @@ fun ProfileScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(12.dp))
-                                    // آیتم‌های اطلاعات به‌صورت متنِ فقط‌خواندنی
-                                    InfoField(label = "نام", value = profile.firstName)
+                                    InfoField(label = stringResource(Resources.String.ProfFirstName), value = profile.firstName)
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = "نام خانوادگی", value = profile.lastName)
+                                    InfoField(label = stringResource(Resources.String.ProfLastName), value = profile.lastName)
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = "ایمیل", value = profile.email)
+                                    InfoField(label = stringResource(Resources.String.ProfEmail), value = profile.email)
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = "شماره موبایل", value = profile.phone)
+                                    InfoField(label = stringResource(Resources.String.ProfPhone), value = profile.phone)
                                     Spacer(modifier = Modifier.height(20.dp))
                                     SignOutRow(onClick = { viewModel.handleIntent(ProfileIntent.SignOut) })
                                 }
@@ -284,7 +283,7 @@ fun ProfileScreen(
                                     if (state.ordersLoading) {
                                         LoadingCard(modifier = Modifier.fillMaxWidth().height(120.dp))
                                     } else if (state.orders.isEmpty()) {
-                                        EmptyTabHint(text = "هنوز سفارشی ثبت نکرده‌اید.")
+                                        EmptyTabHint(text = stringResource(Resources.String.ProfNoOrders))
                                     } else {
                                         state.orders.forEach { order ->
                                             OrderRow(order = order, onClick = { navigateToOrderDetail(order.id) })
@@ -452,7 +451,7 @@ private fun OrderRow(order: Order, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "سفارش #${order.id}",
+                text = stringResource(Resources.String.VendorOrderIdFormat, order.id),
                 fontFamily = AppFont(),
                 fontSize = FontSize.REGULAR,
                 fontWeight = FontWeight.Bold,
@@ -483,12 +482,13 @@ private fun OrderRow(order: Order, onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun orderStatusLabel(status: String): String = when (status.uppercase()) {
-    "PENDING", "AWAITING_PAYMENT" -> "در انتظار پرداخت"
-    "PAID", "PROCESSING" -> "در حال پردازش"
-    "SHIPPED" -> "ارسال‌شده"
-    "DELIVERED" -> "تحویل‌شده"
-    "CANCELLED", "CANCELED" -> "لغوشده"
+    "PENDING", "AWAITING_PAYMENT" -> stringResource(Resources.String.ProfStatusPending)
+    "PAID", "PROCESSING" -> stringResource(Resources.String.ProfStatusProcessing)
+    "SHIPPED" -> stringResource(Resources.String.ProfStatusShipped)
+    "DELIVERED" -> stringResource(Resources.String.ProfStatusDelivered)
+    "CANCELLED", "CANCELED" -> stringResource(Resources.String.OrdersStatusCancelled)
     else -> status
 }
 
@@ -593,7 +593,7 @@ private fun ProfileHeader(name: String, phone: String?) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = initials.ifBlank { "؟" },
+                text = initials.ifBlank { "?" },
                 fontFamily = AppFont(),
                 fontSize = FontSize.MEDIUM,
                 fontWeight = FontWeight.ExtraBold,
@@ -625,7 +625,13 @@ private fun ProfileHeader(name: String, phone: String?) {
 /** ردیفِ تب‌های پروفایل (مثل پنل ادمین): اطلاعات شخصی / آدرس‌ها / کیف پول / ... */
 @Composable
 private fun ProfileTabs(selected: Int, onSelect: (Int) -> Unit) {
-    val tabs = listOf("اطلاعات شخصی", "آدرس‌ها", "کیف پول", "سفارش‌ها", "علاقه‌مندی‌ها")
+    val tabs = listOf(
+        stringResource(Resources.String.ProfTabInfo),
+        stringResource(Resources.String.ProfTabAddresses),
+        stringResource(Resources.String.ProfTabWallet),
+        stringResource(Resources.String.ProfTabOrders),
+        stringResource(Resources.String.ProfTabFavorites),
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -916,7 +922,7 @@ fun AddressItem(
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
-            text = "${address.province}، ${address.city}",
+            text = stringResource(Resources.String.CityProvinceFormat, address.province, address.city),
             fontFamily = AppFont(),
             fontSize = FontSize.SMALL,
             color = colors.onSurfaceVariant

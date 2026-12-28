@@ -171,7 +171,7 @@ fun WithdrawDialog(
                     isError = iban.isNotEmpty() && !isIbanValid,
                     supportingText = {
                         if (iban.isNotEmpty() && !isIbanValid) {
-                            Text(text = "فرمت شبا نامعتبر است (۲۶ رقم با IR شروع شود)")
+                            Text(text = stringResource(Resources.String.WalInvalidIban))
                         }
                     }
                 )

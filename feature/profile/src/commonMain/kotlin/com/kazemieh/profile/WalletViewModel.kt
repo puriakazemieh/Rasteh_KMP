@@ -3,6 +3,7 @@ package com.kazemieh.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.admin.AdminPage
 import com.kazemieh.domain.wallet.*
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class WalletState(
     val balanceState: AppResult<WalletBalance> = AppResult.Loading,
@@ -97,7 +99,7 @@ class WalletViewModel(
 
             when (result) {
                 is AppResult.Success -> {
-                    _effect.emit(WalletEffect.ShowSuccess("درخواست برداشت با موفقیت ثبت شد"))
+                    _effect.emit(WalletEffect.ShowSuccess(getString(Resources.String.WalWithdrawOk)))
                     loadWallet()
                 }
                 is AppResult.Error -> {

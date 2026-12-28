@@ -25,9 +25,11 @@ import com.kazemieh.common.util.formatDateTime
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BlogContentRenderer
 import com.kazemieh.designsystem.component.LoadingCard
 import com.seiko.imageloader.rememberImagePainter
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +52,7 @@ fun BlogDetailScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = state.blog?.title ?: "مقاله",
+                        text = state.blog?.title ?: stringResource(Resources.String.BlogFallbackTitle),
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
@@ -95,7 +97,7 @@ fun BlogDetailScreen(
                     }
                     item {
                         Text(
-                            text = (blog.categoryName ?: blog.category?.name ?: "عمومی"),
+                            text = (blog.categoryName ?: blog.category?.name ?: stringResource(Resources.String.BlogGeneralCat)),
                             fontFamily = AppFont(),
                             fontSize = FontSize.SMALL,
                             fontWeight = FontWeight.Bold,
@@ -111,7 +113,13 @@ fun BlogDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "نویسنده: ${blog.authorName ?: "کارمیلا"} · ${formatDateTime(blog.createdAt)} · ${blog.readingTimeMinutes} دقیقه مطالعه · ${blog.viewCount} بازدید",
+                            text = stringResource(
+                                Resources.String.BlogDetailMetaFormat,
+                                blog.authorName ?: stringResource(Resources.String.MainBrandTitle),
+                                formatDateTime(blog.createdAt),
+                                blog.readingTimeMinutes,
+                                blog.viewCount
+                            ),
                             fontFamily = AppFont(),
                             fontSize = FontSize.SMALL,
                             color = colors.onSurfaceVariant
@@ -127,7 +135,7 @@ fun BlogDetailScreen(
                         item {
                             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
                             Text(
-                                text = "مطالب مرتبط",
+                                text = stringResource(Resources.String.BlogRelatedTitle),
                                 style = MaterialTheme.typography.titleLarge
                             )
                         }

@@ -99,7 +99,7 @@ fun ResetPasswordScreen(
             ) {
                 AuthBrandHeader(
                     title = stringResource(Resources.String.ResetPassword),
-                    subtitle = "رمز عبور جدیدت را انتخاب کن"
+                    subtitle = stringResource(Resources.String.AuthResetSubtitle)
                 )
 
                 Spacer(Modifier.height(24.dp))

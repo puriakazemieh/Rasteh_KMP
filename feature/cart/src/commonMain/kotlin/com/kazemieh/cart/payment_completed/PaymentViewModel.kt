@@ -3,6 +3,7 @@ package com.kazemieh.cart.payment_completed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.cart.ClearCartUseCase
 import com.kazemieh.domain.commerce.CommerceOrderStatus
 import com.kazemieh.domain.commerce.CommerceRepository
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class PaymentViewModel(
     private val clearCartUseCase: ClearCartUseCase,
@@ -55,7 +57,7 @@ class PaymentViewModel(
                     } else {
                         _state.update {
                             it.copy(
-                                result = AppResult.Error("پرداخت هنوز توسط سرور تأیید نشده است ($status)"),
+                                result = AppResult.Error(getString(Resources.String.CoUnconfirmedFormat, status.name)),
                                 verifiedOrderStatus = status,
                             )
                         }

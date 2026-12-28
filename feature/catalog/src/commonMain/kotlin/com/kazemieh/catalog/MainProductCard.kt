@@ -84,7 +84,7 @@ fun MainProductCard(
 
             if (hasDiscount && discountPercent > 0) {
                 Text(
-                    text = "$discountPercent٪",
+                    text = stringResource(Resources.String.CatDiscountBadgeFormat, discountPercent),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)

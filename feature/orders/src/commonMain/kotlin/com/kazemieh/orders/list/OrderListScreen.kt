@@ -177,7 +177,7 @@ fun OrderCard(
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         Spacer(modifier = Modifier.height(13.dp))
         Text(
-            text = "جزئیات و رهگیری",
+            text = stringResource(Resources.String.OrdDetailsTrack),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(11.dp))

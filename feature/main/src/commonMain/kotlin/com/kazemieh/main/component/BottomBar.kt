@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kazemieh.designsystem.AppTheme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * نوار پایینِ تمام‌عرضِ مسطح · مطابقِ بستهٔ طراحیِ «Unified App»:
@@ -62,14 +63,14 @@ fun BottomBar(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(destination.icon),
-                        contentDescription = destination.faLabel,
+                        contentDescription = stringResource(destination.labelRes),
                         tint = animatedTint,
                         modifier = Modifier.size(24.dp)
                     )
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = destination.faLabel,
+                    text = stringResource(destination.labelRes),
                     color = animatedTint,
                     fontSize = 10.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,

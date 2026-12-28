@@ -3,12 +3,14 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Rasteh
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class BecomeVendorViewModel(
     private val repository: MarketplaceRepository,
@@ -41,7 +43,7 @@ class BecomeVendorViewModel(
         viewModelScope.launch {
             when (val result = repository.getRastehs()) {
                 is AppResult.Success -> _state.update { it.copy(rastehs = result.data) }
-                is AppResult.Error -> _state.update { it.copy(error = "دریافتِ راسته‌ها ناموفق بود") }
+                is AppResult.Error -> _state.update { it.copy(error = getString(Resources.String.VmRastehsLoadFailed)) }
                 is AppResult.Loading -> {}
             }
         }
@@ -91,7 +93,7 @@ class BecomeVendorViewModel(
             when (result) {
                 is AppResult.Success -> _state.update { it.copy(isSubmitting = false, submitted = true) }
                 is AppResult.Error -> _state.update {
-                    it.copy(isSubmitting = false, error = "ثبتِ درخواست ناموفق بود؛ دوباره تلاش کنید")
+                    it.copy(isSubmitting = false, error = getString(Resources.String.VmSubmitRetry))
                 }
                 is AppResult.Loading -> {}
             }

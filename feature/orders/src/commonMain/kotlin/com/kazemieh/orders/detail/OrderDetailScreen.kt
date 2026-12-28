@@ -140,7 +140,7 @@ fun OrderDetailScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("کد رهگیری پستی", fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.primary)
+                                    Text(stringResource(Resources.String.OrdTrackingCode), fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.primary)
                                     Text(tracking, fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.primary)
                                 }
                             }
@@ -160,7 +160,7 @@ fun OrderDetailScreen(
                                 ) {
                                     Text("${address.receiverName} · ${address.receiverPhone}", fontFamily = AppFont(), fontWeight = FontWeight.Bold, color = colors.onSurface)
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text("${address.province}، ${address.city}", fontFamily = AppFont(), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
+                                    Text(stringResource(Resources.String.CityProvinceFormat, address.province, address.city), fontFamily = AppFont(), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
                                     Text(address.addressLine1, fontFamily = AppFont(), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
                                     address.postalCode?.let {
                                         Text(stringResource(Resources.String.PostalCodeLabel, it), fontFamily = AppFont(), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
@@ -195,7 +195,7 @@ fun OrderDetailScreen(
                                             Text(item.title, fontWeight = FontWeight.SemiBold, fontFamily = AppFont(), color = colors.onSurface)
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = item.options.entries.joinToString(" · ") { "${it.key}: ${it.value}" } + " · تعداد ${item.qty}",
+                                                text = item.options.entries.joinToString(" · ") { "${it.key}: ${it.value}" } + stringResource(Resources.String.OrdQtyFormat, item.qty),
                                                 fontSize = FontSize.SMALL,
                                                 fontFamily = AppFont(),
                                                 color = colors.onSurfaceVariant

@@ -33,6 +33,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.MarketplaceLocation
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * باتم‌شیتِ انتخابِ محل برای راستهٔ انتخاب‌شده. با انتخابِ یک محل، ناوبری به فهرستِ فروشگاه‌ها.
@@ -70,14 +71,14 @@ fun LocationPickerSheet(
                 .padding(bottom = 28.dp),
         ) {
             Text(
-                text = "راستهٔ $rastehLabel",
+                text = stringResource(Resources.String.LpRastehPrefixFormat, rastehLabel),
                 fontSize = FontSize.EXTRA_REGULAR,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "محلِ راسته را انتخاب کنید",
+                text = stringResource(Resources.String.LpPickLocation),
                 fontSize = FontSize.SMALL,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -97,7 +98,7 @@ fun LocationPickerSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "خطا در دریافتِ محل‌ها",
+                            text = stringResource(Resources.String.LpLoadError),
                             fontSize = FontSize.REGULAR,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -111,7 +112,7 @@ fun LocationPickerSheet(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "برای این راسته محلی ثبت نشده است",
+                                text = stringResource(Resources.String.LpEmpty),
                                 fontSize = FontSize.REGULAR,
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

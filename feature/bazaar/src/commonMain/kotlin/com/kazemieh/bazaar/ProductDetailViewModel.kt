@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.interaction.InteractionRepository
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Product
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class ProductDetailState(
     val product: AppResult<Product> = AppResult.Loading,
@@ -64,8 +66,8 @@ class ProductDetailViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.createOrder(product.shopId!!, listOf(product.id to 1), null)) {
-                is AppResult.Success -> _state.update { it.copy(busy = false, message = "سفارشِ شما ثبت شد") }
-                else -> _state.update { it.copy(busy = false, message = "ثبتِ سفارش ناموفق بود") }
+                is AppResult.Success -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmOrderSubmitted)) }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmOrderFailed)) }
             }
         }
     }
@@ -75,8 +77,8 @@ class ProductDetailViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (interaction.createOffer(shopId, productId, amount, message)) {
-                is AppResult.Success -> _state.update { it.copy(busy = false, message = "پیشنهادِ شما ثبت شد") }
-                else -> _state.update { it.copy(busy = false, message = "ثبتِ پیشنهاد ناموفق بود") }
+                is AppResult.Success -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmOfferSubmitted)) }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmOfferFailed)) }
             }
         }
     }
@@ -86,7 +88,7 @@ class ProductDetailViewModel(
         viewModelScope.launch {
             when (val res = interaction.startConversation(shopId)) {
                 is AppResult.Success -> _effect.send(ProductDetailEffect.OpenChat(res.data.id, title))
-                else -> _state.update { it.copy(message = "شروعِ گفت‌وگو ناموفق بود") }
+                else -> _state.update { it.copy(message = getString(Resources.String.VmChatStartFailed)) }
             }
         }
     }
@@ -94,8 +96,8 @@ class ProductDetailViewModel(
     fun report(reason: String?, productId: Long) {
         viewModelScope.launch {
             when (repository.createReport("PRODUCT", productId, reason)) {
-                is AppResult.Success -> _state.update { it.copy(message = "گزارشِ شما ثبت شد") }
-                else -> _state.update { it.copy(message = "ثبتِ گزارش ناموفق بود") }
+                is AppResult.Success -> _state.update { it.copy(message = getString(Resources.String.VmReportSubmitted)) }
+                else -> _state.update { it.copy(message = getString(Resources.String.VmReportFailed)) }
             }
         }
     }

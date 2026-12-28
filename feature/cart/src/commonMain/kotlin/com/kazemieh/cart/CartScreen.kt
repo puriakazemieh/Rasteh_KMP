@@ -268,7 +268,7 @@ private fun EmptySaved() {
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "موردی برای بعد ذخیره نشده است",
+            text = stringResource(Resources.String.CartEmptySaved),
             fontSize = FontSize.REGULAR,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -391,7 +391,7 @@ private fun OrderSummaryCard(
                 ) {
                     Icon(Icons.Default.Check, null, tint = colors.primary, modifier = Modifier.size(16.dp))
                     Text(
-                        text = "کد «$appliedDiscountCode» اعمال شد",
+                        text = stringResource(Resources.String.CartCodeAppliedFormat, appliedDiscountCode),
                         fontSize = FontSize.SMALL,
                         fontWeight = FontWeight.Bold,
                         color = colors.primary,

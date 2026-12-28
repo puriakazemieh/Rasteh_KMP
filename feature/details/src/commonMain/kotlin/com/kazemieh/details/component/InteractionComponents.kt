@@ -13,8 +13,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.Radius
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.catalog.Question
 import com.kazemieh.domain.catalog.Review
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ReviewItem(
@@ -56,20 +58,20 @@ fun ReviewItem(
                 onClick = { onReplyClick(review.id) },
                 contentPadding = PaddingValues(end = 8.dp)
             ) {
-                Text("پاسخ", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetReply), style = MaterialTheme.typography.labelMedium)
             }
             TextButton(
                 onClick = { onEditClick(review) },
                 contentPadding = PaddingValues(horizontal = 8.dp)
             ) {
-                Text("ویرایش", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetEdit), style = MaterialTheme.typography.labelMedium)
             }
             TextButton(
                 onClick = { onDeleteClick(review.id) },
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.colors.sale)
             ) {
-                Text("حذف", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetDelete), style = MaterialTheme.typography.labelMedium)
             }
         }
 
@@ -120,20 +122,20 @@ fun QuestionItem(
                 onClick = { onReplyClick(question.id) },
                 contentPadding = PaddingValues(end = 8.dp)
             ) {
-                Text("پاسخ", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetReply), style = MaterialTheme.typography.labelMedium)
             }
             TextButton(
                 onClick = { onEditClick(question) },
                 contentPadding = PaddingValues(horizontal = 8.dp)
             ) {
-                Text("ویرایش", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetEdit), style = MaterialTheme.typography.labelMedium)
             }
             TextButton(
                 onClick = { onDeleteClick(question.id) },
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.colors.sale)
             ) {
-                Text("حذف", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Resources.String.DetDelete), style = MaterialTheme.typography.labelMedium)
             }
         }
 
@@ -180,7 +182,7 @@ fun AddReviewDialog(
                 modifier = Modifier.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("ثبت نظر", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.DetAddReview), style = MaterialTheme.typography.titleMedium)
                 
                 Row(modifier = Modifier.padding(vertical = 8.dp)) {
                     repeat(5) { index ->
@@ -197,7 +199,7 @@ fun AddReviewDialog(
                 OutlinedTextField(
                     value = comment,
                     onValueChange = { comment = it },
-                    label = { Text("متن نظر") },
+                    label = { Text(stringResource(Resources.String.DetReviewTextLabel)) },
                     modifier = Modifier.fillMaxWidth().height(120.dp),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
@@ -206,12 +208,12 @@ fun AddReviewDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("انصراف") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) }
                     Button(
                         onClick = { onSubmit(rating, comment) },
                         enabled = comment.isNotBlank()
                     ) {
-                        Text("ثبت")
+                        Text(stringResource(Resources.String.LegacySubmit))
                     }
                 }
             }
@@ -232,12 +234,12 @@ fun AddQuestionDialog(
             shape = RoundedCornerShape(Radius.md)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("ثبت پرسش", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.DetAddQuestion), style = MaterialTheme.typography.titleMedium)
 
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it },
-                    label = { Text("متن پرسش") },
+                    label = { Text(stringResource(Resources.String.DetQuestionTextLabel)) },
                     modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
@@ -246,12 +248,12 @@ fun AddQuestionDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("انصراف") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) }
                     Button(
                         onClick = { onSubmit(content) },
                         enabled = content.isNotBlank()
                     ) {
-                        Text("ثبت")
+                        Text(stringResource(Resources.String.LegacySubmit))
                     }
                 }
             }
@@ -277,7 +279,7 @@ fun EditReviewDialog(
                 modifier = Modifier.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("ویرایش نظر", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.DetEditReview), style = MaterialTheme.typography.titleMedium)
                 
                 Row(modifier = Modifier.padding(vertical = 8.dp)) {
                     repeat(5) { index ->
@@ -294,7 +296,7 @@ fun EditReviewDialog(
                 OutlinedTextField(
                     value = comment,
                     onValueChange = { comment = it },
-                    label = { Text("متن نظر") },
+                    label = { Text(stringResource(Resources.String.DetReviewTextLabel)) },
                     modifier = Modifier.fillMaxWidth().height(120.dp),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
@@ -303,12 +305,12 @@ fun EditReviewDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("انصراف") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) }
                     Button(
                         onClick = { onSubmit(rating, comment) },
                         enabled = comment.isNotBlank()
                     ) {
-                        Text("ویرایش")
+                        Text(stringResource(Resources.String.DetEdit))
                     }
                 }
             }
@@ -330,12 +332,12 @@ fun EditQuestionDialog(
             shape = RoundedCornerShape(Radius.md)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("ویرایش پرسش", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.DetEditQuestion), style = MaterialTheme.typography.titleMedium)
 
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it },
-                    label = { Text("متن پرسش") },
+                    label = { Text(stringResource(Resources.String.DetQuestionTextLabel)) },
                     modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
@@ -344,12 +346,12 @@ fun EditQuestionDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("انصراف") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) }
                     Button(
                         onClick = { onSubmit(content) },
                         enabled = content.isNotBlank()
                     ) {
-                        Text("ویرایش")
+                        Text(stringResource(Resources.String.DetEdit))
                     }
                 }
             }

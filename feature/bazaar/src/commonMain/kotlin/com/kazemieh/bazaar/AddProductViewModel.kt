@@ -3,11 +3,13 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 /** حالتِ فرمِ «افزودن محصول جدید» — مطابقِ بستهٔ طراحی. */
 data class AddProductState(
@@ -45,9 +47,9 @@ class AddProductViewModel(
                         it.copy(
                             loadingShop = false,
                             shopId = shop?.id,
-                            shopName = shop?.name ?: "فروشگاهِ من",
+                            shopName = shop?.name ?: getString(Resources.String.VmMyShopFallback),
                             shopBuyable = shop?.type == "ONLINE" || shop?.type == "BUYABLE",
-                            error = if (shop == null) "ابتدا باید فروشگاهی داشته باشید" else null,
+                            error = if (shop == null) getString(Resources.String.VmNeedShopFirst) else null,
                         )
                     }
                 }

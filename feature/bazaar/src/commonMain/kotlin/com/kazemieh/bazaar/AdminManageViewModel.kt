@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.City
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Rasteh
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class AdminManageState(
     val tab: Int = 0,   // 0 راسته/محل · 1 گزارش‌ها
@@ -50,8 +52,8 @@ class AdminManageViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.adminCreateRasteh(label.trim(), null, null, 0)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = "راسته اضافه شد") }; _state.update { it.copy(rastehs = repository.getRastehs()) } }
-                else -> _state.update { it.copy(busy = false, message = "افزودنِ راسته ناموفق بود") }
+                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmRastehAdded)) }; _state.update { it.copy(rastehs = repository.getRastehs()) } }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmRastehAddFailed)) }
             }
         }
     }
@@ -61,8 +63,8 @@ class AdminManageViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.adminCreateLocation(cityId, name.trim(), kind, null, 1)) {
-                is AppResult.Success -> _state.update { it.copy(busy = false, message = "محل اضافه شد") }
-                else -> _state.update { it.copy(busy = false, message = "افزودنِ محل ناموفق بود") }
+                is AppResult.Success -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmLocationAdded)) }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmLocationAddFailed)) }
             }
         }
     }

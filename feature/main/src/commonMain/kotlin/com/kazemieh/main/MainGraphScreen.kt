@@ -170,7 +170,7 @@ fun MainGraphScreen(
                     BottomBarDestination.Messages -> {}
                     BottomBarDestination.Bookmarks -> {}
                     // پروفایل (More) هدرِ خودش را ندارد.
-                    BottomBarDestination.Profile -> TitleTopBar(title = selectedDestination.faLabel)
+                    BottomBarDestination.Profile -> TitleTopBar(title = org.jetbrains.compose.resources.stringResource(selectedDestination.labelRes))
                 }
             }
         ) { padding ->

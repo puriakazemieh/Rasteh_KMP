@@ -143,7 +143,7 @@ fun CheckoutScreen(
                     Spacer(Modifier.height(24.dp))
 
                     // ---- آدرس تحویل ----
-                    SectionTitle("آدرس تحویل")
+                    SectionTitle(stringResource(Resources.String.CoDeliveryAddress))
                     Spacer(Modifier.height(11.dp))
                     if (state.addresses.isNotEmpty()) {
                         state.addresses.forEach { address ->
@@ -216,16 +216,16 @@ fun CheckoutScreen(
                             Spacer(Modifier.height(14.dp))
                             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                             Spacer(Modifier.height(12.dp))
-                            SummaryRow("از کیف پول", stringResource(Resources.String.PriceFormat, walletUsed), colors.ok)
+                            SummaryRow(stringResource(Resources.String.CoFromWallet), stringResource(Resources.String.PriceFormat, walletUsed), colors.ok)
                             Spacer(Modifier.height(7.dp))
-                            SummaryRow("باقی‌مانده از درگاه", stringResource(Resources.String.PriceFormat, remaining), colors.onSurface)
+                            SummaryRow(stringResource(Resources.String.CoRemainingGateway), stringResource(Resources.String.PriceFormat, remaining), colors.onSurface)
                         }
                     }
 
                     Spacer(Modifier.height(22.dp))
 
                     // ---- شیوه پرداخت ----
-                    SectionTitle("شیوه پرداخت")
+                    SectionTitle(stringResource(Resources.String.CoPaymentMethod))
                     Spacer(Modifier.height(11.dp))
                     PaymentOption(
                         label = stringResource(Resources.String.PayWithZarinpal),
@@ -255,7 +255,7 @@ fun CheckoutScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("قابل پرداخت", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+                            Text(stringResource(Resources.String.CoPayable), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
                             Text(
                                 text = stringResource(Resources.String.PriceFormat, totalAmount),
                                 fontSize = FontSize.MEDIUM,
@@ -268,7 +268,7 @@ fun CheckoutScreen(
                     Spacer(Modifier.height(18.dp))
 
                     PrimaryButton(
-                        text = "پرداخت و ثبت سفارش",
+                        text = stringResource(Resources.String.CoPayAndSubmit),
                         enabled = state.isFormValid,
                         onClick = {
                             if (selectedMethod == 0) viewModel.handleIntent(CheckoutIntent.PayWithZarinpal)

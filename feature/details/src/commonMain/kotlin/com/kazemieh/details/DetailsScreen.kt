@@ -192,7 +192,7 @@ fun DetailsScreen(
                             }
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "خانه",
+                                text = stringResource(Resources.String.MainNavHome),
                                 fontSize = FontSize.SMALL,
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.clickable { navigateBack() }
@@ -263,7 +263,7 @@ fun DetailsScreen(
 
                             if (galleryDiscountPercent > 0) {
                                 Text(
-                                    text = "$galleryDiscountPercent٪ تخفیف",
+                                    text = stringResource(Resources.String.DetDiscountPctFormat, galleryDiscountPercent),
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(14.dp)
@@ -342,7 +342,7 @@ fun DetailsScreen(
                                 Spacer(Modifier.width(5.dp))
                                 Text(avg.toString(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
                                 Spacer(Modifier.width(5.dp))
-                                Text("(${ratingValues.size} نظر)", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
+                                Text(stringResource(Resources.String.DetReviewsCountFormat, ratingValues.size), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
                                 Spacer(Modifier.width(16.dp))
                             }
                             val available = variant?.available ?: 0
@@ -350,7 +350,7 @@ fun DetailsScreen(
                                 Icon(Icons.Default.Check, null, tint = colors.ok, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(5.dp))
                                 Text(
-                                    "$available عدد موجود",
+                                    stringResource(Resources.String.DetAvailableCountFormat, available),
                                     fontSize = FontSize.SMALL,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.ok
@@ -377,14 +377,14 @@ fun DetailsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "انتخاب $optionName",
+                                        text = stringResource(Resources.String.DetSelectOptionFormat, optionName),
                                         fontSize = FontSize.REGULAR,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.onSurface
                                     )
                                     if (isSize) {
                                         Text(
-                                            text = "راهنمای سایز",
+                                            text = stringResource(Resources.String.DetSizeGuide),
                                             fontSize = FontSize.SMALL,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.primary,
@@ -453,7 +453,7 @@ fun DetailsScreen(
                         // ---- معرفی محصول ----
                         if (!product.description.isNullOrBlank()) {
                             Spacer(Modifier.height(24.dp))
-                            Text("معرفی محصول", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
+                            Text(stringResource(Resources.String.DetIntroTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
                             Spacer(Modifier.height(10.dp))
                             product.description!!.split("\n").map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                                 Row(
@@ -468,16 +468,19 @@ fun DetailsScreen(
                         }
 
                         // ---- مشخصات / ویژگی‌های محصول ----
-                        val specs: List<Pair<String, String>> = remember(product) {
+                        val brandLabel = stringResource(Resources.String.DetBrand)
+                        val categoryLabel = stringResource(Resources.String.DetCategory)
+                        val stockStatusLabel = stringResource(Resources.String.DetStockStatus)
+                        val inStockLabel = stringResource(Resources.String.DetInStock)
+                        val outOfStockLabel = stringResource(Resources.String.OutOfStock)
+                        val specs: List<Pair<String, String>> = remember(product, brandLabel, categoryLabel, stockStatusLabel, inStockLabel, outOfStockLabel) {
                             buildList {
-                                product.brand?.takeIf { it.isNotBlank() }?.let { add("برند" to it) }
+                                product.brand?.takeIf { it.isNotBlank() }?.let { add(brandLabel to it) }
                                 if (product.attributes.isNotEmpty()) {
-                                    // مشخصاتِ واقعیِ ثبت‌شده توسط ادمین
                                     product.attributes.forEach { add(it.name to it.value) }
                                 } else {
                                     product.categoryName?.takeIf { it.isNotBlank() }
-                                        ?.let { add("دسته‌بندی" to it) }
-                                    // گزینه‌های واریانت‌ها (سایز، رنگ، ...) را تجمیع می‌کنیم
+                                        ?.let { add(categoryLabel to it) }
                                     val optionMap = linkedMapOf<String, LinkedHashSet<String>>()
                                     product.variants.forEach { v ->
                                         v.options.forEach { (k, value) ->
@@ -487,26 +490,26 @@ fun DetailsScreen(
                                         }
                                     }
                                     optionMap.forEach { (k, values) ->
-                                        add(k to values.joinToString("، "))
+                                        add(k to values.joinToString(", "))
                                     }
                                     val totalAvailable = product.variants.sumOf { it.available }
-                                    add("وضعیت موجودی" to if (totalAvailable > 0) "موجود در انبار" else "ناموجود")
+                                    add(stockStatusLabel to if (totalAvailable > 0) inStockLabel else outOfStockLabel)
                                 }
                             }
                         }
                         if (specs.isNotEmpty()) {
                             Spacer(Modifier.height(22.dp))
-                            Text("مشخصات", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
+                            Text(stringResource(Resources.String.DetSpecsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
                             Spacer(Modifier.height(10.dp))
                             ProductSpecsCard(specs = specs)
                         }
 
-                        // ---- دیدگاه خریداران ----
+                        // ---- Buyer reviews ----
                         Spacer(Modifier.height(28.dp))
                         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                         Spacer(Modifier.height(24.dp))
                         Text(
-                            "دیدگاه خریداران (${state.reviews.size})",
+                            stringResource(Resources.String.DetBuyerReviewsFormat, state.reviews.size),
                             fontSize = FontSize.MEDIUM,
                             fontWeight = FontWeight.ExtraBold,
                             color = colors.onSurface
@@ -559,7 +562,7 @@ fun DetailsScreen(
                         // ---- پرسش و پاسخ ----
                         Spacer(Modifier.height(28.dp))
                         Text(
-                            "پرسش و پاسخ (${state.questions.size})",
+                            stringResource(Resources.String.DetQaTitleFormat, state.questions.size),
                             fontSize = FontSize.MEDIUM,
                             fontWeight = FontWeight.ExtraBold,
                             color = colors.onSurface
@@ -603,7 +606,7 @@ fun DetailsScreen(
                             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                             Spacer(Modifier.height(24.dp))
                             Text(
-                                "محصولات مشابه",
+                                stringResource(Resources.String.DetSimilarProducts),
                                 fontSize = FontSize.MEDIUM,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = colors.onSurface
@@ -807,7 +810,7 @@ private fun PriceActionCard(
                 )
                 // خرید فوری
                 Text(
-                    text = "خرید فوری",
+                    text = stringResource(Resources.String.DetBuyNow),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(Radius.button))
@@ -860,7 +863,7 @@ private fun ReviewSummary(ratings: List<Int>) {
                 }
             }
             Spacer(Modifier.height(5.dp))
-            Text("$total دیدگاه", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.DetTotalReviewsFormat, total), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
         }
         Spacer(Modifier.width(18.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -913,7 +916,7 @@ private fun WriteReviewCard(
             .border(1.dp, colors.line, RoundedCornerShape(Radius.md))
             .padding(16.dp)
     ) {
-        Text("دیدگاه خود را بنویسید", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+        Text(stringResource(Resources.String.DetWriteReviewHint), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
         Spacer(Modifier.height(11.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             repeat(5) { i ->
@@ -930,7 +933,7 @@ private fun WriteReviewCard(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("تجربه‌تان از این محصول را بنویسید...", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
+            placeholder = { Text(stringResource(Resources.String.DetReviewPlaceholder), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
             minLines = 2,
             shape = RoundedCornerShape(Radius.sm),
             colors = OutlinedTextFieldDefaults.colors(
@@ -945,7 +948,7 @@ private fun WriteReviewCard(
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "ثبت دیدگاه",
+            text = stringResource(Resources.String.DetSubmitReview),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radius.button))
@@ -1011,13 +1014,13 @@ private fun WriteQuestionCard(
             .border(1.dp, colors.line, RoundedCornerShape(Radius.md))
             .padding(16.dp)
     ) {
-        Text("پرسش خود را بنویسید", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+        Text(stringResource(Resources.String.DetWriteQuestionHint), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
         Spacer(Modifier.height(11.dp))
         OutlinedTextField(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("پرسش خود درباره این محصول را بنویسید...", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
+            placeholder = { Text(stringResource(Resources.String.DetQuestionPlaceholder), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
             minLines = 2,
             shape = RoundedCornerShape(Radius.sm),
             colors = OutlinedTextFieldDefaults.colors(
@@ -1032,7 +1035,7 @@ private fun WriteQuestionCard(
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "ثبت پرسش",
+            text = stringResource(Resources.String.DetSubmitQuestion),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radius.button))
@@ -1051,9 +1054,9 @@ private fun WriteQuestionCard(
 @Composable
 private fun ServiceBadges(modifier: Modifier = Modifier) {
     val items = listOf(
-        Icons.Default.VerifiedUser to "ضمانت اصالت",
-        Icons.Default.Autorenew to "۷ روز بازگشت",
-        Icons.Default.LocalShipping to "ارسال سریع"
+        Icons.Default.VerifiedUser to stringResource(Resources.String.DetBadgeAuthenticity),
+        Icons.Default.Autorenew to stringResource(Resources.String.DetBadgeReturns),
+        Icons.Default.LocalShipping to stringResource(Resources.String.DetBadgeFastShip)
     )
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -1102,7 +1105,7 @@ private fun MediaThumbnail(
                         modifier = Modifier.size(24.dp).align(Alignment.Center)
                     )
                     Text(
-                        text = "ویدیو",
+                        text = stringResource(Resources.String.DetVideo),
                         fontSize = FontSize.EXTRA_SMALL,
                         color = Color.White,
                         modifier = Modifier
@@ -1242,14 +1245,14 @@ private fun SizeGuideDialog(onDismiss: () -> Unit) {
                 .border(1.dp, colors.line, RoundedCornerShape(Radius.lg))
                 .padding(20.dp)
         ) {
-            Text("راهنمای سایز", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
+            Text(stringResource(Resources.String.DetSizeGuide), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
             Spacer(Modifier.height(6.dp))
-            Text("اندازه‌ها بر حسب سانتی‌متر", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.DetSizeGuideUnit), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
             Spacer(Modifier.height(14.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("سایز", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f))
-                Text("دور سینه", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                Text("دور کمر", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                Text(stringResource(Resources.String.DetSize), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f))
+                Text(stringResource(Resources.String.DetChest), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(stringResource(Resources.String.DetWaist), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.onSurface, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
             }
             Spacer(Modifier.height(8.dp))
             rows.forEach { (size, chest, waist) ->

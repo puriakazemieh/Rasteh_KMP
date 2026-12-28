@@ -199,8 +199,8 @@ fun DiscountItem(
     onDelete: () -> Unit
 ) {
     val colors = AppTheme.colors
-    val valueLabel = if (discount.type == DiscountType.PERCENTAGE) "${discount.value}٪" else "${discount.value}"
-    val typeLabel = if (discount.type == DiscountType.PERCENTAGE) "درصدی" else "تومان"
+    val valueLabel = if (discount.type == DiscountType.PERCENTAGE) "${discount.value}%" else "${discount.value}"
+    val typeLabel = stringResource(if (discount.type == DiscountType.PERCENTAGE) Resources.String.AdmDiscPercent else Resources.String.AdmDiscToman)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,7 +228,7 @@ fun DiscountItem(
             }
             val statusColor = if (discount.isActive) colors.ok else colors.sale
             Text(
-                text = if (discount.isActive) "فعال" else "غیرفعال",
+                text = stringResource(if (discount.isActive) Resources.String.VendorActive else Resources.String.VendorInactive),
                 modifier = Modifier
                     .clip(RoundedCornerShape(7.dp))
                     .background(statusColor.copy(alpha = 0.12f))
@@ -240,7 +240,7 @@ fun DiscountItem(
         }
         Spacer(Modifier.height(11.dp))
         Text(
-            text = "استفاده: ${discount.usageCount} از ${discount.usageLimit ?: "∞"}",
+            text = stringResource(Resources.String.AdmDiscUsageFormat, discount.usageCount, discount.usageLimit ?: "∞"),
             fontSize = FontSize.EXTRA_SMALL,
             color = colors.onSurfaceVariant
         )

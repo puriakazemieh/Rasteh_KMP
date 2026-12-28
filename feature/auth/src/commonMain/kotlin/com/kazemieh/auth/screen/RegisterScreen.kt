@@ -100,7 +100,7 @@ fun RegisterScreen(
             ) {
                 AuthBrandHeader(
                     title = stringResource(Resources.String.CreateAccount),
-                    subtitle = "به بازارچه‌ی محلیِ راسته بپیوندید"
+                    subtitle = stringResource(Resources.String.AuthJoinSubtitle)
                 )
 
                 Spacer(Modifier.height(24.dp))
@@ -154,7 +154,7 @@ fun RegisterScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "می‌خواهم فروشنده شوم",
+                        text = stringResource(Resources.String.AuthWantVendor),
                         color = AppTheme.colors.onSurface
                     )
                     Switch(

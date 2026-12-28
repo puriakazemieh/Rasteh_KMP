@@ -20,8 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kazemieh.designsystem.AppTheme
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 
-/** هدرِ صفحه‌ی اصلی مطابق اسپک: لوگوی کارمیلا (جستجو به تبِ اختصاصیِ باتم‌بار منتقل شد). */
+/** Home header bar with Rasteh brand mark. */
 @Composable
 fun HomeTopBar(
     modifier: Modifier = Modifier
@@ -42,7 +44,7 @@ fun HomeTopBar(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "ک",
+                    text = stringResource(Resources.String.MainBrandMonogram),
                     color = Color.White,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -51,7 +53,7 @@ fun HomeTopBar(
             Spacer(Modifier.size(10.dp))
             Column {
                 Text(
-                    text = "کارمیلا",
+                    text = stringResource(Resources.String.MainBrandTitle),
                     color = colors.onSurface,
                     fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold

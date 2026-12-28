@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Product
 import com.kazemieh.domain.marketplace.Shop
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 /** خلاصهٔ داشبوردِ نقش‌ها برای تبِ پروفایل (فروشنده + ادمین). */
 data class ProfileDashboardState(
@@ -76,9 +78,9 @@ class ProfileDashboardViewModel(
         viewModelScope.launch {
             when (block()) {
                 is AppResult.Success -> _state.update {
-                    it.copy(busyShopId = null, pendingShops = it.pendingShops.filterNot { s -> s.id == id }, message = "انجام شد")
+                    it.copy(busyShopId = null, pendingShops = it.pendingShops.filterNot { s -> s.id == id }, message = getString(Resources.String.VmDone))
                 }
-                is AppResult.Error -> _state.update { it.copy(busyShopId = null, message = "خطا در انجامِ عملیات") }
+                is AppResult.Error -> _state.update { it.copy(busyShopId = null, message = getString(Resources.String.VmActionFailed)) }
                 else -> _state.update { it.copy(busyShopId = null) }
             }
         }

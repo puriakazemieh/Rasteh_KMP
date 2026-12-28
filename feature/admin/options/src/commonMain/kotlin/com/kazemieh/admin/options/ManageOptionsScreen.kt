@@ -98,25 +98,24 @@ fun ManageOptionsScreen(
                 ) {
                     item {
                         Text(
-                            text = "مدیریت ویژگی‌ها و واریانت‌ها",
+                            text = stringResource(Resources.String.AdmOptTitle),
                             fontSize = FontSize.EXTRA_REGULAR,
                             fontWeight = FontWeight.ExtraBold,
                             color = colors.onSurface
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "ویژگی‌هایی مثل رنگ، سایز و جنس و مقدارهایشان را اینجا تعریف کنید؛ این مقادیر هنگام ساخت واریانت برای هر محصول در دسترس قرار می‌گیرند.",
+                            text = stringResource(Resources.String.AdmOptDesc),
                             fontSize = FontSize.SMALL,
                             color = colors.onSurfaceVariant,
                             lineHeight = FontSize.EXTRA_MEDIUM
                         )
                         Spacer(Modifier.height(14.dp))
-                        // ردیفِ افزودنِ ویژگیِ جدید (inline)
                         InlineAddRow(
                             value = newTypeName,
                             onValueChange = { newTypeName = it },
-                            placeholder = "نام ویژگی جدید (مثلاً طرح)",
-                            buttonLabel = "افزودن ویژگی",
+                            placeholder = stringResource(Resources.String.AdmOptNewPlaceholder),
+                            buttonLabel = stringResource(Resources.String.AdmOptAddBtn),
                             onSubmit = {
                                 if (newTypeName.isNotBlank()) {
                                     viewModel.handleIntent(ManageOptionsIntent.CreateOptionType(newTypeName.trim()))
@@ -173,7 +172,7 @@ fun OptionTypeItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = option.name, fontWeight = FontWeight.ExtraBold, fontSize = FontSize.REGULAR, color = colors.onSurface)
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(text = "${option.values.size} مقدار", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+                Text(text = stringResource(Resources.String.AdmOptValuesCountFormat, option.values.size), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
             }
             Box(
                 modifier = Modifier
@@ -218,8 +217,8 @@ fun OptionTypeItem(
         InlineAddRow(
             value = valInput,
             onValueChange = { valInput = it },
-            placeholder = "افزودن مقدار جدید",
-            buttonLabel = "افزودن",
+            placeholder = stringResource(Resources.String.AdmOptNewValPlaceholder),
+            buttonLabel = stringResource(Resources.String.AdmOptAdd),
             onSubmit = {
                 if (valInput.isNotBlank()) {
                     onAddValue(valInput.trim())

@@ -56,8 +56,15 @@ fun AdminPanelScreen(
     var selectedTab by remember { mutableStateOf(0) }
 
     val tabs = listOf(
-        "داشبورد", "محصولات", "واریانت‌ها", "سفارش‌ها",
-        "کد تخفیف", "استوری", "بلاگ", "کیف پول‌ها", "برداشت‌ها"
+        stringResource(Resources.String.AdmTabDashboard),
+        stringResource(Resources.String.AdmTabProducts),
+        stringResource(Resources.String.AdmTabVariants),
+        stringResource(Resources.String.AdmTabOrders),
+        stringResource(Resources.String.AdmTabDiscounts),
+        stringResource(Resources.String.AdmTabStory),
+        stringResource(Resources.String.AdmTabBlog),
+        stringResource(Resources.String.AdmTabWallets),
+        stringResource(Resources.String.AdmTabWithdrawals),
     )
 
     LaunchedEffect(Unit) {
@@ -105,7 +112,7 @@ fun AdminPanelScreen(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             if (selectedTab == 0) {
                 Text(
-                    text = "خوش آمدید، مدیر فروشگاه کارمیلا",
+                    text = stringResource(Resources.String.AdmPanelWelcome),
                     fontSize = FontSize.SMALL,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
@@ -180,7 +187,7 @@ private fun ProductsTab(
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "مدیریت محصولات (${result.data.totalElements} کالا)",
+                                text = stringResource(Resources.String.AdmManageProductsCountFormat, result.data.totalElements),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = FontSize.REGULAR,
                                 color = colors.onSurface
@@ -195,7 +202,7 @@ private fun ProductsTab(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Icon(painterResource(Resources.Icon.Plus), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(15.dp))
-                                Text("افزودن محصول", color = colors.onPrimary, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold)
+                                Text(stringResource(Resources.String.VendorAddProduct), color = colors.onPrimary, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -229,10 +236,10 @@ private fun AdminDashboard(stats: AdminStats) {
     val colors = AppTheme.colors
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { StatCard("درآمد کل", stringResource(Resources.String.PriceFormat, stats.totalRevenue), "تومان") }
-            item { StatCard("سفارش‌ها", stats.totalOrders.toString(), "عدد") }
-            item { StatCard("محصولات", stats.totalProducts.toString(), "عدد") }
-            item { StatCard("مشتریان", stats.totalCustomers.toString(), "نفر") }
+            item { StatCard(stringResource(Resources.String.AdmStatRevenue), stringResource(Resources.String.PriceFormat, stats.totalRevenue), stringResource(Resources.String.AdmStatUnitToman)) }
+            item { StatCard(stringResource(Resources.String.AdmTabOrders), stats.totalOrders.toString(), stringResource(Resources.String.AdmStatUnitCount)) }
+            item { StatCard(stringResource(Resources.String.AdmTabProducts), stats.totalProducts.toString(), stringResource(Resources.String.AdmStatUnitCount)) }
+            item { StatCard(stringResource(Resources.String.AdmStatCustomers), stats.totalCustomers.toString(), stringResource(Resources.String.AdmStatUnitPerson)) }
         }
         Spacer(Modifier.height(16.dp))
         Column(
@@ -248,8 +255,8 @@ private fun AdminDashboard(stats: AdminStats) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                Text("نمودار فروش هفتگی", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
-                Text("۷ روز اخیر", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
+                Text(stringResource(Resources.String.AdmWeeklySales), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
+                Text(stringResource(Resources.String.AdmLast7Days), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
             }
             Spacer(Modifier.height(16.dp))
             val maxSale = stats.weeklySales.maxOfOrNull { it.total }?.takeIf { it > 0.0 } ?: 1.0

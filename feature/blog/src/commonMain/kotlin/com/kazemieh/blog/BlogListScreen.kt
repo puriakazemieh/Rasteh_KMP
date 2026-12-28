@@ -24,10 +24,12 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.CustomTextField
 import com.kazemieh.designsystem.component.LoadingCard
 import com.seiko.imageloader.rememberImagePainter
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,14 +49,14 @@ fun BlogListScreen(
                 title = {
                     Column {
                         Text(
-                            text = "مجلهٔ کارمیلا",
+                            text = stringResource(Resources.String.BlogMagTitle),
                             fontFamily = AppFont(),
                             fontSize = FontSize.LARGE,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "جدیدترین مطالب مد، استایل و راهنمای خرید",
+                            text = stringResource(Resources.String.BlogMagSubtitle),
                             fontFamily = AppFont(),
                             fontSize = FontSize.EXTRA_SMALL,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -83,7 +85,7 @@ fun BlogListScreen(
                     viewModel.handleIntent(BlogListIntent.Search(it))
                 },
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = "جستجو در مقالات..."
+                placeholder = stringResource(Resources.String.BlogSearchPlaceholder)
             )
 
             // Category Selector
@@ -94,7 +96,7 @@ fun BlogListScreen(
             ) {
                 item {
                     RastehFilterChip(
-                        text = "همه",
+                        text = stringResource(Resources.String.AdmIntAll),
                         selected = state.selectedCategoryId == null,
                         onClick = { viewModel.handleIntent(BlogListIntent.SelectCategory(null)) }
                     )
@@ -164,7 +166,7 @@ fun FeaturedBlogHero(blog: com.kazemieh.domain.blog.Blog, onClick: () -> Unit) {
         }
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
-                text = "مطلب ویژه",
+                text = stringResource(Resources.String.AdmBlogFeatured),
                 modifier = Modifier
                     .clip(RoundedCornerShape(30.dp))
                     .background(Color.White.copy(alpha = 0.18f))
@@ -230,7 +232,7 @@ fun BlogItem(blog: com.kazemieh.domain.blog.Blog, onClick: () -> Unit) {
                         color = colors.primary
                     )
                     Text(
-                        text = "${blog.readingTimeMinutes} دقیقه مطالعه",
+                        text = stringResource(Resources.String.BlogReadingTimeFormat, blog.readingTimeMinutes),
                         fontFamily = AppFont(),
                         fontSize = FontSize.EXTRA_SMALL,
                         color = colors.onSurfaceVariant
@@ -257,13 +259,13 @@ fun BlogItem(blog: com.kazemieh.domain.blog.Blog, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        text = "نویسنده: ${blog.authorName ?: "کارمیلا"}",
+                        text = stringResource(Resources.String.BlogAuthorFormat, blog.authorName ?: stringResource(Resources.String.MainBrandTitle)),
                         fontFamily = AppFont(),
                         fontSize = FontSize.EXTRA_SMALL,
                         color = colors.onSurfaceVariant
                     )
                     Text(
-                        text = "${blog.viewCount} بازدید",
+                        text = stringResource(Resources.String.BlogViewsFormat, blog.viewCount),
                         fontFamily = AppFont(),
                         fontSize = FontSize.EXTRA_SMALL,
                         color = colors.onSurfaceVariant

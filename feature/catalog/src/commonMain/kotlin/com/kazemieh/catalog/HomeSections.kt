@@ -48,12 +48,14 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Radius
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.Spacing
 import com.kazemieh.domain.catalog.Banner
 import com.kazemieh.domain.catalog.Campaign
 import com.kazemieh.domain.catalog.ProductSummary
 import com.seiko.imageloader.rememberImagePainter
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * بنر هیروی صفحه‌ی اصلی · مطابق اسپک کارمیلا.
@@ -92,7 +94,7 @@ fun HomeHero(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "کالکشن پاییز ۱۴۰۴ رسید ",
+                text = stringResource(Resources.String.CatHeroBadge),
                 modifier = Modifier
                     .clip(RoundedCornerShape(Radius.full))
                     .background(Color(0x29FFFFFF))
@@ -103,7 +105,7 @@ fun HomeHero(
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "ست‌های پاییزی\nبا تخفیف تا ۵۰٪",
+                text = stringResource(Resources.String.CatHeroTitle),
                 color = Color.White,
                 fontSize = FontSize.EXTRA_LARGE,
                 fontWeight = FontWeight.ExtraBold,
@@ -111,7 +113,7 @@ fun HomeHero(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "جدیدترین مانتو، پالتو و بافت‌های فصل را با ارسال رایگان سفارش دهید.",
+                text = stringResource(Resources.String.CatHeroSubtitle),
                 color = Color.White.copy(alpha = 0.9f),
                 fontSize = FontSize.SMALL,
                 lineHeight = FontSize.MEDIUM
@@ -123,7 +125,7 @@ fun HomeHero(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "مشاهده کالکشن",
+                    text = stringResource(Resources.String.CatHeroViewCta),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(Radius.button))
@@ -137,7 +139,7 @@ fun HomeHero(
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "پیشنهاد شگفت‌انگیز",
+                    text = stringResource(Resources.String.CatAmazingDeals),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(Radius.button))
@@ -181,7 +183,7 @@ fun HomeSectionHeader(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "مشاهده همه",
+                    text = stringResource(Resources.String.CatSeeAll),
                     fontSize = FontSize.SMALL,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.primary
@@ -238,7 +240,7 @@ fun AmazingOffersSection(
                 Text(text = "", fontSize = FontSize.MEDIUM)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = campaign.title.ifBlank { "پیشنهاد شگفت‌انگیز" },
+                    text = campaign.title.ifBlank { stringResource(Resources.String.CatAmazingDeals) },
                     color = Color.White,
                     fontSize = FontSize.EXTRA_REGULAR,
                     fontWeight = FontWeight.ExtraBold
@@ -338,7 +340,7 @@ fun PromoBanners(
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = "خرید کنید",
+                        text = stringResource(Resources.String.CatShopNow),
                         modifier = Modifier
                             .clip(RoundedCornerShape(Radius.button))
                             .background(Color(0x29FFFFFF))
@@ -374,10 +376,10 @@ private data class TrustItem(val icon: ImageVector, val title: String, val sub: 
 fun TrustBadges(modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     val items = listOf(
-        TrustItem(Icons.Default.LocalShipping, "ارسال سریع", "ارسال به سراسر کشور"),
-        TrustItem(Icons.Default.VerifiedUser, "ضمانت اصالت", "تضمین اصل بودن کالا"),
-        TrustItem(Icons.Default.Autorenew, "۷ روز بازگشت", "بازگشت آسان کالا"),
-        TrustItem(Icons.Default.SupportAgent, "پشتیبانی", "پاسخگویی همه‌روزه")
+        TrustItem(Icons.Default.LocalShipping, stringResource(Resources.String.CatTrustFastShip), stringResource(Resources.String.CatTrustFastShipSub)),
+        TrustItem(Icons.Default.VerifiedUser, stringResource(Resources.String.CatTrustAuth), stringResource(Resources.String.CatTrustAuthSub)),
+        TrustItem(Icons.Default.Autorenew, stringResource(Resources.String.CatTrustReturns), stringResource(Resources.String.CatTrustReturnsSub)),
+        TrustItem(Icons.Default.SupportAgent, stringResource(Resources.String.CatTrustSupport), stringResource(Resources.String.CatTrustSupportSub)),
     )
     Column(
         modifier = modifier

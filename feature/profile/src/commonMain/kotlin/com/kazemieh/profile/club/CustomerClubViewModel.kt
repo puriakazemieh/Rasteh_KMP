@@ -3,12 +3,14 @@ package com.kazemieh.profile.club
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.order.GetMyOrdersUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 class CustomerClubViewModel(
     private val getMyOrdersUseCase: GetMyOrdersUseCase
@@ -48,11 +50,11 @@ class CustomerClubViewModel(
     }
 }
 
-enum class ClubTier(val title: String, val nextThreshold: Long?) {
-    BRONZE("برنزی", 1_000),
-    SILVER("نقره‌ای", 5_000),
-    GOLD("طلایی", 15_000),
-    PLATINUM("پلاتینی", null)
+enum class ClubTier(val titleRes: StringResource, val nextThreshold: Long?) {
+    BRONZE(Resources.String.ClubTierBronze, 1_000),
+    SILVER(Resources.String.ClubTierSilver, 5_000),
+    GOLD(Resources.String.ClubTierGold, 15_000),
+    PLATINUM(Resources.String.ClubTierPlatinum, null)
 }
 
 data class CustomerClubState(

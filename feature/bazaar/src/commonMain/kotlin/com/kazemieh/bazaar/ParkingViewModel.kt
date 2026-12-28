@@ -3,12 +3,14 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.advanced.AdvancedRepository
 import com.kazemieh.domain.advanced.ParkingSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class ParkingState(
     val items: AppResult<List<ParkingSession>> = AppResult.Loading,
@@ -34,8 +36,8 @@ class ParkingViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.checkinParking(spot.trim())) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = "ورود ثبت شد") }; load() }
-                else -> _state.update { it.copy(busy = false, message = "ثبتِ ورود ناموفق بود") }
+                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmParkingCheckinOk)) }; load() }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmParkingCheckinFailed)) }
             }
         }
     }
@@ -45,8 +47,8 @@ class ParkingViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.payParking(id)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = "پرداخت انجام شد") }; load() }
-                else -> _state.update { it.copy(busy = false, message = "پرداخت ناموفق بود") }
+                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmPaymentOk)) }; load() }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmPaymentFailed)) }
             }
         }
     }

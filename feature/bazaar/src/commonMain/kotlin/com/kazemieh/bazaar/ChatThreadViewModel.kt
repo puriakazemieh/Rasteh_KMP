@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.interaction.InteractionRepository
 import com.kazemieh.domain.interaction.Message
 import com.kazemieh.domain.profile.ProfileRepository
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class ChatThreadState(
     val messages: AppResult<List<Message>> = AppResult.Loading,
@@ -50,7 +52,7 @@ class ChatThreadViewModel(
                         _state.update { it.copy(conversationId = res.data.id) }
                         loadMessages()
                     }
-                    else -> _state.update { it.copy(messages = AppResult.Error("شروعِ گفت‌وگو ناموفق بود")) }
+                    else -> _state.update { it.copy(messages = AppResult.Error(getString(Resources.String.VmChatStartFailed))) }
                 }
             }
         }

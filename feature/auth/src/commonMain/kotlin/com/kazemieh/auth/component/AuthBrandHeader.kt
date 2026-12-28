@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 
 /** هدر برندِ راسته برای صفحات احراز هویت · لوگوی «ر» + عنوان + زیرعنوان (مطابق اسپک). */
 @Composable
@@ -35,7 +37,7 @@ fun AuthBrandHeader(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "ر",
+                text = stringResource(Resources.String.MainBrandMonogram),
                 color = Color.White,
                 fontSize = FontSize.LARGE,
                 fontWeight = FontWeight.ExtraBold

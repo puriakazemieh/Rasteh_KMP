@@ -222,7 +222,7 @@ private fun AuthBrandHeader() {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "ر",
+                text = stringResource(Resources.String.MainBrandMonogram),
                 color = Color.White,
                 fontSize = FontSize.LARGE,
                 fontWeight = FontWeight.ExtraBold
@@ -230,14 +230,14 @@ private fun AuthBrandHeader() {
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "ورود به راسته",
+            text = stringResource(Resources.String.AuthLoginTitle),
             fontSize = FontSize.LARGE,
             fontWeight = FontWeight.ExtraBold,
             color = colors.onBackground
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "به بازارچه‌ی محلیِ راسته بپیوندید",
+            text = stringResource(Resources.String.AuthJoinSubtitle),
             fontSize = FontSize.SMALL,
             color = colors.onSurfaceVariant
         )

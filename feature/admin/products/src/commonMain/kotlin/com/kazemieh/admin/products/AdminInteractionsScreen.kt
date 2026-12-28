@@ -27,6 +27,7 @@ import com.kazemieh.designsystem.Radius
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.admin.AdminInteraction
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,7 +41,7 @@ fun AdminInteractionsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("مدیریت نظرات و پرسش‌ها") },
+                title = { Text(stringResource(Resources.String.AdmIntTitle)) },
                 navigationIcon = {
                     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                     IconButton(onClick = navigateBack) {
@@ -59,12 +60,12 @@ fun AdminInteractionsScreen(
                 Tab(
                     selected = state.selectedTab == 0,
                     onClick = { viewModel.handleIntent(AdminInteractionsIntent.SelectTab(0)) },
-                    text = { Text("نظرات") }
+                    text = { Text(stringResource(Resources.String.AdmIntReviews)) }
                 )
                 Tab(
                     selected = state.selectedTab == 1,
                     onClick = { viewModel.handleIntent(AdminInteractionsIntent.SelectTab(1)) },
-                    text = { Text("پرسش‌ها") }
+                    text = { Text(stringResource(Resources.String.AdmIntQuestions)) }
                 )
             }
 
@@ -105,17 +106,17 @@ fun FilterSection(
     ) {
         Icon(Icons.Default.FilterList, contentDescription = null)
         RastehFilterChip(
-            text = "همه",
+            text = stringResource(Resources.String.AdmIntAll),
             selected = isNewFilter == null,
             onClick = { onNewFilterChange(null) }
         )
         RastehFilterChip(
-            text = "جدید",
+            text = stringResource(Resources.String.AdmIntNew),
             selected = isNewFilter == true,
             onClick = { onNewFilterChange(true) }
         )
         RastehFilterChip(
-            text = "بررسی شده",
+            text = stringResource(Resources.String.AdmIntReviewed),
             selected = isNewFilter == false,
             onClick = { onNewFilterChange(false) }
         )
@@ -160,7 +161,7 @@ fun AdminInteractionItem(interaction: AdminInteraction) {
                     if (interaction.isNew) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "جدید",
+                            stringResource(Resources.String.AdmIntNew),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(7.dp))
                                 .background(colors.primary)
@@ -181,7 +182,7 @@ fun AdminInteractionItem(interaction: AdminInteraction) {
         }
 
         Text(
-            text = "محصول: ${interaction.productTitle}",
+            text = stringResource(Resources.String.AdmIntProductFormat, interaction.productTitle),
             fontSize = FontSize.EXTRA_SMALL,
             fontWeight = FontWeight.SemiBold,
             color = colors.primary,

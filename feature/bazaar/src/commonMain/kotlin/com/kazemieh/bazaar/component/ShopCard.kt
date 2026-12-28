@@ -28,6 +28,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.Shop
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** کارتِ فروشگاه در فهرستِ محل (rastehSearch). */
 @Composable
@@ -72,7 +73,7 @@ fun ShopCard(
                     Spacer(Modifier.size(6.dp))
                     Icon(
                         painter = painterResource(Resources.Icon.Checkmark),
-                        contentDescription = "تأییدشده",
+                        contentDescription = stringResource(Resources.String.LegacyVerified),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp),
                     )
@@ -95,7 +96,7 @@ fun ShopCard(
                     )
                 }
                 Text(
-                    text = if (shop.isVisitOnly) "فقط حضوری" else "خرید آنلاین",
+                    text = stringResource(if (shop.isVisitOnly) Resources.String.ScVisitOnly else Resources.String.ScOnlineBuy),
                     fontSize = FontSize.EXTRA_SMALL,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

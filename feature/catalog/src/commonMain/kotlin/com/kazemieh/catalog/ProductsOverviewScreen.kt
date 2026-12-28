@@ -466,7 +466,7 @@ private fun BlogTeaserCard(
                 Spacer(Modifier.width(8.dp))
             }
             Text(
-                text = "${post.readingTimeMinutes} دقیقه مطالعه",
+                text = stringResource(Resources.String.BlogReadingTimeFormat, post.readingTimeMinutes),
                 fontSize = FontSize.EXTRA_SMALL,
                 color = colors.onSurfaceVariant
             )

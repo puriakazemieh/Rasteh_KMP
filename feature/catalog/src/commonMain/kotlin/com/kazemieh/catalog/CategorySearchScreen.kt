@@ -127,7 +127,7 @@ fun CategorySearchScreen(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "${state.totalCount} کالا",
+                        text = stringResource(Resources.String.CatItemsCountFormat, state.totalCount),
                         fontSize = FontSize.SMALL,
                         color = colors.onSurfaceVariant
                     )
@@ -230,7 +230,7 @@ fun CategorySearchScreen(
                     }
                     item {
                         RastehFilterChip(
-                            text = " فقط تخفیف‌دار",
+                            text = stringResource(Resources.String.CatDiscountedOnly),
                             selected = state.discountedOnly,
                             onClick = { viewModel.handleIntent(CategorySearchIntent.SetDiscountedOnly(!state.discountedOnly)) }
                         )

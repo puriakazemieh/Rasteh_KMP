@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.features.FeaturesRepository
 import com.kazemieh.domain.features.FlashSale
 import com.kazemieh.domain.features.GroupBuy
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class DealsState(
     val flash: AppResult<List<FlashSale>> = AppResult.Loading,
@@ -43,10 +45,10 @@ class DealsViewModel(
         viewModelScope.launch {
             when (repository.joinGroupBuy(id)) {
                 is AppResult.Success -> {
-                    _state.update { it.copy(joiningId = null, message = "به خریدِ گروهی پیوستید") }
+                    _state.update { it.copy(joiningId = null, message = getString(Resources.String.VmGroupBuyJoined)) }
                     _state.update { it.copy(groupBuys = repository.getGroupBuys()) }
                 }
-                else -> _state.update { it.copy(joiningId = null, message = "پیوستن ناموفق بود") }
+                else -> _state.update { it.copy(joiningId = null, message = getString(Resources.String.VmGroupBuyJoinFailed)) }
             }
         }
     }

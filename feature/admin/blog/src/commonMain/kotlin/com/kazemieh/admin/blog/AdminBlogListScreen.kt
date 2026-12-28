@@ -25,12 +25,15 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.blog.Blog
 import com.kazemieh.domain.blog.BlogCategory
 import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
 import com.kazemieh.designsystem.messagebar.rememberMessageBarState
 import com.seiko.imageloader.rememberImagePainter
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,9 +59,9 @@ fun AdminBlogListScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is AdminBlogListEffect.ShowError -> messageBarState.addError(effect.message)
-                is AdminBlogListEffect.BlogDeleted -> messageBarState.addSuccess("مقاله حذف شد")
-                is AdminBlogListEffect.CategoryDeleted -> messageBarState.addSuccess("دسته‌بندی حذف شد")
-                is AdminBlogListEffect.CategorySaved -> messageBarState.addSuccess("دسته‌بندی ذخیره شد")
+                is AdminBlogListEffect.BlogDeleted -> messageBarState.addSuccess(getString(Resources.String.AdmBlogDeleted))
+                is AdminBlogListEffect.CategoryDeleted -> messageBarState.addSuccess(getString(Resources.String.AdmBlogCatDeleted))
+                is AdminBlogListEffect.CategorySaved -> messageBarState.addSuccess(getString(Resources.String.AdmBlogCatSaved))
             }
         }
     }
@@ -83,7 +86,7 @@ fun AdminBlogListScreen(
         topBar = topBarSlot@{
             if (embedded) return@topBarSlot
             TopAppBar(
-                title = { Text("مدیریت مجله") },
+                title = { Text(stringResource(Resources.String.AdmBlogManageTitle)) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -104,10 +107,10 @@ fun AdminBlogListScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 TabRow(selectedTabIndex = selectedTab) {
                     Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
-                        Text(text = "مقاله‌ها", modifier = Modifier.padding(16.dp))
+                        Text(text = stringResource(Resources.String.AdmBlogTabArticles), modifier = Modifier.padding(16.dp))
                     }
                     Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
-                        Text(text = "دسته‌بندی‌ها", modifier = Modifier.padding(16.dp))
+                        Text(text = stringResource(Resources.String.AdmBlogTabCategories), modifier = Modifier.padding(16.dp))
                     }
                 }
 
@@ -153,30 +156,30 @@ fun AdminBlogListScreen(
     blogToDelete?.let { blog ->
         AlertDialog(
             onDismissRequest = { blogToDelete = null },
-            title = { Text("حذف مقاله") },
-            text = { Text("آیا از حذف «${blog.title}» مطمئن هستید؟") },
+            title = { Text(stringResource(Resources.String.AdmBlogDeleteTitle)) },
+            text = { Text(stringResource(Resources.String.AdmBlogDeleteMsgFormat, blog.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.handleIntent(AdminBlogListIntent.DeleteBlog(blog.id))
                     blogToDelete = null
-                }) { Text("حذف", color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(Resources.String.DetDelete), color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { blogToDelete = null }) { Text("انصراف") } }
+            dismissButton = { TextButton(onClick = { blogToDelete = null }) { Text(stringResource(Resources.String.LegacyCancel)) } }
         )
     }
 
     categoryToDelete?.let { category ->
         AlertDialog(
             onDismissRequest = { categoryToDelete = null },
-            title = { Text("حذف دسته‌بندی") },
-            text = { Text("آیا از حذف دسته‌بندی «${category.name}» مطمئن هستید؟") },
+            title = { Text(stringResource(Resources.String.AdmBlogCatDeleteTitle)) },
+            text = { Text(stringResource(Resources.String.AdmBlogCatDeleteMsgFormat, category.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.handleIntent(AdminBlogListIntent.DeleteCategory(category.id))
                     categoryToDelete = null
-                }) { Text("حذف", color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(Resources.String.DetDelete), color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { categoryToDelete = null }) { Text("انصراف") } }
+            dismissButton = { TextButton(onClick = { categoryToDelete = null }) { Text(stringResource(Resources.String.LegacyCancel)) } }
         )
     }
 }
@@ -192,20 +195,20 @@ private fun BlogCategoryDialog(
     var description by remember { mutableStateOf(category?.description ?: "") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (category == null) "دسته‌بندی جدید" else "ویرایش دسته‌بندی", fontFamily = AppFont()) },
+        title = { Text(stringResource(if (category == null) Resources.String.AdmBlogCatNew else Resources.String.AdmBlogCatEdit), fontFamily = AppFont()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("نام دسته‌بندی", fontFamily = AppFont()) },
+                    label = { Text(stringResource(Resources.String.AdmBlogCatName), fontFamily = AppFont()) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("توضیحات (اختیاری)", fontFamily = AppFont()) },
+                    label = { Text(stringResource(Resources.String.AdmDescOptional), fontFamily = AppFont()) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -214,9 +217,9 @@ private fun BlogCategoryDialog(
             TextButton(
                 onClick = { onConfirm(name.trim(), description.trim().takeIf { it.isNotBlank() }) },
                 enabled = name.trim().length >= 2
-            ) { Text("ذخیره", fontWeight = FontWeight.Bold) }
+            ) { Text(stringResource(Resources.String.AdmSave), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } }
     )
 }
 
@@ -276,7 +279,7 @@ private fun ArticlesList(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (published) "منتشرشده" else "پیش‌نویس",
+                    text = stringResource(if (published) Resources.String.AdmPublished else Resources.String.AdmDraft),
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(statusColor.copy(alpha = 0.12f))
@@ -332,7 +335,7 @@ private fun CategoriesList(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = category.name, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
                     Spacer(modifier = Modifier.height(3.dp))
-                    Text(text = "${category.blogCount} مقاله", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+                    Text(text = stringResource(Resources.String.AdmBlogCountFormat, category.blogCount), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
                 }
                 Box(
                     modifier = Modifier

@@ -3,6 +3,7 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.advanced.AdvancedRepository
 import com.kazemieh.domain.advanced.VendorAnalytics
 import com.kazemieh.domain.interaction.InteractionRepository
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class VendorPanelState(
     val shops: AppResult<List<Shop>> = AppResult.Loading,
@@ -73,8 +75,8 @@ class VendorPanelViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.createProduct(shopId, name.trim(), null, price, null, null, condition, stock, null, null, null)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = "محصول اضافه شد") }; _state.update { it.copy(products = repository.getMyShopProducts(shopId)) } }
-                else -> _state.update { it.copy(busy = false, message = "افزودنِ محصول ناموفق بود") }
+                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmProductAdded)) }; _state.update { it.copy(products = repository.getMyShopProducts(shopId)) } }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmProductAddFailed)) }
             }
         }
     }

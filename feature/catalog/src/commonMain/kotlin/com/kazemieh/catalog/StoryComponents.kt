@@ -22,7 +22,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.kazemieh.designsystem.AppTheme
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.story.Story
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StoryCircleRow(
@@ -73,7 +75,7 @@ fun StoryCircleItem(story: Story, onClick: () -> Unit) {
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = story.title?.takeIf { it.isNotBlank() } ?: "کارمیلا",
+            text = story.title?.takeIf { it.isNotBlank() } ?: stringResource(Resources.String.MainBrandTitle),
             style = MaterialTheme.typography.labelSmall,
             color = colors.onSurface,
             maxLines = 1,

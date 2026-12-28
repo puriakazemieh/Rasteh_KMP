@@ -110,16 +110,16 @@ fun AdminStoryScreen(
     storyToDelete?.let { story ->
         AlertDialog(
             onDismissRequest = { storyToDelete = null },
-            title = { Text("حذف استوری") },
-            text = { Text("آیا از حذف این استوری مطمئن هستید؟ این عمل قابل بازگشت نیست.") },
+            title = { Text(stringResource(Resources.String.AdmStoryDelTitle)) },
+            text = { Text(stringResource(Resources.String.AdmStoryDelMsg)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.handleIntent(AdminStoryIntent.DeleteStory(story.id))
                     storyToDelete = null
-                }) { Text("حذف", color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(Resources.String.DetDelete), color = AppTheme.colors.sale, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { storyToDelete = null }) { Text("انصراف") }
+                TextButton(onClick = { storyToDelete = null }) { Text(stringResource(Resources.String.LegacyCancel)) }
             }
         )
     }
@@ -127,7 +127,7 @@ fun AdminStoryScreen(
     Scaffold(
         topBar = {
             if (!embedded) TopAppBar(
-                title = { Text("مدیریت استوری‌ها") },
+                title = { Text(stringResource(Resources.String.AdmStoryManageTitle)) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(
@@ -149,7 +149,7 @@ fun AdminStoryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "استوری‌های فعال",
+                    text = stringResource(Resources.String.AdmStoryActiveTitle),
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = FontSize.EXTRA_REGULAR,
                     color = colors.onSurface
@@ -167,7 +167,7 @@ fun AdminStoryScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(painterResource(Resources.Icon.Plus), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(15.dp))
-                    Text("استوری جدید", color = colors.onPrimary, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold)
+                    Text(stringResource(Resources.String.AdmStoryNew), color = colors.onPrimary, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold)
                 }
             }
             ContentWithMessageBar(messageBarState = messageBarState) {
@@ -229,7 +229,7 @@ fun CreateStorySheet(
                 .padding(bottom = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text("استوری جدید", fontWeight = FontWeight.ExtraBold, fontSize = FontSize.EXTRA_MEDIUM, color = colors.onSurface)
+            Text(stringResource(Resources.String.AdmStoryNew), fontWeight = FontWeight.ExtraBold, fontSize = FontSize.EXTRA_MEDIUM, color = colors.onSurface)
             Spacer(Modifier.height(16.dp))
 
             // کادرِ آپلود / پیش‌نمایش — با زدنِ روی آن، گالریِ کاربر باز می‌شود
@@ -254,20 +254,20 @@ fun CreateStorySheet(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(painterResource(Resources.Icon.Plus), contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
                         Spacer(Modifier.height(8.dp))
-                        Text("انتخاب تصویر یا ویدیو از گالری", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
+                        Text(stringResource(Resources.String.AdmStoryPickMedia), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant)
                     }
                 }
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("عنوان استوری", fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = colors.onSurface)
+            Text(stringResource(Resources.String.AdmStoryTitleLabel), fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = colors.onSurface)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("مثلاً حراج پاییز", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
+                placeholder = { Text(stringResource(Resources.String.AdmStoryTitleHint), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
                 shape = RoundedCornerShape(Radius.sm),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = colors.surfaceVariant,
@@ -281,13 +281,13 @@ fun CreateStorySheet(
             )
 
             Spacer(Modifier.height(16.dp))
-            Text("لینک استوری به", fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = colors.onSurface)
+            Text(stringResource(Resources.String.AdmStoryLinkTo), fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = colors.onSurface)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                StoryLinkChip("بدون لینک", selected = linkType == StoryLinkType.NONE) { linkType = StoryLinkType.NONE }
-                StoryLinkChip("محصول", selected = linkType == StoryLinkType.PRODUCT) { linkType = StoryLinkType.PRODUCT }
-                StoryLinkChip("دسته‌بندی", selected = linkType == StoryLinkType.CATEGORY) { linkType = StoryLinkType.CATEGORY }
-                StoryLinkChip("مقاله", selected = linkType == StoryLinkType.BLOG) { linkType = StoryLinkType.BLOG }
+                StoryLinkChip(stringResource(Resources.String.AdmStoryLinkNone), selected = linkType == StoryLinkType.NONE) { linkType = StoryLinkType.NONE }
+                StoryLinkChip(stringResource(Resources.String.AdmStoryLinkProduct), selected = linkType == StoryLinkType.PRODUCT) { linkType = StoryLinkType.PRODUCT }
+                StoryLinkChip(stringResource(Resources.String.AdmStoryLinkCategory), selected = linkType == StoryLinkType.CATEGORY) { linkType = StoryLinkType.CATEGORY }
+                StoryLinkChip(stringResource(Resources.String.AdmStoryLinkBlog), selected = linkType == StoryLinkType.BLOG) { linkType = StoryLinkType.BLOG }
             }
             when (linkType) {
                 StoryLinkType.PRODUCT -> {
@@ -295,7 +295,7 @@ fun CreateStorySheet(
                     StoryLinkField(
                         value = productId,
                         onValueChange = { if (it.all { ch -> ch.isDigit() }) productId = it },
-                        placeholder = "شناسه محصول",
+                        placeholder = stringResource(Resources.String.AdmStoryProductId),
                         numeric = true,
                         colors = colors
                     )
@@ -305,7 +305,7 @@ fun CreateStorySheet(
                     StoryLinkField(
                         value = categoryId,
                         onValueChange = { if (it.all { ch -> ch.isDigit() }) categoryId = it },
-                        placeholder = "شناسه دسته‌بندی",
+                        placeholder = stringResource(Resources.String.AdmStoryCatId),
                         numeric = true,
                         colors = colors
                     )
@@ -315,7 +315,7 @@ fun CreateStorySheet(
                     StoryLinkField(
                         value = blogSlug,
                         onValueChange = { blogSlug = it },
-                        placeholder = "نامک مقاله (slug)",
+                        placeholder = stringResource(Resources.String.AdmStoryBlogSlug),
                         numeric = false,
                         colors = colors
                     )
@@ -326,7 +326,7 @@ fun CreateStorySheet(
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "انتشار استوری",
+                    text = stringResource(Resources.String.AdmStoryPublish),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(Radius.button))
@@ -347,7 +347,7 @@ fun CreateStorySheet(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "انصراف",
+                    text = stringResource(Resources.String.LegacyCancel),
                     modifier = Modifier
                         .weight(0.5f)
                         .clip(RoundedCornerShape(Radius.button))
@@ -438,7 +438,7 @@ fun AdminStoryCircle(
             ) {
                 // حرفِ اولِ عنوان به‌عنوان جایگزین وقتی تصویر نیست (مطابق اسپک)
                 Text(
-                    text = story.title?.trim()?.firstOrNull()?.toString() ?: "ک",
+                    text = story.title?.trim()?.firstOrNull()?.toString() ?: stringResource(Resources.String.MainBrandMonogram),
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = FontSize.EXTRA_MEDIUM,
                     color = colors.onSurfaceVariant
@@ -464,7 +464,7 @@ fun AdminStoryCircle(
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = story.title ?: "بدون عنوان",
+            text = story.title ?: stringResource(Resources.String.AdmStoryUntitled),
             fontSize = FontSize.EXTRA_SMALL,
             color = colors.onSurfaceVariant,
             maxLines = 1,

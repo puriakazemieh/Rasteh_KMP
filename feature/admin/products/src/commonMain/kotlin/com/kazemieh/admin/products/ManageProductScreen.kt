@@ -320,7 +320,7 @@ fun ManageProductScreen(
                     CustomTextField(
                         value = state.brand,
                         onValueChange = { viewModel.handleIntent(ManageProductIntent.UpdateBrand(it)) },
-                        placeholder = "برند (مثلاً سیلک‌رز)"
+                        placeholder = stringResource(Resources.String.AdmProdBrandHint)
                     )
 
                     CustomTextField(
@@ -352,7 +352,7 @@ fun ManageProductScreen(
                             )
                         }
                         CategoryChip(
-                            label = "+ دسته جدید",
+                            label = stringResource(Resources.String.AdmProdNewCatChip),
                             selected = false,
                             onClick = { showCreateCategoryDialog = true }
                         )
@@ -431,7 +431,7 @@ fun ManageProductScreen(
                     }
 
                     // Images & Videos Section
-                    Text("تصاویر و ویدئوها", fontWeight = FontWeight.Bold, fontSize = FontSize.MEDIUM)
+                    Text(stringResource(Resources.String.AdmProdMediaTitle), fontWeight = FontWeight.Bold, fontSize = FontSize.MEDIUM)
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -539,7 +539,7 @@ fun ManageProductScreen(
                                             painterResource(Resources.Icon.Plus),
                                             contentDescription = null
                                         )
-                                        Text("رسانه", fontSize = FontSize.EXTRA_SMALL)
+                                        Text(stringResource(Resources.String.AdmProdMediaChip), fontSize = FontSize.EXTRA_SMALL)
                                     }
                                 }
                             }
@@ -555,21 +555,21 @@ fun ManageProductScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "مشخصات محصول",
+                                text = stringResource(Resources.String.AdmProdSpecsTitle),
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = FontSize.EXTRA_REGULAR,
                                 color = AppTheme.colors.onSurface
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "این مشخصات در صفحه‌ی محصول به مشتری نمایش داده می‌شود.",
+                                text = stringResource(Resources.String.AdmProdSpecsSub),
                                 fontSize = FontSize.SMALL,
                                 color = AppTheme.colors.onSurfaceVariant
                             )
                         }
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "+ افزودن مشخصه",
+                            text = stringResource(Resources.String.AdmProdAddSpec),
                             modifier = Modifier.clickable { viewModel.handleIntent(ManageProductIntent.AddAttribute) },
                             color = AppTheme.colors.primary,
                             fontSize = FontSize.SMALL,
@@ -586,13 +586,13 @@ fun ManageProductScreen(
                                 modifier = Modifier.weight(1f),
                                 value = attr.name,
                                 onValueChange = { viewModel.handleIntent(ManageProductIntent.UpdateAttribute(index, it, attr.value)) },
-                                placeholder = "نام (مثلاً جنس)"
+                                placeholder = stringResource(Resources.String.AdmProdSpecNameHint)
                             )
                             CustomTextField(
                                 modifier = Modifier.weight(1f),
                                 value = attr.value,
                                 onValueChange = { viewModel.handleIntent(ManageProductIntent.UpdateAttribute(index, attr.name, it)) },
-                                placeholder = "مقدار (مثلاً نخی)"
+                                placeholder = stringResource(Resources.String.AdmProdSpecValHint)
                             )
                             Box(
                                 modifier = Modifier
@@ -616,21 +616,21 @@ fun ManageProductScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "تنوع محصول (واریانت‌ها) ${state.variants.size} مورد",
+                                text = stringResource(Resources.String.AdmProdVariantsCountFormat, state.variants.size),
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = FontSize.EXTRA_REGULAR,
                                 color = AppTheme.colors.onSurface
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "برای هر ترکیب رنگ/سایز/جنس، قیمت و موجودی جداگانه تعریف کنید.",
+                                text = stringResource(Resources.String.AdmProdVariantsSub),
                                 fontSize = FontSize.SMALL,
                                 color = AppTheme.colors.onSurfaceVariant
                             )
                         }
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "+ افزودن واریانت",
+                            text = stringResource(Resources.String.AdmProdAddVariant),
                             modifier = Modifier.clickable { showAddVariantDialog = true },
                             color = AppTheme.colors.primary,
                             fontSize = FontSize.SMALL,
@@ -648,9 +648,9 @@ fun ManageProductScreen(
                                 .padding(vertical = 28.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("هنوز واریانتی تعریف نشده", fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR, color = AppTheme.colors.onSurface)
+                            Text(stringResource(Resources.String.AdmProdNoVariants), fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR, color = AppTheme.colors.onSurface)
                             Spacer(Modifier.height(5.dp))
-                            Text("برای افزودن رنگ، سایز و موجودی روی این کادر بزنید", fontSize = FontSize.SMALL, color = AppTheme.colors.onSurfaceVariant)
+                            Text(stringResource(Resources.String.AdmProdNoVariantsSub), fontSize = FontSize.SMALL, color = AppTheme.colors.onSurfaceVariant)
                         }
                     } else {
                         val masterKeys = state.variants.firstOrNull()?.options?.keys ?: emptySet()
@@ -664,7 +664,7 @@ fun ManageProductScreen(
                             )
                         }
                         Text(
-                            text = "+ تولید گروهیِ واریانت‌ها",
+                            text = stringResource(Resources.String.AdmProdBulkVariants),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { showBulkVariantDialog = true }
@@ -770,7 +770,7 @@ private fun VariantDisplayCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = if (variant.isActive) "فعال" else "غیرفعال",
+                text = stringResource(if (variant.isActive) Resources.String.VendorActive else Resources.String.VendorInactive),
                 modifier = Modifier
                     .clip(RoundedCornerShape(7.dp))
                     .background(if (variant.isActive) colors.ok.copy(alpha = 0.12f) else colors.surfaceVariant)
@@ -796,8 +796,8 @@ private fun VariantDisplayCard(
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text("SKU: ${variant.sku}", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
-            Text("قیمت: $priceText", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
-            Text("موجودی: ${variant.onHand}", fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.AdmProdPriceFmt, priceText), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.AdmProdStockFmt, variant.onHand), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
         }
     }
 }

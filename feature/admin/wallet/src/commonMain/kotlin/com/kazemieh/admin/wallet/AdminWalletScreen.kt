@@ -33,6 +33,7 @@ import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
 import com.kazemieh.designsystem.messagebar.rememberMessageBarState
 import com.kazemieh.designsystem.util.anyToString
 import com.kazemieh.domain.wallet.AdminWalletUser
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,7 +57,7 @@ fun AdminWalletScreen(
             when (effect) {
                 is AdminWalletEffect.ShowError -> messageBarState.addError(effect.message)
                 is AdminWalletEffect.AdjustSuccess -> {
-                    messageBarState.addSuccess("تغییر موجودی با موفقیت انجام شد")
+                    messageBarState.addSuccess(getString(Resources.String.AdmWalletAdjusted))
                     showAdjustDialog = false
                 }
             }

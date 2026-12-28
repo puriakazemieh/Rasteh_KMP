@@ -65,7 +65,7 @@ fun CustomerClubScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "باشگاه مشتریان",
+                        text = stringResource(Resources.String.ClubTitle),
                         fontFamily = AppFont(),
                         fontSize = FontSize.LARGE,
                         color = colors.onSurface
@@ -109,7 +109,7 @@ fun CustomerClubScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "امتیاز باشگاه شما",
+                    text = stringResource(Resources.String.ClubPointsLabel),
                     fontFamily = AppFont(),
                     fontSize = FontSize.REGULAR,
                     color = Color.White.copy(alpha = 0.9f)
@@ -133,7 +133,7 @@ fun CustomerClubScreen(
                     Icon(Icons.Default.Star, null, tint = colors.gold, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "سطح ${state.tier.title}",
+                        text = stringResource(Resources.String.ClubTierFormat, stringResource(state.tier.titleRes)),
                         fontFamily = AppFont(),
                         fontSize = FontSize.SMALL,
                         fontWeight = FontWeight.Bold,
@@ -143,7 +143,7 @@ fun CustomerClubScreen(
                 state.tier.nextThreshold?.let { next ->
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "${(next - state.points).coerceAtLeast(0)} امتیاز تا سطح بعدی",
+                        text = stringResource(Resources.String.ClubNextTierFormat, (next - state.points).coerceAtLeast(0)),
                         fontFamily = AppFont(),
                         fontSize = FontSize.EXTRA_SMALL,
                         color = Color.White.copy(alpha = 0.9f)
@@ -153,7 +153,7 @@ fun CustomerClubScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "مزایای باشگاه",
+                text = stringResource(Resources.String.ClubBenefitsTitle),
                 fontFamily = AppFont(),
                 fontSize = FontSize.EXTRA_REGULAR,
                 fontWeight = FontWeight.ExtraBold,
@@ -161,10 +161,10 @@ fun CustomerClubScreen(
             )
             Spacer(Modifier.height(12.dp))
             val benefits = listOf(
-                "کسب ۱ امتیاز به ازای هر ۱۰٬۰۰۰ تومان خرید",
-                "استفاده از امتیازها برای تخفیف در خریدهای بعدی",
-                "دسترسی زودهنگام به حراج‌ها و کالاهای جدید",
-                "ارسال رایگان برای اعضای سطح طلایی و بالاتر"
+                stringResource(Resources.String.ClubBenefit1),
+                stringResource(Resources.String.ClubBenefit2),
+                stringResource(Resources.String.ClubBenefit3),
+                stringResource(Resources.String.ClubBenefit4),
             )
             benefits.forEach { benefit ->
                 Row(
@@ -190,7 +190,7 @@ fun CustomerClubScreen(
             Spacer(Modifier.height(24.dp))
             // سطوح باشگاه
             Text(
-                text = "سطوح باشگاه",
+                text = stringResource(Resources.String.ClubTiersTitle),
                 fontFamily = AppFont(),
                 fontSize = FontSize.EXTRA_REGULAR,
                 fontWeight = FontWeight.ExtraBold,
@@ -219,14 +219,14 @@ fun CustomerClubScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = tier.title,
+                        text = stringResource(tier.titleRes),
                         fontFamily = AppFont(),
                         fontSize = FontSize.REGULAR,
                         fontWeight = if (tier == state.tier) FontWeight.ExtraBold else FontWeight.SemiBold,
                         color = if (tier == state.tier) colors.primary else colors.onSurface
                     )
                     Text(
-                        text = "$threshold+ امتیاز",
+                        text = stringResource(Resources.String.ClubThresholdFormat, threshold),
                         fontFamily = AppFont(),
                         fontSize = FontSize.SMALL,
                         color = colors.onSurfaceVariant

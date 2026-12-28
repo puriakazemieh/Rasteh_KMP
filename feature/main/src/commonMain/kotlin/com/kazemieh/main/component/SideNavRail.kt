@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.Radius
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * نوارِ کناریِ ناوبری برای نمایشگرهای بزرگ (تبلت/دسکتاپ/وب) · جایگزینِ نوارِ پایینِ موبایل.
@@ -69,11 +70,11 @@ fun SideNavRail(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(painterResource(destination.icon), destination.faLabel, tint = animatedTint, modifier = Modifier.size(24.dp))
+                    Icon(painterResource(destination.icon), stringResource(destination.labelRes), tint = animatedTint, modifier = Modifier.size(24.dp))
                 }
                 if (expandedLabels) {
                     Text(
-                        text = destination.faLabel,
+                        text = stringResource(destination.labelRes),
                         color = if (isSelected) colors.primary else colors.onSurface,
                         fontSize = 13.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,

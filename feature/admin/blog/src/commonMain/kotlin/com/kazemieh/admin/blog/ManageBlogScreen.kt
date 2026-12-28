@@ -22,12 +22,14 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Radius
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.CustomTextField
 import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.domain.blog.Blog
 import com.kazemieh.domain.blog.BlogBlock
 import com.seiko.imageloader.rememberImagePainter
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -83,7 +85,7 @@ fun ManageBlogScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (id == null) "ساخت مقاله" else "ویرایش مقاله") },
+                title = { Text(stringResource(if (id == null) Resources.String.AdmBlogCreateTitle else Resources.String.AdmBlogEditTitle)) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -122,22 +124,22 @@ fun ManageBlogScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // ... Basic Info Section ...
-                Text("اطلاعات پایه", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.AdmBlogBasicInfo), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 CustomTextField(
                     value = title,
                     onValueChange = { title = it },
-                    placeholder = "عنوان",
+                    placeholder = stringResource(Resources.String.AdmBlogTitleHint),
                     modifier = Modifier.fillMaxWidth()
                 )
                 CustomTextField(
                     value = summary,
                     onValueChange = { summary = it },
-                    placeholder = "خلاصه",
+                    placeholder = stringResource(Resources.String.AdmBlogSummaryHint),
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 if (state.categories.isNotEmpty()) {
-                    Text("دسته‌بندی", fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = AppTheme.colors.onSurface)
+                    Text(stringResource(Resources.String.DetCategory), fontWeight = FontWeight.Bold, fontSize = FontSize.SMALL, color = AppTheme.colors.onSurface)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -155,7 +157,7 @@ fun ManageBlogScreen(
 
                 // ... Blocks Editor Section ...
                 HorizontalDivider()
-                Text("بلوک‌های محتوا", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.AdmBlogBlocks), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 
                 state.contentBlocks.forEachIndexed { index, block ->
                     BlockItem(
@@ -172,28 +174,28 @@ fun ManageBlogScreen(
                     )
                 }
                 
-                Text("افزودن بلوک جدید", fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR, color = AppTheme.colors.onSurface)
+                Text(stringResource(Resources.String.AdmBlogAddBlock), fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR, color = AppTheme.colors.onSurface)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    RastehFilterChip(text = "تیتر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Header("", 2)) })
-                    RastehFilterChip(text = "پاراگراف", selected = false, onClick = { viewModel.addBlock(BlogBlock.Paragraph("")) })
-                    RastehFilterChip(text = "تصویر", selected = false, onClick = { viewModel.addBlock(BlogBlock.Image("")) })
-                    RastehFilterChip(text = "دکمه", selected = false, onClick = { viewModel.addBlock(BlogBlock.Button("", "")) })
-                    RastehFilterChip(text = "فهرست", selected = false, onClick = { viewModel.addBlock(BlogBlock.ListBlock(emptyList())) })
-                    RastehFilterChip(text = "نقل‌قول", selected = false, onClick = { viewModel.addBlock(BlogBlock.Quote("")) })
-                    RastehFilterChip(text = "جداکننده", selected = false, onClick = { viewModel.addBlock(BlogBlock.Divider) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkHeader), selected = false, onClick = { viewModel.addBlock(BlogBlock.Header("", 2)) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkParagraph), selected = false, onClick = { viewModel.addBlock(BlogBlock.Paragraph("")) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkImage), selected = false, onClick = { viewModel.addBlock(BlogBlock.Image("")) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkButton), selected = false, onClick = { viewModel.addBlock(BlogBlock.Button("", "")) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkList), selected = false, onClick = { viewModel.addBlock(BlogBlock.ListBlock(emptyList())) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkQuote), selected = false, onClick = { viewModel.addBlock(BlogBlock.Quote("")) })
+                    RastehFilterChip(text = stringResource(Resources.String.AdmBlkDivider), selected = false, onClick = { viewModel.addBlock(BlogBlock.Divider) })
                 }
 
                 HorizontalDivider()
-                Text("تنظیمات و سئو", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Resources.String.AdmBlogSettingsSeo), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
 
                 CustomTextField(
                     value = thumbnailUrl,
                     onValueChange = { thumbnailUrl = it },
-                    placeholder = "آدرس تصویر شاخص",
+                    placeholder = stringResource(Resources.String.AdmBlogThumbUrl),
                     modifier = Modifier.fillMaxWidth()
                 )
                 
@@ -208,18 +210,18 @@ fun ManageBlogScreen(
                 
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = isFeatured, onCheckedChange = { isFeatured = it })
-                    Text("مطلب ویژه", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(Resources.String.AdmBlogFeatured), modifier = Modifier.padding(start = 8.dp))
                 }
 
-                Text("وضعیت")
+                Text(stringResource(Resources.String.AdmStatusLabel))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RastehFilterChip(
-                        text = "منتشرشده",
+                        text = stringResource(Resources.String.AdmPublished),
                         selected = status == "PUBLISHED",
                         onClick = { status = "PUBLISHED" }
                     )
                     RastehFilterChip(
-                        text = "پیش‌نویس",
+                        text = stringResource(Resources.String.AdmDraft),
                         selected = status == "DRAFT",
                         onClick = { status = "DRAFT" }
                     )
@@ -228,13 +230,13 @@ fun ManageBlogScreen(
                 CustomTextField(
                     value = metaTitle,
                     onValueChange = { metaTitle = it },
-                    placeholder = "عنوان متا",
+                    placeholder = stringResource(Resources.String.AdmMetaTitle),
                     modifier = Modifier.fillMaxWidth()
                 )
                 CustomTextField(
                     value = metaDescription,
                     onValueChange = { metaDescription = it },
-                    placeholder = "توضیحات متا",
+                    placeholder = stringResource(Resources.String.AdmMetaDesc),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -266,14 +268,14 @@ fun BlockItem(
             ) {
                 Text(
                     text = when (block) {
-                        is BlogBlock.Header -> "تیتر H${block.level}"
-                        is BlogBlock.Paragraph -> "پاراگراف"
-                        is BlogBlock.Image -> "تصویر"
-                        is BlogBlock.Button -> "دکمه"
-                        is BlogBlock.ListBlock -> "فهرست"
-                        is BlogBlock.Quote -> "نقل‌قول"
-                        is BlogBlock.Divider -> "جداکننده"
-                        is BlogBlock.Unknown -> "نامشخص"
+                        is BlogBlock.Header -> stringResource(Resources.String.AdmBlkHeaderLevelFormat, block.level)
+                        is BlogBlock.Paragraph -> stringResource(Resources.String.AdmBlkParagraph)
+                        is BlogBlock.Image -> stringResource(Resources.String.AdmBlkImage)
+                        is BlogBlock.Button -> stringResource(Resources.String.AdmBlkButton)
+                        is BlogBlock.ListBlock -> stringResource(Resources.String.AdmBlkList)
+                        is BlogBlock.Quote -> stringResource(Resources.String.AdmBlkQuote)
+                        is BlogBlock.Divider -> stringResource(Resources.String.AdmBlkDivider)
+                        is BlogBlock.Unknown -> stringResource(Resources.String.AdmBlkUnknown)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
@@ -302,7 +304,7 @@ fun BlockItem(
                     OutlinedTextField(
                         value = block.text,
                         onValueChange = { onUpdate(block.copy(text = it)) },
-                        placeholder = { Text("متن تیتر") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkHeaderHint)) },
                         modifier = Modifier.fillMaxWidth(),
                         textStyle = MaterialTheme.typography.titleLarge
                     )
@@ -311,7 +313,7 @@ fun BlockItem(
                     OutlinedTextField(
                         value = block.text,
                         onValueChange = { onUpdate(block.copy(text = it)) },
-                        placeholder = { Text("متن پاراگراف") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkParagraphHint)) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp)
                     )
                 }
@@ -331,7 +333,7 @@ fun BlockItem(
                         ) {
                             Icon(Icons.Default.CloudUpload, null)
                             Spacer(Modifier.width(8.dp))
-                            Text(if (block.url.isEmpty()) "بارگذاری تصویر" else "تغییر تصویر")
+                            Text(stringResource(if (block.url.isEmpty()) Resources.String.AdmBlkUploadImg else Resources.String.AdmBlkChangeImg))
                         }
                     }
                 }
@@ -339,14 +341,14 @@ fun BlockItem(
                     OutlinedTextField(
                         value = block.text,
                         onValueChange = { onUpdate(block.copy(text = it)) },
-                        placeholder = { Text("متن دکمه") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkBtnText)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = block.url,
                         onValueChange = { onUpdate(block.copy(url = it)) },
-                        placeholder = { Text("لینک دکمه") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkBtnUrl)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -356,7 +358,7 @@ fun BlockItem(
                         onValueChange = { text ->
                             onUpdate(BlogBlock.ListBlock(text.split("\n").map { it }.let { it }))
                         },
-                        placeholder = { Text("هر آیتم در یک خط") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkListHint)) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp)
                     )
                 }
@@ -364,7 +366,7 @@ fun BlockItem(
                     OutlinedTextField(
                         value = block.text,
                         onValueChange = { onUpdate(block.copy(text = it)) },
-                        placeholder = { Text("متن نقل‌قول") },
+                        placeholder = { Text(stringResource(Resources.String.AdmBlkQuoteHint)) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp)
                     )
                 }
@@ -372,7 +374,7 @@ fun BlockItem(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 }
                 is BlogBlock.Unknown -> {
-                    Text("نوع بلوک پشتیبانی‌نشده: ${block.type}")
+                    Text(stringResource(Resources.String.AdmBlkUnknownTypeFormat, block.type))
                 }
             }
         }

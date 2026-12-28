@@ -32,6 +32,7 @@ import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
 import com.kazemieh.designsystem.messagebar.rememberMessageBarState
 import com.kazemieh.designsystem.util.anyToString
 import com.kazemieh.domain.wallet.AdminWithdrawal
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -55,7 +56,7 @@ fun AdminWithdrawalsScreen(
             when (effect) {
                 is AdminWithdrawalsEffect.ShowError -> messageBarState.addError(effect.message)
                 is AdminWithdrawalsEffect.ProcessSuccess -> {
-                    messageBarState.addSuccess("درخواست با موفقیت پردازش شد")
+                    messageBarState.addSuccess(getString(Resources.String.AdmWdProcessed))
                     showProcessDialog = false
                 }
             }
@@ -97,10 +98,10 @@ fun AdminWithdrawalsScreen(
                     val withdrawals = if (selectedWStatus == null) all
                         else all.filter { it.status.uppercase() == selectedWStatus }
                     val chips = listOf(
-                        null to "همه",
-                        "PENDING" to "در انتظار",
-                        "PAID" to "پرداخت‌شده",
-                        "REJECTED" to "ردشده"
+                        null to stringResource(Resources.String.AdmIntAll),
+                        "PENDING" to stringResource(Resources.String.AdminShopsPending),
+                        "PAID" to stringResource(Resources.String.AdmWdPaid),
+                        "REJECTED" to stringResource(Resources.String.AdminShopsRejected),
                     )
                     LazyColumn(
                         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -120,7 +121,7 @@ fun AdminWithdrawalsScreen(
                                 ) {
                                     Text("", color = colors.gold, fontSize = FontSize.MEDIUM)
                                     Text(
-                                        text = "$pendingCount درخواست برداشت در انتظار بررسی شماست",
+                                        text = stringResource(Resources.String.AdmWdPendingBannerFormat, pendingCount),
                                         fontSize = FontSize.SMALL,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.gold,
@@ -198,11 +199,13 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
         "REJECTED" -> colors.sale
         else -> colors.gold
     }
-    val statusLabel = when (statusUpper) {
-        "PAID" -> "پرداخت‌شده"
-        "REJECTED" -> "ردشده"
-        else -> "در انتظار"
-    }
+    val statusLabel = stringResource(
+        when (statusUpper) {
+            "PAID" -> Resources.String.AdmWdPaid
+            "REJECTED" -> Resources.String.AdminShopsRejected
+            else -> Resources.String.AdminShopsPending
+        }
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -281,7 +284,7 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
         if (statusUpper == "PENDING") {
             Spacer(modifier = Modifier.height(13.dp))
             Text(
-                text = "بررسی و پردازش درخواست",
+                text = stringResource(Resources.String.AdmWdReviewBtn),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
@@ -309,17 +312,17 @@ fun ProcessWithdrawalDialog(
     
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("پردازش درخواست برداشت", fontFamily = AppFont()) },
+        title = { Text(stringResource(Resources.String.AdmWdDialogTitle), fontFamily = AppFont()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("کاربر: ${withdrawal.userFullName ?: withdrawal.userId}", fontFamily = AppFont())
-                Text("ایمیل: ${withdrawal.userEmail ?: "-"}", fontFamily = AppFont())
-                Text("مبلغ: ${withdrawal.amount} تومان", fontFamily = AppFont())
-                Text("شبا: ${withdrawal.iban}", fontFamily = AppFont())
+                Text(stringResource(Resources.String.AdmWdUserFormat, withdrawal.userFullName ?: withdrawal.userId), fontFamily = AppFont())
+                Text(stringResource(Resources.String.AdmWdEmailFormat, withdrawal.userEmail ?: "-"), fontFamily = AppFont())
+                Text(stringResource(Resources.String.AdmWdAmountFormat, withdrawal.amount), fontFamily = AppFont())
+                Text(stringResource(Resources.String.AdmWdIbanFormat, withdrawal.iban), fontFamily = AppFont())
                 OutlinedTextField(
                     value = adminNote,
                     onValueChange = { adminNote = it },
-                    label = { Text("یادداشت ادمین", fontFamily = AppFont()) },
+                    label = { Text(stringResource(Resources.String.AdmWdAdminNote), fontFamily = AppFont()) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -331,13 +334,13 @@ fun ProcessWithdrawalDialog(
                     enabled = !isLoading,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("رد کردن", fontFamily = AppFont())
+                    Text(stringResource(Resources.String.AdmWdReject), fontFamily = AppFont())
                 }
                 Button(
                     onClick = { onConfirm("PAID", adminNote.ifEmpty { null }) },
                     enabled = !isLoading
                 ) {
-                    Text("تایید و پرداخت", fontFamily = AppFont())
+                    Text(stringResource(Resources.String.AdmWdApprovePay), fontFamily = AppFont())
                 }
             }
         },

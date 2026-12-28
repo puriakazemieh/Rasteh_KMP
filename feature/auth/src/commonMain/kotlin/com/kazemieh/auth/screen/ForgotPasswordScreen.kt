@@ -91,7 +91,7 @@ fun ForgotPasswordScreen(
             ) {
                 AuthBrandHeader(
                     title = stringResource(Resources.String.ForgotPassword),
-                    subtitle = "ایمیل یا شماره موبایلت را وارد کن تا کد بازیابی بفرستیم"
+                    subtitle = stringResource(Resources.String.AuthForgotSubtitle)
                 )
 
                 Spacer(Modifier.height(24.dp))

@@ -31,6 +31,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.Product
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** کارتِ کالا در صفحهٔ فروشگاه. */
 @Composable
@@ -76,7 +77,7 @@ fun ProductCard(
             if (product.price > 0) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "${product.price.toLong().toFaPrice()} تومان",
+                        text = stringResource(Resources.String.VendorPriceTomanFormat, product.price.toLong().toFaPrice()),
                         fontSize = FontSize.SMALL,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -92,7 +93,7 @@ fun ProductCard(
                 }
             } else {
                 Text(
-                    text = "نمایشی · تماس بگیرید",
+                    text = stringResource(Resources.String.PcShowcaseCall),
                     fontSize = FontSize.SMALL,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -110,12 +111,12 @@ fun ProductCard(
                 if (buying) {
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text("خرید", fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.PcBuy), fontSize = FontSize.SMALL)
                 }
             }
         } else if (product.purchasable && product.stock in 1..3) {
             Text(
-                text = "${product.stock.toFaDigits()} عدد",
+                text = stringResource(Resources.String.PcQtyFormat, product.stock.toFaDigits()),
                 fontSize = FontSize.EXTRA_SMALL,
                 color = MaterialTheme.colorScheme.error,
             )

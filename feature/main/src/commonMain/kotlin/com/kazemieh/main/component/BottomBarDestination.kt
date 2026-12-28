@@ -3,41 +3,39 @@ package com.kazemieh.main.component
 import com.kazemieh.common.Screen
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 
 /**
- * تب‌های نوارِ پایین · دقیقاً مطابقِ بستهٔ طراحیِ «Unified App» (راست‌به‌چپ):
- * خانه، جست‌وجو، پیام‌ها، ذخیره‌ها، پروفایل · پنج تب با آیکونِ خطیِ منطبق بر دیزاین.
- * ترتیبِ enum = ترتیبِ نمایش (در RTL اولین آیتم سمتِ راست).
- * برچسب‌ها هاردکدِ فارسی‌اند تا روی وب مستقل از locale درست نمایش داده شوند.
+ * Bottom bar tabs (RTL order: Home, Search, Messages, Saved, Profile).
  */
 enum class BottomBarDestination(
     val icon: DrawableResource,
-    val faLabel: String,
+    val labelRes: StringResource,
     val screen: Screen
 ) {
     Home(
         icon = Resources.Icon.NavHome,
-        faLabel = "خانه",
+        labelRes = Resources.String.MainNavHome,
         screen = Screen.ProductsOverview
     ),
     Search(
         icon = Resources.Icon.NavSearch,
-        faLabel = "جست‌وجو",
+        labelRes = Resources.String.MainNavSearch,
         screen = Screen.Search
     ),
     Messages(
         icon = Resources.Icon.NavChat,
-        faLabel = "پیام‌ها",
+        labelRes = Resources.String.MainNavMessages,
         screen = Screen.ChatList
     ),
     Bookmarks(
         icon = Resources.Icon.NavBookmark,
-        faLabel = "ذخیره‌ها",
+        labelRes = Resources.String.MainNavBookmarks,
         screen = Screen.Bookmarks
     ),
     Profile(
         icon = Resources.Icon.NavUser,
-        faLabel = "پروفایل",
+        labelRes = Resources.String.MainNavProfile,
         screen = Screen.Categories
     )
 }

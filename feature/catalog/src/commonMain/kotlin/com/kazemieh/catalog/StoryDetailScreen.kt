@@ -26,10 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.story.Story
 import com.kazemieh.domain.story.StoryLinkType
 import com.kazemieh.domain.story.StoryMediaType
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StoryDetailScreen(
@@ -275,13 +277,13 @@ fun StoryItemDisplay(
             }
             when (effectiveLinkType) {
                 StoryLinkType.PRODUCT -> story.productId?.let { id ->
-                    StoryCtaButton(text = "مشاهده محصول", onClick = { onProductClick(id) })
+                    StoryCtaButton(text = stringResource(Resources.String.StoryViewProduct), onClick = { onProductClick(id) })
                 }
                 StoryLinkType.CATEGORY -> story.categoryId?.let { id ->
-                    StoryCtaButton(text = "مشاهده دسته‌بندی", onClick = { onCategoryClick(id) })
+                    StoryCtaButton(text = stringResource(Resources.String.StoryViewCategory), onClick = { onCategoryClick(id) })
                 }
                 StoryLinkType.BLOG -> story.blogSlug?.takeIf { it.isNotBlank() }?.let { slug ->
-                    StoryCtaButton(text = "مشاهده مقاله", onClick = { onBlogClick(slug) })
+                    StoryCtaButton(text = stringResource(Resources.String.StoryViewBlog), onClick = { onBlogClick(slug) })
                 }
                 StoryLinkType.NONE -> {}
             }

@@ -38,6 +38,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun VendorContent(
@@ -59,7 +60,7 @@ internal fun VendorContent(
             Text(shopName, fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
             Spacer(Modifier.height(3.dp))
             val rating = dash.vendorShop?.rating ?: 0.0
-            val place = listOfNotNull(dash.vendorShop?.floor, dash.vendorShop?.locationName).joinToString("، ")
+            val place = listOfNotNull(dash.vendorShop?.floor, dash.vendorShop?.locationName).joinToString(" · ")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (rating > 0) {
                     Icon(Icons.Filled.Star, null, tint = Color(0xFFF2A100), modifier = Modifier.size(13.dp))
@@ -67,34 +68,34 @@ internal fun VendorContent(
                     Text(rating.toString().toFaDigits(), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
                     if (place.isNotBlank()) Text(" · ", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
                 }
-                Text(place.ifBlank { "پنلِ مدیریتِ فروشگاه" }, fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant, maxLines = 1)
+                Text(place.ifBlank { stringResource(Resources.String.MoreVendorPanelSub) }, fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant, maxLines = 1)
             }
         }
         if (verified) Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.ok).padding(horizontal = 10.dp, vertical = 5.dp)) {
-            Text("تأییدشده", fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(stringResource(Resources.String.LegacyVerified), fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
     Spacer(Modifier.height(12.dp))
     StatRow(
-        StatData(dash.vendorOrderCount, "سفارش‌ها"),
-        StatData(dash.myProducts.size, "محصولاتِ من"),
-        StatData(dash.myProducts.count { !it.active }, "غیرفعال"),
+        StatData(dash.vendorOrderCount, stringResource(Resources.String.VendorTabOrders)),
+        StatData(dash.myProducts.size, stringResource(Resources.String.MoreMyProducts)),
+        StatData(dash.myProducts.count { !it.active }, stringResource(Resources.String.MoreInactive)),
     )
     Spacer(Modifier.height(12.dp))
     ActionGrid(
-        ActionTileData(Resources.Icon.Orders, "سفارش‌ها", onOrders),
-        ActionTileData(Resources.Icon.Categories, "مدیریتِ محصولات", onPanel),
-        ActionTileData(Resources.Icon.Plus, "افزودنِ محصول", onAddProduct),
-        ActionTileData(Resources.Icon.Dollar, "تخفیفِ دنبال‌کننده", onDeals),
-        ActionTileData(Resources.Icon.Clock, "آمار و عملکرد", onPanel),
-        ActionTileData(Resources.Icon.Edit, "ویرایشِ فروشگاه", onPanel),
-        ActionTileData(Resources.Icon.MapPin, "کدِ QR فروشگاه", onPanel),
+        ActionTileData(Resources.Icon.Orders, stringResource(Resources.String.VendorTabOrders), onOrders),
+        ActionTileData(Resources.Icon.Categories, stringResource(Resources.String.MoreManageProducts), onPanel),
+        ActionTileData(Resources.Icon.Plus, stringResource(Resources.String.VendorAddProduct), onAddProduct),
+        ActionTileData(Resources.Icon.Dollar, stringResource(Resources.String.MoreFollowerDiscount), onDeals),
+        ActionTileData(Resources.Icon.Clock, stringResource(Resources.String.MoreStatsPerf), onPanel),
+        ActionTileData(Resources.Icon.Edit, stringResource(Resources.String.MoreEditShop), onPanel),
+        ActionTileData(Resources.Icon.MapPin, stringResource(Resources.String.MoreShopQr), onPanel),
         columns = 3,
         centered = true,
     )
     if (dash.myProducts.isNotEmpty()) {
         Spacer(Modifier.height(16.dp))
-        Text("آخرین محصولاتِ من", fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+        Text(stringResource(Resources.String.MoreLatestProducts), fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
         Spacer(Modifier.height(8.dp))
         MenuGroup {
             dash.myProducts.take(4).forEachIndexed { i, p ->
@@ -105,7 +106,7 @@ internal fun VendorContent(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(p.name, modifier = Modifier.weight(1f), fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Medium, color = colors.onSurface, maxLines = 1)
-                    Text(if (p.active) "فعال" else "غیرفعال", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = if (p.active) colors.ok else colors.onSurfaceVariant)
+                    Text(stringResource(if (p.active) Resources.String.VendorActive else Resources.String.VendorInactive), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = if (p.active) colors.ok else colors.onSurfaceVariant)
                 }
             }
         }
@@ -124,39 +125,39 @@ internal fun AdminContent(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("مدیریتِ پاساژ گلستان", fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
-            Text("خوش آمدید، مدیرِ پاساژ", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
+            Text(stringResource(Resources.String.MoreAdminPassageTitle), fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            Text(stringResource(Resources.String.MoreAdminWelcome), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
         }
         Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.onSurface).padding(horizontal = 10.dp, vertical = 5.dp)) {
-            Text("مدیرِ کل پاساژ", fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = colors.surface)
+            Text(stringResource(Resources.String.MoreAdminSuperBadge), fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = colors.surface)
         }
     }
     Spacer(Modifier.height(12.dp))
     StatRow(
-        StatData(dash.activeShopCount, "فروشگاهِ فعال"),
-        StatData(dash.openReportCount, "گزارشِ باز"),
-        StatData(dash.pendingShops.size, "در انتظارِ تأیید"),
+        StatData(dash.activeShopCount, stringResource(Resources.String.MoreAdminActiveShops)),
+        StatData(dash.openReportCount, stringResource(Resources.String.MoreAdminOpenReports)),
+        StatData(dash.pendingShops.size, stringResource(Resources.String.MoreAdminPendingApproval)),
     )
     Spacer(Modifier.height(12.dp))
     ActionGrid(
         ActionTileData(
-            Resources.Icon.Checkmark, "تأییدِ فروشگاه‌ها", onApproveNav,
-            subtitle = if (dash.pendingShops.isNotEmpty()) "${dash.pendingShops.size.toString().toFaDigits()} موردِ جدید" else null,
+            Resources.Icon.Checkmark, stringResource(Resources.String.MoreAdminApproveShops), onApproveNav,
+            subtitle = if (dash.pendingShops.isNotEmpty()) stringResource(Resources.String.MoreAdminNewCountFormat, dash.pendingShops.size.toString().toFaDigits()) else null,
             subtitleColor = colors.sale,
         ),
         ActionTileData(
-            Resources.Icon.Warning, "گزارشِ تخلف", onManage,
-            subtitle = if (dash.openReportCount > 0) "${dash.openReportCount.toString().toFaDigits()} باز" else null,
+            Resources.Icon.Warning, stringResource(Resources.String.MoreAdminViolationReport), onManage,
+            subtitle = if (dash.openReportCount > 0) stringResource(Resources.String.MoreAdminOpenCountFormat, dash.openReportCount.toString().toFaDigits()) else null,
             subtitleColor = colors.sale,
         ),
-        ActionTileData(Resources.Icon.Plus, "افزودنِ سریعِ فروشگاه", onManage),
-        ActionTileData(Resources.Icon.Person, "سوپروایزرها", onManage),
+        ActionTileData(Resources.Icon.Plus, stringResource(Resources.String.MoreAdminQuickAddShop), onManage),
+        ActionTileData(Resources.Icon.Person, stringResource(Resources.String.MoreAdminSupervisors), onManage),
         columns = 2,
         centered = false,
     )
     if (dash.pendingShops.isNotEmpty()) {
         Spacer(Modifier.height(16.dp))
-        Text("در انتظارِ تأیید", fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
+        Text(stringResource(Resources.String.MoreAdminPendingApproval), fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             dash.pendingShops.take(5).forEach { shop ->
@@ -178,11 +179,11 @@ internal fun AdminContent(
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.primary)
                     } else {
                         Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.ok).clickable { onApprove(shop.id) }.padding(horizontal = 12.dp, vertical = 7.dp)) {
-                            Text("بررسی", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(stringResource(Resources.String.MoreAdminReview), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                         Spacer(Modifier.width(6.dp))
                         Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.sale.copy(alpha = 0.12f)).clickable { onReject(shop.id) }.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                            Text("رد", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.sale)
+                            Text(stringResource(Resources.String.AuthAdminReject), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.sale)
                         }
                     }
                 }
@@ -288,8 +289,8 @@ internal fun LoginPromptCard(onClick: () -> Unit) {
             .background(Brush.linearGradient(listOf(colors.primary, colors.accent2)))
             .clickable(onClick = onClick).padding(22.dp),
     ) {
-        Text("ورود / ثبت‌نام", fontFamily = AppFont(), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(stringResource(Resources.String.MoreLoginTitle), fontFamily = AppFont(), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.ExtraBold, color = Color.White)
         Spacer(Modifier.height(4.dp))
-        Text("برای دسترسی به حسابِ کاربری وارد شوید", fontFamily = AppFont(), fontSize = FontSize.SMALL, color = Color.White.copy(alpha = 0.9f))
+        Text(stringResource(Resources.String.MoreLoginSub), fontFamily = AppFont(), fontSize = FontSize.SMALL, color = Color.White.copy(alpha = 0.9f))
     }
 }

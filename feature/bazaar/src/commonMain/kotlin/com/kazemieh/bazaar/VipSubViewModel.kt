@@ -3,12 +3,14 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.advanced.AdvancedRepository
 import com.kazemieh.domain.advanced.Subscription
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class VipSubState(
     val subscription: Subscription? = null,
@@ -41,8 +43,8 @@ class VipSubViewModel(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (val res = repository.subscribe()) {
-                is AppResult.Success -> _state.update { it.copy(busy = false, subscription = res.data, message = "اشتراکِ بازارچه پلاس فعال شد") }
-                else -> _state.update { it.copy(busy = false, message = "فعال‌سازیِ اشتراک ناموفق بود") }
+                is AppResult.Success -> _state.update { it.copy(busy = false, subscription = res.data, message = getString(Resources.String.VmVipActivated)) }
+                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmVipActivateFailed)) }
             }
         }
     }
