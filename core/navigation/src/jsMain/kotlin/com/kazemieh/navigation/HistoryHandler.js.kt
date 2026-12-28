@@ -97,6 +97,7 @@ actual fun getInitialDestination(): Any? {
         )
         pathPart == "/demand-radar" -> Screen.DemandRadar(params.get("clusterId")?.toLongOrNull() ?: 1L)
         pathPart == "/indoor-directory" -> Screen.IndoorDirectory(params.get("clusterId")?.toLongOrNull() ?: 1L)
+        pathPart == "/seller-trust" -> Screen.SellerTrustCard(params.get("shopId")?.toLongOrNull() ?: 1L)
         pathPart == "/contact" -> Screen.ContactUs
         pathPart.startsWith("/product/") -> {
             val slug = pathPart.substringAfter("/product/")
@@ -171,6 +172,7 @@ private fun mapRouteToPath(entry: NavBackStackEntry): String {
             route.contains("CommerceChatTools") -> "/chat-tools"
             route.contains("DemandRadar") -> "/demand-radar"
             route.contains("IndoorDirectory") -> "/indoor-directory"
+            route.contains("SellerTrustCard") -> "/seller-trust"
             route.contains("ContactUs") -> "/contact"
             route.contains("ProductDetail") -> {
                 val slug = entry.toRoute<Screen.ProductDetail>().slug

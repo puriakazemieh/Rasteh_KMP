@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
@@ -27,6 +28,7 @@ import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.pricing.ComparedOffer
 import com.kazemieh.domain.pricing.DailyPriceHistoryPoint
 import com.kazemieh.domain.pricing.ProductComparison
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Multi-shop offer comparison & exact-IRR price history view (Task 13A).
@@ -45,7 +47,7 @@ fun PriceComparisonScreen(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "مقایسهٔ فروشندگان",
+                    text = stringResource(Resources.String.CapPriceCompTitle),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.rastehHeading(),
@@ -57,7 +59,7 @@ fun PriceComparisonScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "بهترین قیمت تأییدشده: ${RastehPriceFormatter.format(bestPrice)}",
+                            text = stringResource(Resources.String.CapPriceCompBestFormat, RastehPriceFormatter.format(bestPrice)),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = FontSize.REGULAR,
                         )
@@ -65,7 +67,7 @@ fun PriceComparisonScreen(
                             onClick = { onEnablePriceAlert(bestPrice) },
                             modifier = Modifier.minTouchTarget(),
                         ) {
-                            Text("هشدار افت قیمت", fontSize = FontSize.SMALL)
+                            Text(stringResource(Resources.String.CapPriceCompAlertCta), fontSize = FontSize.SMALL)
                         }
                     }
                 }
@@ -78,9 +80,9 @@ fun PriceComparisonScreen(
                 val maxEver = history.maxOf { it.maxMinorUnits }
                 Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("تاریخچهٔ قیمت (${history.size} روز)", fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
-                        Text("کمترین: ${RastehPriceFormatter.format(minEver)}", fontSize = FontSize.SMALL)
-                        Text("بیشترین: ${RastehPriceFormatter.format(maxEver)}", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapPriceCompHistoryFormat, history.size.toString()), fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
+                        Text(stringResource(Resources.String.CapPriceCompMinFormat, RastehPriceFormatter.format(minEver)), fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapPriceCompMaxFormat, RastehPriceFormatter.format(maxEver)), fontSize = FontSize.SMALL)
                     }
                 }
             }
@@ -99,9 +101,9 @@ private fun ComparedOfferCard(offer: ComparedOffer) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(offer.shopName, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
                 when {
-                    offer.bestAvailable -> RastehBadge("بهترین قیمت موجود", BadgeStyle.InStock)
-                    offer.outlierPrice -> RastehBadge("نیازمند بررسی قیمت", BadgeStyle.LastStock)
-                    offer.stale -> RastehBadge("نیازمند استعلام", BadgeStyle.LastStock)
+                    offer.bestAvailable -> RastehBadge(stringResource(Resources.String.CapPriceCompBestBadge), BadgeStyle.InStock)
+                    offer.outlierPrice -> RastehBadge(stringResource(Resources.String.CapPriceCompOutlierBadge), BadgeStyle.LastStock)
+                    offer.stale -> RastehBadge(stringResource(Resources.String.CapPriceCompStaleBadge), BadgeStyle.LastStock)
                     else -> RastehBadge(offer.saleMode, BadgeStyle.Rating)
                 }
             }

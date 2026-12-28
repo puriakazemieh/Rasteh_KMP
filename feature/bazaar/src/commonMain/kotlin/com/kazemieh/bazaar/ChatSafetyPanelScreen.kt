@@ -12,12 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.safety.ChatSafetyScanResult
 import com.kazemieh.domain.safety.SafeDealIntent
+import org.jetbrains.compose.resources.stringResource
 
 /** Chat anti-scam warning banner, block control & fail-closed partner safe deal card (Task 13F). */
 @Composable
@@ -33,7 +35,7 @@ fun ChatSafetyPanelScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("امنیت گفتگو و معامله", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapSafetyTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         if (scanResult?.flagged == true && scanResult.primaryWarningBannerFa != null) {
             item(key = "warning") {
@@ -43,7 +45,7 @@ fun ChatSafetyPanelScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        RastehBadge("هشدار امنیتی", BadgeStyle.LastStock)
+                        RastehBadge(stringResource(Resources.String.CapSafetyWarningBadge), BadgeStyle.LastStock)
                         Text(scanResult.primaryWarningBannerFa!!, fontSize = FontSize.REGULAR, color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
@@ -52,10 +54,10 @@ fun ChatSafetyPanelScreen(
         item(key = "actions") {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onBlockUser, modifier = Modifier.weight(1f).minTouchTarget()) {
-                    Text("مسدودسازی کاربر", fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.CapSafetyBlockCta), fontSize = FontSize.SMALL)
                 }
                 OutlinedButton(onClick = onReportMessage, modifier = Modifier.weight(1f).minTouchTarget()) {
-                    Text("گزارش تخلف", fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.CapSafetyReportCta), fontSize = FontSize.SMALL)
                 }
             }
         }
@@ -64,7 +66,7 @@ fun ChatSafetyPanelScreen(
                 Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("پرداخت امن #${deal.id}", fontWeight = FontWeight.Bold)
+                            Text(stringResource(Resources.String.CapSafetyDealFormat, deal.id.toString()), fontWeight = FontWeight.Bold)
                             RastehBadge(deal.status, BadgeStyle.InStock)
                         }
                         Text(RastehPriceFormatter.format(deal.amountMinorUnits, deal.currency), fontWeight = FontWeight.SemiBold)

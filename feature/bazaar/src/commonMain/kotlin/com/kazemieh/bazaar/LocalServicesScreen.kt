@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.localservice.LocalServiceItem
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Local services catalog screen with transparent base tariffs and warranty badges (Task 13C, inspired by Achareh).
@@ -41,7 +43,7 @@ fun LocalServicesScreen(
     ) {
         item(key = "services-header") {
             Text(
-                text = "خدمات تخصصی و نصب محلی",
+                text = stringResource(Resources.String.CapServicesTitle),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.rastehHeading(),
@@ -53,7 +55,7 @@ fun LocalServicesScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
                         RastehBadge(
-                            text = "ضمانت ${RastehNumberFormatter.toLocalizedDigits(item.warrantyDays.toString())} روزه",
+                            text = stringResource(Resources.String.CapServicesWarrantyFormat, RastehNumberFormatter.toLocalizedDigits(item.warrantyDays.toString())),
                             style = BadgeStyle.InStock,
                         )
                     }
@@ -61,7 +63,7 @@ fun LocalServicesScreen(
                         Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
-                        text = "تعرفهٔ پایه: ${RastehPriceFormatter.format(item.baseTariffMinorUnits, item.currency)}",
+                        text = stringResource(Resources.String.CapServicesTariffFormat, RastehPriceFormatter.format(item.baseTariffMinorUnits, item.currency)),
                         fontWeight = FontWeight.SemiBold,
                         fontSize = FontSize.REGULAR,
                     )
@@ -69,7 +71,7 @@ fun LocalServicesScreen(
                         onClick = { onBookService(item) },
                         modifier = Modifier.fillMaxWidth().minTouchTarget(),
                     ) {
-                        Text("انتخاب زمان و متخصص", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapServicesBookCta), fontSize = FontSize.SMALL)
                     }
                 }
             }

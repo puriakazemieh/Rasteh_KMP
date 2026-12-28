@@ -12,12 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.waitlist.CheckInOffer
 import com.kazemieh.domain.waitlist.WaitlistTicket
+import org.jetbrains.compose.resources.stringResource
 
 /** Live shop waitlist & QR check-in offers screen (Task 13N, inspired by Yelp). */
 @Composable
@@ -31,14 +33,14 @@ fun ShopWaitlistAndCheckInScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("صف زنده و پیشنهادهای حضوری", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapWaitlistTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(tickets, key = { "t-${it.id}" }) { ticket ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        Text("نوبت ${RastehNumberFormatter.toLocalizedDigits(ticket.queueNumber.toString())}", fontWeight = FontWeight.Bold)
-                        Text("انتظار تخمینی: ${RastehNumberFormatter.toLocalizedDigits(ticket.estimatedWaitMinutes.toString())} دقیقه", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapWaitlistTicketFormat, RastehNumberFormatter.toLocalizedDigits(ticket.queueNumber.toString())), fontWeight = FontWeight.Bold)
+                        Text(stringResource(Resources.String.CapWaitlistEtaFormat, RastehNumberFormatter.toLocalizedDigits(ticket.estimatedWaitMinutes.toString())), fontSize = FontSize.SMALL)
                     }
                     RastehBadge(ticket.status, BadgeStyle.Rating)
                 }
@@ -50,7 +52,7 @@ fun ShopWaitlistAndCheckInScreen(
                     Text(offer.titleFa, fontWeight = FontWeight.Bold)
                     Text(offer.rewardDescriptionFa, fontSize = FontSize.SMALL)
                     Button(onClick = { onRedeemOffer(offer) }, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
-                        Text("دریافت با اسکن QR مغازه", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapWaitlistRedeemCta), fontSize = FontSize.SMALL)
                     }
                 }
             }

@@ -15,14 +15,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
-enum class NotificationChannelOption(val key: String, val labelFa: String) {
-    IN_APP("IN_APP", "اعلان درون‌برنامه‌ای"),
-    SMS("SMS", "پیامک"),
-    PUSH("PUSH", "اعلان فوری (Push)"),
-    EMAIL("EMAIL", "ایمیل"),
+enum class NotificationChannelOption(val key: String, val labelRes: StringResource) {
+    IN_APP("IN_APP", Resources.String.CapNotifInApp),
+    SMS("SMS", Resources.String.CapNotifSms),
+    PUSH("PUSH", Resources.String.CapNotifPush),
+    EMAIL("EMAIL", Resources.String.CapNotifEmail),
 }
 
 /**
@@ -39,13 +42,13 @@ fun NotificationPreferencesScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "تنظیمات اعلان‌ها",
+            text = stringResource(Resources.String.CapNotifPrefsTitle),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.rastehHeading(),
         )
         Text(
-            text = "اعلان‌های تراکنشی و امنیتی ضروری همیشه ارسال می‌شوند.",
+            text = stringResource(Resources.String.CapNotifPrefsMandatoryHint),
             fontSize = FontSize.SMALL,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -56,7 +59,7 @@ fun NotificationPreferencesScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = channel.labelFa, fontSize = FontSize.REGULAR)
+                Text(text = stringResource(channel.labelRes), fontSize = FontSize.REGULAR)
                 Switch(
                     checked = enabled,
                     onCheckedChange = { onToggle(channel, it) },

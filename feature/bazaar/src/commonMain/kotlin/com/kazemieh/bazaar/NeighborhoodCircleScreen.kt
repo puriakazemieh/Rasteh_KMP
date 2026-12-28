@@ -12,11 +12,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.neighborhood.NeighborhoodBulletin
 import com.kazemieh.domain.neighborhood.NeighborhoodFaveRank
+import org.jetbrains.compose.resources.stringResource
 
 /** Neighborhood circles, seasonal local faves & bulletins screen (Task 13P, inspired by Nebenan.de / Nextdoor). */
 @Composable
@@ -30,13 +32,13 @@ fun NeighborhoodCircleScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("حلقه محله: $circleName", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapCircleTitleFormat, circleName), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(leaderboard, key = { "rank-${it.shopLocationId}" }) { item ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("فروشگاه #${item.shopLocationId}", fontWeight = FontWeight.Bold)
-                    RastehBadge("${RastehNumberFormatter.toLocalizedDigits(item.voteCount.toString())} رأی همسایه‌ها", BadgeStyle.InStock)
+                    Text(stringResource(Resources.String.CapLoyaltyShopFormat, item.shopLocationId.toString()), fontWeight = FontWeight.Bold)
+                    RastehBadge(stringResource(Resources.String.CapCircleVotesFormat, RastehNumberFormatter.toLocalizedDigits(item.voteCount.toString())), BadgeStyle.InStock)
                 }
             }
         }

@@ -12,11 +12,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.scorecard.PublicTrustCard
+import org.jetbrains.compose.resources.stringResource
 
 /** Transparent Seller Scorecard, trust badges (no raw documents) & guarantee claim CTA (Task 13H). */
 @Composable
@@ -32,15 +34,15 @@ fun SellerTrustCardScreen(
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("کارت سلامت فروشنده", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+                        Text(stringResource(Resources.String.CapTrustTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
                         RastehBadge(card.tier, if (card.tier == "TOP_LOCAL") BadgeStyle.InStock else BadgeStyle.Rating)
                     }
                     val freshnessPct = (card.freshnessSlaRate * 100).toInt()
                     val oosPct = (card.oosCancelRate * 100).toInt()
-                    Text("نرخ تازگی موجودی: ${RastehNumberFormatter.toLocalizedDigits(freshnessPct.toString())}٪", fontSize = FontSize.REGULAR)
-                    Text("میانهٔ زمان پاسخ‌گویی: ${RastehNumberFormatter.toLocalizedDigits(card.responseMedianMinutes.toString())} دقیقه", fontSize = FontSize.REGULAR)
-                    Text("نرخ لغو ناموجودی: ${RastehNumberFormatter.toLocalizedDigits(oosPct.toString())}٪", fontSize = FontSize.REGULAR)
-                    Text("شکایت‌های باز: ${RastehNumberFormatter.toLocalizedDigits(card.openComplaintsCount.toString())}", fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.CapTrustFreshnessFormat, RastehNumberFormatter.toLocalizedDigits(freshnessPct.toString())), fontSize = FontSize.REGULAR)
+                    Text(stringResource(Resources.String.CapTrustResponseFormat, RastehNumberFormatter.toLocalizedDigits(card.responseMedianMinutes.toString())), fontSize = FontSize.REGULAR)
+                    Text(stringResource(Resources.String.CapTrustOosFormat, RastehNumberFormatter.toLocalizedDigits(oosPct.toString())), fontSize = FontSize.REGULAR)
+                    Text(stringResource(Resources.String.CapTrustComplaintsFormat, RastehNumberFormatter.toLocalizedDigits(card.openComplaintsCount.toString())), fontSize = FontSize.SMALL)
                 }
             }
         }
@@ -48,13 +50,13 @@ fun SellerTrustCardScreen(
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(badge.badgeType, fontWeight = FontWeight.SemiBold)
-                    RastehBadge("تأییدشده", BadgeStyle.InStock)
+                    RastehBadge(stringResource(Resources.String.CapMeetupVerified), BadgeStyle.InStock)
                 }
             }
         }
         item(key = "claim") {
             OutlinedButton(onClick = onOpenGuaranteeClaim, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
-                Text("ثبت درخواست ضمانت پیگیری راسته", fontSize = FontSize.SMALL)
+                Text(stringResource(Resources.String.CapTrustGuaranteeCta), fontSize = FontSize.SMALL)
             }
         }
     }

@@ -12,12 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.discovery.LocalFeedItem
 import com.kazemieh.domain.discovery.SavedSearch
+import org.jetbrains.compose.resources.stringResource
 
 /** Saved searches & local discovery feed screen (Task 13E, inspired by Divar & Ring). */
 @Composable
@@ -32,7 +34,7 @@ fun LocalDiscoveryFeedScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "saved-title") {
-            Text("جستجوهای ذخیره‌شده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapDiscoverySavedTitle), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(savedSearches, key = { "saved-${it.id}" }) { saved ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
@@ -44,17 +46,17 @@ fun LocalDiscoveryFeedScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(saved.queryRaw, fontWeight = FontWeight.SemiBold, fontSize = FontSize.REGULAR)
                         saved.maxPriceMinorUnits?.let {
-                            Text("سقف قیمت: ${RastehPriceFormatter.format(it)}", fontSize = FontSize.SMALL)
+                            Text(stringResource(Resources.String.CapDiscoveryMaxPriceFormat, RastehPriceFormatter.format(it)), fontSize = FontSize.SMALL)
                         }
                     }
                     TextButton(onClick = { onDeleteSavedSearch(saved.id) }, modifier = Modifier.minTouchTarget()) {
-                        Text("حذف", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapDiscoveryDelete), fontSize = FontSize.SMALL)
                     }
                 }
             }
         }
         item(key = "feed-title") {
-            Text("کشف محلی راسته", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapDiscoveryFeedTitle), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(feedItems, key = { "feed-${it.offerId}" }) { item ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), onClick = { onOpenOffer(item) }) {

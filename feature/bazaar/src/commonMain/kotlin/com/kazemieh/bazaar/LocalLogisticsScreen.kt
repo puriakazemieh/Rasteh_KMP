@@ -12,12 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.logistics.DeliveryQuote
 import com.kazemieh.domain.logistics.ShipmentSummary
+import org.jetbrains.compose.resources.stringResource
 
 /** Local same-day logistics, pickup-first quote & shipment tracking screen (Task 13I). */
 @Composable
@@ -31,20 +33,20 @@ fun LocalLogisticsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text("روش تحویل و ارسال محلی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+            Text(stringResource(Resources.String.CapLogisticsTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(quotes, key = { it.mode }) { quote ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (quote.mode == "SHOP_PICKUP") "تحویل حضوری در مغازه" else quote.mode, fontWeight = FontWeight.Bold)
+                        Text(if (quote.mode == "SHOP_PICKUP") stringResource(Resources.String.CapLogisticsPickup) else quote.mode, fontWeight = FontWeight.Bold)
                         Text(
-                            if (quote.deliveryFeeMinorUnits == 0L) "رایگان" else RastehPriceFormatter.format(quote.deliveryFeeMinorUnits, quote.currency),
+                            if (quote.deliveryFeeMinorUnits == 0L) stringResource(Resources.String.CapLogisticsFree) else RastehPriceFormatter.format(quote.deliveryFeeMinorUnits, quote.currency),
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
                     Button(onClick = { onSelectMode(quote) }, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
-                        Text("انتخاب این روش", fontSize = FontSize.SMALL)
+                        Text(stringResource(Resources.String.CapLogisticsSelectCta), fontSize = FontSize.SMALL)
                     }
                 }
             }
@@ -52,7 +54,7 @@ fun LocalLogisticsScreen(
         items(shipments, key = { "ship-${it.id}" }) { ship ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("مرسوله #${ship.id}", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(Resources.String.CapLogisticsShipmentFormat, ship.id.toString()), fontWeight = FontWeight.SemiBold)
                     RastehBadge(ship.status, if (ship.status == "DELIVERED") BadgeStyle.InStock else BadgeStyle.Rating)
                 }
             }

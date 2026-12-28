@@ -24,6 +24,8 @@ import com.kazemieh.domain.reviews.ShopReviewsOverview
 import com.kazemieh.domain.reviews.VerifiedReviewRepository
 import com.kazemieh.domain.rfq.RfqRepository
 import com.kazemieh.domain.rfq.RfqWithQuotes
+import com.kazemieh.domain.scorecard.PublicTrustCard
+import com.kazemieh.domain.scorecard.SellerScorecardRepository
 import com.kazemieh.domain.substitution.SubstitutionProposal
 import com.kazemieh.domain.substitution.SubstitutionRepository
 import com.kazemieh.domain.surplus.SurplusBagRepository
@@ -353,6 +355,25 @@ class DemandRadarViewModel(
                         _state.value = CapabilityUiState.Ready(DemandRadarUiData(demandItems = res.data))
                     }
                 }
+                is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
+                AppResult.Loading -> Unit
+            }
+        }
+    }
+}
+
+// 13H — Transparent Seller Health Card
+class SellerTrustCardViewModel(
+    private val repository: SellerScorecardRepository,
+) : ViewModel() {
+    private val _state = MutableStateFlow<CapabilityUiState<PublicTrustCard>>(CapabilityUiState.Loading)
+    val state = _state.asStateFlow()
+
+    fun load(shopLocationId: Long = 1L) {
+        _state.value = CapabilityUiState.Loading
+        viewModelScope.launch {
+            when (val res = repository.getPublicTrustCard(shopLocationId)) {
+                is AppResult.Success -> _state.value = CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
             }

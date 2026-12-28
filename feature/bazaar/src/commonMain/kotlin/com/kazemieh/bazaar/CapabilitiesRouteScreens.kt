@@ -316,3 +316,28 @@ fun IndoorDirectoryRoute(
         )
     }
 }
+
+@Composable
+fun SellerTrustCardRoute(
+    shopLocationId: Long = 1L,
+    navigateBack: () -> Unit,
+    viewModel: SellerTrustCardViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    LaunchedEffect(shopLocationId) { viewModel.load(shopLocationId) }
+    CapabilityRouteShell(
+        titleRes = Resources.String.CapTrustTitle,
+        state = state,
+        onRetry = { viewModel.load(shopLocationId) },
+        navigateBack = navigateBack,
+        snackbarHostState = snackbarHostState,
+    ) { card ->
+        SellerTrustCardScreen(
+            card = card,
+            onOpenGuaranteeClaim = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+        )
+    }
+}

@@ -126,6 +126,9 @@ sealed class Screen {
     data class IndoorDirectory(val clusterId: Long = 1L) : Screen()
 
     @Serializable
+    data class SellerTrustCard(val shopLocationId: Long = 1L) : Screen()
+
+    @Serializable
     data object Appointments : Screen()
 
     @Serializable

@@ -66,6 +66,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.responsiveMaxWidth
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.domain.marketplace.Product
 import com.kazemieh.domain.marketplace.Review
 import com.kazemieh.domain.marketplace.Shop
@@ -85,6 +86,9 @@ fun ShopDetailScreen(
     navigateBack: () -> Unit,
     navigateToProduct: (Long) -> Unit,
     navigateToChat: (conversationId: Long, title: String) -> Unit,
+    navigateToDirectory: (Long) -> Unit = {},
+    navigateToTrustCard: (Long) -> Unit = {},
+    navigateToVerifiedReviews: (Long) -> Unit = {},
     viewModel: ShopDetailViewModel = koinViewModel(),
 ) {
     LaunchedEffect(shopId) { viewModel.load(shopId) }
@@ -146,6 +150,9 @@ fun ShopDetailScreen(
                     onProduct = navigateToProduct,
                     onAddReview = { showReview = true },
                     onReport = { showReport = true },
+                    onOpenDirectory = { navigateToDirectory(shopId) },
+                    onOpenTrustCard = { navigateToTrustCard(shopId) },
+                    onOpenVerifiedReviews = { navigateToVerifiedReviews(shopId) },
                 )
             }
         }
@@ -182,12 +189,24 @@ private fun Content(
     onProduct: (Long) -> Unit,
     onAddReview: () -> Unit,
     onReport: () -> Unit,
+    onOpenDirectory: () -> Unit,
+    onOpenTrustCard: () -> Unit,
+    onOpenVerifiedReviews: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item { ShopHeader(shop = shop, onMessage = onMessage, onOffer = onOffer) }
+        item {
+            ShopHeader(
+                shop = shop,
+                onMessage = onMessage,
+                onOffer = onOffer,
+                onOpenDirectory = onOpenDirectory,
+                onOpenTrustCard = onOpenTrustCard,
+                onOpenVerifiedReviews = onOpenVerifiedReviews,
+            )
+        }
         item { TabRow(tab = tab, onTab = onTab) }
 
         when (tab) {
@@ -255,7 +274,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.reviewItems(reviews: 
 }
 
 @Composable
-private fun ShopHeader(shop: Shop, onMessage: () -> Unit, onOffer: () -> Unit) {
+private fun ShopHeader(
+    shop: Shop,
+    onMessage: () -> Unit,
+    onOffer: () -> Unit,
+    onOpenDirectory: () -> Unit,
+    onOpenTrustCard: () -> Unit,
+    onOpenVerifiedReviews: () -> Unit,
+) {
     var showPhone by remember { mutableStateOf(false) }
     val dial = com.kazemieh.bazaar.util.rememberPhoneDialer()
     Column {
@@ -303,6 +329,21 @@ private fun ShopHeader(shop: Shop, onMessage: () -> Unit, onOffer: () -> Unit) {
                     shape = RoundedCornerShape(11.dp),
                 ) {
                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text("تماس")
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(onClick = onOpenDirectory, shape = RoundedCornerShape(11.dp)) {
+                    Text(stringResource(Resources.String.ShopDetailDirectoryChip), fontSize = FontSize.EXTRA_SMALL)
+                }
+                OutlinedButton(onClick = onOpenTrustCard, shape = RoundedCornerShape(11.dp)) {
+                    Text(stringResource(Resources.String.ShopDetailTrustCardChip), fontSize = FontSize.EXTRA_SMALL)
+                }
+                OutlinedButton(onClick = onOpenVerifiedReviews, shape = RoundedCornerShape(11.dp)) {
+                    Text(stringResource(Resources.String.ShopDetailVerifiedReviewsChip), fontSize = FontSize.EXTRA_SMALL)
                 }
             }
             if (shop.acceptsOffers) {

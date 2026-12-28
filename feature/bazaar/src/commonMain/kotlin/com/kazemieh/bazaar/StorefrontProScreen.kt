@@ -12,11 +12,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.RastehNumberFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.storefront.FeedSyncRunSummary
 import com.kazemieh.domain.storefront.PublicStorefront
+import org.jetbrains.compose.resources.stringResource
 
 /** Storefront Pro view (story, portfolios, collections, QR path) & feed sync log (Task 13G). */
 @Composable
@@ -31,10 +33,10 @@ fun StorefrontProScreen(
         item(key = "story") {
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("ویترین حرفه‌ای فروشگاه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+                    Text(stringResource(Resources.String.CapStorefrontTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
                     if (storefront.tagline.isNotBlank()) Text(storefront.tagline, fontWeight = FontWeight.SemiBold)
                     if (storefront.storyMarkdown.isNotBlank()) Text(storefront.storyMarkdown, fontSize = FontSize.SMALL)
-                    RastehBadge("QR اختصاصی: ${storefront.qrPublicPath}", BadgeStyle.New)
+                    RastehBadge(stringResource(Resources.String.CapStorefrontQrFormat, storefront.qrPublicPath), BadgeStyle.New)
                 }
             }
         }
@@ -49,20 +51,24 @@ fun StorefrontProScreen(
         items(storefront.collections, key = { "col-${it.id}" }) { col ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("کلکسیون: ${col.title}", fontWeight = FontWeight.SemiBold)
-                    RastehBadge("مجموعه", BadgeStyle.Rating)
+                    Text(stringResource(Resources.String.CapStorefrontCollectionFormat, col.title), fontWeight = FontWeight.SemiBold)
+                    RastehBadge(stringResource(Resources.String.CapStorefrontCollectionBadge), BadgeStyle.Rating)
                 }
             }
         }
         if (syncRuns.isNotEmpty()) {
             item(key = "sync-header") {
-                Text("گزارش همگام‌سازی فید", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
+                Text(stringResource(Resources.String.CapStorefrontSyncTitle), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
             }
             items(syncRuns, key = { "run-${it.id}" }) { run ->
                 Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(
-                            "موفق: ${RastehNumberFormatter.toLocalizedDigits(run.succeededCount.toString())} / خطا: ${RastehNumberFormatter.toLocalizedDigits(run.failedCount.toString())}",
+                            stringResource(
+                                Resources.String.CapStorefrontSyncStatsFormat,
+                                RastehNumberFormatter.toLocalizedDigits(run.succeededCount.toString()),
+                                RastehNumberFormatter.toLocalizedDigits(run.failedCount.toString()),
+                            ),
                             fontSize = FontSize.SMALL,
                         )
                         RastehBadge(run.status, if (run.failedCount == 0) BadgeStyle.InStock else BadgeStyle.LastStock)

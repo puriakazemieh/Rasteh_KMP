@@ -49,4 +49,5 @@ val bazaarModule = module {
     viewModel { CommerceChatToolsViewModel(repository = get()) }
     viewModel { DemandRadarViewModel(repository = get()) }
     viewModel { IndoorDirectoryViewModel(repository = get()) }
+    viewModel { SellerTrustCardViewModel(repository = get()) }
 }

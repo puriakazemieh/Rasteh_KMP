@@ -52,6 +52,7 @@ import com.kazemieh.bazaar.WholesaleB2bRoute
 import com.kazemieh.bazaar.CommerceChatToolsRoute
 import com.kazemieh.bazaar.DemandRadarRoute
 import com.kazemieh.bazaar.IndoorDirectoryRoute
+import com.kazemieh.bazaar.SellerTrustCardRoute
 import com.kazemieh.bazaar.AppointmentsScreen
 import com.kazemieh.bazaar.ReturnsScreen
 import com.kazemieh.bazaar.VipSubScreen
@@ -361,6 +362,11 @@ fun AppNavHost(
             IndoorDirectoryRoute(clusterId = args.clusterId, navigateBack = { navController.navigateBack() })
         }
 
+        composable<Screen.SellerTrustCard> {
+            val args = it.toRoute<Screen.SellerTrustCard>()
+            SellerTrustCardRoute(shopLocationId = args.shopLocationId, navigateBack = { navController.navigateBack() })
+        }
+
         composable<Screen.FeaturesLauncher> {
             FeaturesLauncherScreen(
                 navigateBack = { navController.navigateBack() },
@@ -502,6 +508,9 @@ fun AppNavHost(
                 shopId = args.shopId,
                 navigateBack = { navController.navigateBack() },
                 navigateToProduct = { productId -> navController.navigate(Screen.MarketProductDetail(productId)) },
+                navigateToDirectory = { id -> navController.navigate(Screen.ShopDirectory(shopId = id)) },
+                navigateToTrustCard = { id -> navController.navigate(Screen.SellerTrustCard(shopLocationId = id)) },
+                navigateToVerifiedReviews = { id -> navController.navigate(Screen.VerifiedReviews(shopLocationId = id)) },
                 navigateToChat = { conversationId, title ->
                     navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title))
                 },
