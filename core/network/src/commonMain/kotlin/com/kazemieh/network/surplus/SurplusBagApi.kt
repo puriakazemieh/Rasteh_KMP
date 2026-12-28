@@ -1,12 +1,13 @@
 package com.kazemieh.network.surplus
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -41,12 +42,13 @@ interface SurplusBagApi {
 
 class SurplusBagApiImpl(private val client: HttpClient) : SurplusBagApi {
     override suspend fun listToday(): AppResult<List<SurplusLocalBagDto>> =
-        safeApiCall { client.get("/api/v1/surplus-bags/today").body() }
+        safeHttpCall { client.get("/api/v1/surplus-bags/today") }
 
     override suspend fun reserveBag(bagId: Long, quantity: Int): AppResult<SurplusBagReservationDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/surplus-bags/$bagId/reserve") {
+                contentType(ContentType.Application.Json)
                 setBody(ReserveSurplusBagRequestDto(quantity))
-            }.body()
+            }
         }
 }

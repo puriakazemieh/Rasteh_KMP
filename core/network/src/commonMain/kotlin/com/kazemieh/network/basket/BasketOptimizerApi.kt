@@ -1,9 +1,8 @@
 package com.kazemieh.network.basket
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -93,20 +92,20 @@ class BasketOptimizerApiImpl(
     private val client: HttpClient,
 ) : BasketOptimizerApi {
     override suspend fun listCategorySpecs(categoryId: Long): AppResult<List<CategorySpecDefinitionDto>> =
-        safeApiCall {
-            client.get("/api/v1/categories/$categoryId/specs").body()
+        safeHttpCall {
+            client.get("/api/v1/categories/$categoryId/specs")
         }
 
     override suspend fun evaluateBasket(request: EvaluateBasketRequestDto): AppResult<BasketOptimizationResultDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/basket-optimizer/evaluate") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
-            }.body()
+            }
         }
 
     override suspend fun listMyShoppingLists(): AppResult<List<ShoppingListSummaryDto>> =
-        safeApiCall {
-            client.get("/api/v1/shopping-lists/mine").body()
+        safeHttpCall {
+            client.get("/api/v1/shopping-lists/mine")
         }
 }

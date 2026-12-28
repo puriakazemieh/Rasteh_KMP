@@ -1,9 +1,8 @@
 package com.kazemieh.network.chattools
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import kotlinx.serialization.Serializable
@@ -21,9 +20,9 @@ interface ChatToolsApi {
 
 class ChatToolsApiImpl(private val client: HttpClient) : ChatToolsApi {
     override suspend fun listQuickReplies(shopLocationId: Long): AppResult<List<MerchantQuickReplyDto>> =
-        safeApiCall { client.get("/api/v1/chat-tools/shops/$shopLocationId/quick-replies").body() }
+        safeHttpCall { client.get("/api/v1/chat-tools/shops/$shopLocationId/quick-replies") }
     override suspend fun listConversationOfferCards(conversationId: Long): AppResult<List<ChatOfferCardDto>> =
-        safeApiCall { client.get("/api/v1/chat-tools/conversations/$conversationId/offer-cards").body() }
+        safeHttpCall { client.get("/api/v1/chat-tools/conversations/$conversationId/offer-cards") }
     override suspend fun acceptOfferCard(cardId: Long): AppResult<ChatOfferCardDto> =
-        safeApiCall { client.post("/api/v1/chat-tools/offer-cards/$cardId/accept").body() }
+        safeHttpCall { client.post("/api/v1/chat-tools/offer-cards/$cardId/accept") }
 }

@@ -1,9 +1,8 @@
 package com.kazemieh.network.waitlist
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -33,8 +32,8 @@ interface WaitlistApi {
 
 class WaitlistApiImpl(private val client: HttpClient) : WaitlistApi {
     override suspend fun listMyTickets(): AppResult<List<WaitlistTicketDto>> =
-        safeApiCall { client.get("/api/v1/waitlist/mine").body() }
+        safeHttpCall { client.get("/api/v1/waitlist/mine") }
 
     override suspend fun listCheckInOffers(shopLocationId: Long): AppResult<List<CheckInOfferDto>> =
-        safeApiCall { client.get("/api/v1/shops/$shopLocationId/checkin-offers").body() }
+        safeHttpCall { client.get("/api/v1/shops/$shopLocationId/checkin-offers") }
 }

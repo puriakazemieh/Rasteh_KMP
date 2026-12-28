@@ -1,12 +1,13 @@
 package com.kazemieh.network.meetup
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -49,15 +50,16 @@ interface SafeMeetupApi {
 
 class SafeMeetupApiImpl(private val client: HttpClient) : SafeMeetupApi {
     override suspend fun listVerifiedSpots(clusterId: Long): AppResult<List<SafeMeetupSpotDto>> =
-        safeApiCall { client.get("/api/v1/clusters/$clusterId/safe-meetup-spots").body() }
+        safeHttpCall { client.get("/api/v1/clusters/$clusterId/safe-meetup-spots") }
 
     override suspend fun listByConversation(conversationId: Long): AppResult<List<HandoverAppointmentDto>> =
-        safeApiCall { client.get("/api/v1/handovers/conversation/$conversationId").body() }
+        safeHttpCall { client.get("/api/v1/handovers/conversation/$conversationId") }
 
     override suspend fun proposeAppointment(req: ProposeHandoverRequestDto): AppResult<HandoverAppointmentDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/handovers") {
+                contentType(ContentType.Application.Json)
                 setBody(req)
-            }.body()
+            }
         }
 }

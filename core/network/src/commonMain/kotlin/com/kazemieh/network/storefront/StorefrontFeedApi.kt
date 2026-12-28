@@ -1,9 +1,8 @@
 package com.kazemieh.network.storefront
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -56,12 +55,12 @@ class StorefrontFeedApiImpl(
     private val client: HttpClient,
 ) : StorefrontFeedApi {
     override suspend fun getPublicStorefront(shopLocationId: Long): AppResult<PublicStorefrontDto> =
-        safeApiCall {
-            client.get("/api/v1/shops/$shopLocationId/storefront").body()
+        safeHttpCall {
+            client.get("/api/v1/shops/$shopLocationId/storefront")
         }
 
     override suspend fun listSyncRuns(shopLocationId: Long): AppResult<List<FeedSyncRunDto>> =
-        safeApiCall {
-            client.get("/api/v1/shops/$shopLocationId/feed-runs").body()
+        safeHttpCall {
+            client.get("/api/v1/shops/$shopLocationId/feed-runs")
         }
 }

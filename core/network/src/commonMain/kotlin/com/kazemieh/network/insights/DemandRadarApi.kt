@@ -1,9 +1,8 @@
 package com.kazemieh.network.insights
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -25,12 +24,12 @@ interface DemandRadarApi {
 
 class DemandRadarApiImpl(private val client: HttpClient) : DemandRadarApi {
     override suspend fun getClusterDemandRadar(clusterId: Long): AppResult<List<DemandRadarItemDto>> =
-        safeApiCall { client.get("/api/v1/insights/clusters/$clusterId/demand-radar").body() }
+        safeHttpCall { client.get("/api/v1/insights/clusters/$clusterId/demand-radar") }
     override suspend fun benchmarkPrice(req: BenchmarkPriceRequestDto): AppResult<PriceCompetitivenessReportDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/insights/price-benchmark") {
                 contentType(ContentType.Application.Json)
                 setBody(req)
-            }.body()
+            }
         }
 }

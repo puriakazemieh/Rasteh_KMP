@@ -1,9 +1,8 @@
 package com.kazemieh.network.reviews
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -67,8 +66,8 @@ interface VerifiedReviewApi {
 
 class VerifiedReviewApiImpl(private val client: HttpClient) : VerifiedReviewApi {
     override suspend fun getShopReviews(shopLocationId: Long): AppResult<ShopReviewsOverviewDto> =
-        safeApiCall { client.get("/api/v1/shops/$shopLocationId/verified-reviews").body() }
+        safeHttpCall { client.get("/api/v1/shops/$shopLocationId/verified-reviews") }
 
     override suspend fun listShopQa(shopLocationId: Long): AppResult<List<PublicQaThreadDto>> =
-        safeApiCall { client.get("/api/v1/shops/$shopLocationId/qa").body() }
+        safeHttpCall { client.get("/api/v1/shops/$shopLocationId/qa") }
 }

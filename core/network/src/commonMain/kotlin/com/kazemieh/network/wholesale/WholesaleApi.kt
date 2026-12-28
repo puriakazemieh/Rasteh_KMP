@@ -1,9 +1,8 @@
 package com.kazemieh.network.wholesale
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -30,8 +29,8 @@ interface WholesaleApi {
 
 class WholesaleApiImpl(private val client: HttpClient) : WholesaleApi {
     override suspend fun listTiers(offerId: Long): AppResult<List<WholesalePriceTierDto>> =
-        safeApiCall { client.get("/api/v1/wholesale/offers/$offerId/tiers").body() }
+        safeHttpCall { client.get("/api/v1/wholesale/offers/$offerId/tiers") }
 
     override suspend fun listMyProformas(): AppResult<List<ProformaInvoiceDto>> =
-        safeApiCall { client.get("/api/v1/wholesale/proformas/mine").body() }
+        safeHttpCall { client.get("/api/v1/wholesale/proformas/mine") }
 }

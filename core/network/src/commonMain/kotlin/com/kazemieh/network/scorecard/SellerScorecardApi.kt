@@ -1,9 +1,8 @@
 package com.kazemieh.network.scorecard
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -63,20 +62,20 @@ class SellerScorecardApiImpl(
     private val client: HttpClient,
 ) : SellerScorecardApi {
     override suspend fun getPublicTrustCard(shopLocationId: Long): AppResult<PublicTrustCardDto> =
-        safeApiCall {
-            client.get("/api/v1/shops/$shopLocationId/trust-card").body()
+        safeHttpCall {
+            client.get("/api/v1/shops/$shopLocationId/trust-card")
         }
 
     override suspend fun openGuaranteeClaim(request: OpenGuaranteeClaimRequestDto): AppResult<GuaranteeClaimDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/guarantee-claims") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
-            }.body()
+            }
         }
 
     override suspend fun listMyClaims(): AppResult<List<GuaranteeClaimDto>> =
-        safeApiCall {
-            client.get("/api/v1/guarantee-claims/mine").body()
+        safeHttpCall {
+            client.get("/api/v1/guarantee-claims/mine")
         }
 }

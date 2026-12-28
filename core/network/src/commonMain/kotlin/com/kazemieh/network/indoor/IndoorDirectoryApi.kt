@@ -1,9 +1,8 @@
 package com.kazemieh.network.indoor
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -21,7 +20,7 @@ interface IndoorDirectoryApi {
 
 class IndoorDirectoryApiImpl(private val client: HttpClient) : IndoorDirectoryApi {
     override suspend fun listBuildings(clusterId: Long): AppResult<List<IndoorBuildingDto>> =
-        safeApiCall { client.get("/api/v1/indoor/clusters/$clusterId/buildings").body() }
+        safeHttpCall { client.get("/api/v1/indoor/clusters/$clusterId/buildings") }
     override suspend fun getOfflinePack(buildingId: Long): AppResult<OfflineBuildingPackDto> =
-        safeApiCall { client.get("/api/v1/indoor/buildings/$buildingId/offline-pack").body() }
+        safeHttpCall { client.get("/api/v1/indoor/buildings/$buildingId/offline-pack") }
 }

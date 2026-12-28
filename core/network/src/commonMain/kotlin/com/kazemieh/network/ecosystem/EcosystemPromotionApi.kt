@@ -1,9 +1,8 @@
 package com.kazemieh.network.ecosystem
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
@@ -53,25 +52,25 @@ class EcosystemPromotionApiImpl(
     private val client: HttpClient,
 ) : EcosystemPromotionApi {
     override suspend fun listTodayFlashDeals(): AppResult<List<LocalFlashDealDto>> =
-        safeApiCall {
-            client.get("/api/v1/flash-deals/today").body()
+        safeHttpCall {
+            client.get("/api/v1/flash-deals/today")
         }
 
     override suspend fun listShopPlacements(shopLocationId: Long): AppResult<List<SponsoredPlacementDto>> =
-        safeApiCall {
-            client.get("/api/v1/shops/$shopLocationId/sponsored-placements").body()
+        safeHttpCall {
+            client.get("/api/v1/shops/$shopLocationId/sponsored-placements")
         }
 
     override suspend fun listShopPlugins(shopLocationId: Long): AppResult<List<PartnerInstallationDto>> =
-        safeApiCall {
-            client.get("/api/v1/shops/$shopLocationId/plugins").body()
+        safeHttpCall {
+            client.get("/api/v1/shops/$shopLocationId/plugins")
         }
 
     override suspend fun revokeShopPlugin(
         shopLocationId: Long,
         installationId: Long,
     ): AppResult<PartnerInstallationDto> =
-        safeApiCall {
-            client.delete("/api/v1/shops/$shopLocationId/plugins/$installationId").body()
+        safeHttpCall {
+            client.delete("/api/v1/shops/$shopLocationId/plugins/$installationId")
         }
 }

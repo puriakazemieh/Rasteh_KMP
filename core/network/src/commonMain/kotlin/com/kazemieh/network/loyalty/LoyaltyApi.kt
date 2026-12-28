@@ -1,9 +1,8 @@
 package com.kazemieh.network.loyalty
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.serialization.Serializable
 
@@ -19,7 +18,7 @@ interface LoyaltyApi {
 
 class LoyaltyApiImpl(private val client: HttpClient) : LoyaltyApi {
     override suspend fun listPrograms(shopLocationId: Long): AppResult<List<ShopStampProgramDto>> =
-        safeApiCall { client.get("/api/v1/loyalty/shops/$shopLocationId/programs").body() }
+        safeHttpCall { client.get("/api/v1/loyalty/shops/$shopLocationId/programs") }
     override suspend fun listMyCards(): AppResult<List<UserStampCardDto>> =
-        safeApiCall { client.get("/api/v1/loyalty/cards/mine").body() }
+        safeHttpCall { client.get("/api/v1/loyalty/cards/mine") }
 }

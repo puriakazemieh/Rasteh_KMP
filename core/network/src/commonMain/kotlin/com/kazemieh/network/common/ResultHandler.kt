@@ -26,6 +26,15 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> T): AppResult<T> = try {
     AppResult.Error(message = Res.string.unknownError, code = 0)
 }
 
+/**
+ * Executes an HTTP request and checks [HttpResponse.status] before deserializing.
+ * Use this instead of `safeApiCall { client.get(...).body() }` because `HttpClientFactory`
+ * sets `expectSuccess = false`.
+ */
+suspend inline fun <reified T> safeHttpCall(
+    crossinline request: suspend () -> HttpResponse,
+): AppResult<T> = safeApiCall { safeApiCallRaw<T>(request) }
+
 suspend inline fun <reified T> safeApiCallRaw(
     crossinline request: suspend () -> HttpResponse,
 ): T = try {
@@ -67,7 +76,7 @@ suspend inline fun <reified T> safeApiCallRaw(
         }
         throw ApiException(
             messageText = apiError.errorCode.toUserMessage(),
-            code = apiError.code,
+            code = apiError.code ?: response.status.value,
         )
     }
 } catch (e: ApiException) {

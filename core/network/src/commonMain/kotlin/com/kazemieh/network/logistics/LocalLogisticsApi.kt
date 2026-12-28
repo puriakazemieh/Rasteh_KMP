@@ -1,9 +1,8 @@
 package com.kazemieh.network.logistics
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -53,23 +52,23 @@ class LocalLogisticsApiImpl(
         mode: String,
         distanceKm: Int,
     ): AppResult<DeliveryQuoteDto> =
-        safeApiCall {
+        safeHttpCall {
             client.get("/api/v1/shops/$shopLocationId/delivery-quote") {
                 parameter("mode", mode)
                 parameter("distanceKm", distanceKm)
-            }.body()
+            }
         }
 
     override suspend fun verifyPod(shipmentId: Long, podCode: String): AppResult<ShipmentSummaryDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/shipments/$shipmentId/verify-pod") {
                 contentType(ContentType.Application.Json)
                 setBody(VerifyPodRequestDto(podCode))
-            }.body()
+            }
         }
 
     override suspend fun listShipmentsForOrder(orderId: Long): AppResult<List<ShipmentSummaryDto>> =
-        safeApiCall {
-            client.get("/api/v1/shipments/order/$orderId").body()
+        safeHttpCall {
+            client.get("/api/v1/shipments/order/$orderId")
         }
 }

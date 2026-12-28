@@ -1,9 +1,8 @@
 package com.kazemieh.network.safety
 
 import com.kazemieh.common.AppResult
-import com.kazemieh.network.common.safeApiCall
+import com.kazemieh.network.common.safeHttpCall
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -84,41 +83,40 @@ class ChatSafetyApiImpl(
     private val client: HttpClient,
 ) : ChatSafetyApi {
     override suspend fun scanMessage(conversationId: Long, body: String): AppResult<ChatSafetyScanResultDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/chat/safety/scan") {
                 contentType(ContentType.Application.Json)
                 setBody(ScanChatMessageRequestDto(conversationId, body))
-            }.body()
+            }
         }
 
     override suspend fun blockUser(blockedUserId: Long, reason: String): AppResult<ChatUserBlockDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/chat/blocks") {
                 contentType(ContentType.Application.Json)
                 setBody(BlockChatUserRequestDto(blockedUserId, reason))
-            }.body()
+            }
         }
 
     override suspend fun unblockUser(blockedUserId: Long): AppResult<Unit> =
-        safeApiCall {
+        safeHttpCall {
             client.delete("/api/v1/chat/blocks/$blockedUserId")
-            Unit
         }
 
     override suspend fun listBlockedUsers(): AppResult<List<ChatUserBlockDto>> =
-        safeApiCall {
-            client.get("/api/v1/chat/blocks").body()
+        safeHttpCall {
+            client.get("/api/v1/chat/blocks")
         }
 
     override suspend fun requestPhoneReveal(shopLocationId: Long, phone: String): AppResult<PhoneRevealDecisionDto> =
-        safeApiCall {
+        safeHttpCall {
             client.post("/api/v1/shops/$shopLocationId/phone-reveal") {
                 parameter("phone", phone)
-            }.body()
+            }
         }
 
     override suspend fun listMySafeDeals(): AppResult<List<SafeDealIntentDto>> =
-        safeApiCall {
-            client.get("/api/v1/safe-deals/mine").body()
+        safeHttpCall {
+            client.get("/api/v1/safe-deals/mine")
         }
 }
