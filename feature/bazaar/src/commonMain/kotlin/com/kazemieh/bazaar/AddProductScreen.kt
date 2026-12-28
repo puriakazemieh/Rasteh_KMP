@@ -45,6 +45,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -64,8 +66,8 @@ fun AddProductScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("افزودنِ محصولِ جدید", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") } },
+                title = { Text(stringResource(Resources.String.ApTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) } },
             )
         },
         bottomBar = {
@@ -79,7 +81,7 @@ fun AddProductScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (state.submitting) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White)
-                        else Text("ثبتِ محصول", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = Color.White)
+                        else Text(stringResource(Resources.String.ApSubmit), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }
@@ -103,7 +105,7 @@ fun AddProductScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.height(6.dp))
-                    Text("عکسِ اصلی", fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.primary)
+                    Text(stringResource(Resources.String.ApMainPhoto), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.primary)
                 }
                 repeat(2) {
                     Box(
@@ -114,43 +116,43 @@ fun AddProductScreen(
                 }
             }
 
-            FieldLabel("نامِ محصول")
-            FormField(state.title, viewModel::onTitle, "مثلاً قابِ محافظِ گوشی")
+            FieldLabel(stringResource(Resources.String.VendorProductName))
+            FormField(state.title, viewModel::onTitle, stringResource(Resources.String.ApNamePlaceholder))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FieldLabel("قیمت (تومان)")
-                    FormField(state.price, viewModel::onPrice, "۴۵۰٬۰۰۰", KeyboardType.Number)
+                    FieldLabel(stringResource(Resources.String.VendorPriceInput))
+                    FormField(state.price, viewModel::onPrice, stringResource(Resources.String.ApPriceSample), KeyboardType.Number)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FieldLabel("دسته‌بندی")
-                    FormField(state.category, viewModel::onCategory, "موبایل")
+                    FieldLabel(stringResource(Resources.String.ApCategory))
+                    FormField(state.category, viewModel::onCategory, stringResource(Resources.String.ApCategorySample))
                 }
             }
 
-            FieldLabel("وضعیتِ کالا")
+            FieldLabel(stringResource(Resources.String.ApConditionLabel))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ConditionChip("نو", state.condition == "NEW") { viewModel.onCondition("NEW") }
-                ConditionChip("کارکرده", state.condition == "USED") { viewModel.onCondition("USED") }
+                ConditionChip(stringResource(Resources.String.VendorConditionNew), state.condition == "NEW") { viewModel.onCondition("NEW") }
+                ConditionChip(stringResource(Resources.String.VendorConditionUsed), state.condition == "USED") { viewModel.onCondition("USED") }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FieldLabel("موجودی (تعداد)")
-                    FormField(state.stock, viewModel::onStock, "۱۰", KeyboardType.Number)
+                    FieldLabel(stringResource(Resources.String.ApStockQty))
+                    FormField(state.stock, viewModel::onStock, stringResource(Resources.String.ApStockSample), KeyboardType.Number)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FieldLabel("تخفیف (٪)")
-                    FormField(state.discount, viewModel::onDiscount, "۰", KeyboardType.Number)
+                    FieldLabel(stringResource(Resources.String.ApDiscountPct))
+                    FormField(state.discount, viewModel::onDiscount, stringResource(Resources.String.ApZeroSample), KeyboardType.Number)
                 }
             }
 
-            FieldLabel("توضیحات")
-            FormField(state.description, viewModel::onDescription, "ویژگی‌ها، گارانتی، نحوهٔ تحویل...", singleLine = false, minHeight = 74.dp)
+            FieldLabel(stringResource(Resources.String.ApDescription))
+            FormField(state.description, viewModel::onDescription, stringResource(Resources.String.ApDescriptionHint), singleLine = false, minHeight = 74.dp)
 
             if (state.shopBuyable) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(colors.accentSoft).padding(9.dp)) {
-                    Text("فروشگاهِ شما «خرید آنلاین» است؛ این محصول قابلِ افزودن به سبد خواهد بود.", fontSize = FontSize.EXTRA_SMALL, color = colors.primary)
+                    Text(stringResource(Resources.String.ApBuyableNotice), fontSize = FontSize.EXTRA_SMALL, color = colors.primary)
                 }
             }
             state.error?.let { Text(it, fontSize = FontSize.SMALL, color = colors.sale) }
@@ -216,12 +218,12 @@ private fun SuccessView(modifier: Modifier, onList: () -> Unit) {
             Icon(Icons.Default.Check, contentDescription = null, tint = colors.ok, modifier = Modifier.size(28.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text("محصول ثبت شد", fontSize = FontSize.MEDIUM, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
+        Text(stringResource(Resources.String.ApSuccessTitle), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.ExtraBold, color = colors.onSurface)
         Spacer(Modifier.height(8.dp))
-        Text("محصولِ شما در وضعیتِ «در انتظارِ تأییدِ ادمین» قرار گرفت.", fontSize = FontSize.SMALL, color = colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(stringResource(Resources.String.ApSuccessBody), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(18.dp))
         Box(
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.primary).clickable(onClick = onList).padding(horizontal = 22.dp, vertical = 11.dp),
-        ) { Text("مشاهدهٔ لیستِ محصولات", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = Color.White) }
+        ) { Text(stringResource(Resources.String.ApViewList), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = Color.White) }
     }
 }

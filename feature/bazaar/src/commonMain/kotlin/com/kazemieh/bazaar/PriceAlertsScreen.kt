@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** هشدارهای قیمت (pricealert). */
@@ -51,10 +53,10 @@ fun PriceAlertsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("هشدارهای قیمت", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.PaTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -63,10 +65,10 @@ fun PriceAlertsScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) {
-                        Center { Text("هشداری ثبت نکرده‌اید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                        Center { Text(stringResource(Resources.String.PaEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -79,12 +81,12 @@ fun PriceAlertsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(alert.productName ?: "کالا", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(alert.productName ?: stringResource(Resources.String.PaItemFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         Spacer(Modifier.height(4.dp))
-                                        Text("هدف: ${alert.targetPrice.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(Resources.String.PaTargetFormat, alert.targetPrice.toLong().toFaPrice()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     IconButton(onClick = { viewModel.remove(alert.id) }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(Resources.String.PaDelete), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }

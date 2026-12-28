@@ -5,6 +5,8 @@ import com.kazemieh.network.common.safeApiCall
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,9 +31,20 @@ data class HandoverAppointmentDto(
     val status: String = "PROPOSED",
 )
 
+@Serializable
+data class ProposeHandoverRequestDto(
+    val conversationId: Long,
+    val reservationId: Long? = null,
+    val spotId: Long,
+    val sellerUserId: Long,
+    val scheduledAt: String,
+    val checklistJson: String = "[]",
+)
+
 interface SafeMeetupApi {
     suspend fun listVerifiedSpots(clusterId: Long): AppResult<List<SafeMeetupSpotDto>>
     suspend fun listByConversation(conversationId: Long): AppResult<List<HandoverAppointmentDto>>
+    suspend fun proposeAppointment(req: ProposeHandoverRequestDto): AppResult<HandoverAppointmentDto>
 }
 
 class SafeMeetupApiImpl(private val client: HttpClient) : SafeMeetupApi {
@@ -40,4 +53,11 @@ class SafeMeetupApiImpl(private val client: HttpClient) : SafeMeetupApi {
 
     override suspend fun listByConversation(conversationId: Long): AppResult<List<HandoverAppointmentDto>> =
         safeApiCall { client.get("/api/v1/handovers/conversation/$conversationId").body() }
+
+    override suspend fun proposeAppointment(req: ProposeHandoverRequestDto): AppResult<HandoverAppointmentDto> =
+        safeApiCall {
+            client.post("/api/v1/handovers") {
+                setBody(req)
+            }.body()
+        }
 }

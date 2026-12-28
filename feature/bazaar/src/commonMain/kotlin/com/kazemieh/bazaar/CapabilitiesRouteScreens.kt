@@ -168,6 +168,7 @@ fun SafeMeetupSpotsRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    val errorMsg = stringResource(Resources.String.CapCommonError)
     LaunchedEffect(clusterId) { viewModel.load(clusterId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13MTitle,
@@ -178,7 +179,16 @@ fun SafeMeetupSpotsRoute(
     ) { spots ->
         SafeMeetupSpotsScreen(
             spots = spots,
-            onSelectSpot = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+            onSelectSpot = { spot ->
+                viewModel.proposeHandover(
+                    conversationId = 1L,
+                    spotId = spot.id,
+                    sellerUserId = 1L,
+                    scheduledAt = "2026-12-29T12:00:00Z",
+                ) { ok ->
+                    scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                }
+            },
         )
     }
 }
@@ -214,6 +224,7 @@ fun SurplusBagsRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    val errorMsg = stringResource(Resources.String.CapCommonError)
     LaunchedEffect(Unit) { viewModel.load() }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13QTitle,
@@ -224,7 +235,11 @@ fun SurplusBagsRoute(
     ) { bags ->
         SurplusBagsScreen(
             bags = bags,
-            onReserveBag = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+            onReserveBag = { bag ->
+                viewModel.reserveBag(bag.id, 1) { ok ->
+                    scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                }
+            },
         )
     }
 }
@@ -258,6 +273,7 @@ fun CommerceChatToolsRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    val errorMsg = stringResource(Resources.String.CapCommonError)
     LaunchedEffect(shopLocationId, conversationId) { viewModel.load(shopLocationId, conversationId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13TTitle,
@@ -269,7 +285,11 @@ fun CommerceChatToolsRoute(
         CommerceChatToolsScreen(
             quickReplies = data.quickReplies,
             offerCards = data.offerCards,
-            onAcceptOfferCard = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+            onAcceptOfferCard = { card ->
+                viewModel.acceptOfferCard(card.id, shopLocationId, conversationId) { ok ->
+                    scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                }
+            },
         )
     }
 }
@@ -302,6 +322,7 @@ fun IndoorDirectoryRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    val errorMsg = stringResource(Resources.String.CapCommonError)
     LaunchedEffect(clusterId) { viewModel.load(clusterId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13VTitle,
@@ -312,7 +333,11 @@ fun IndoorDirectoryRoute(
     ) { pack ->
         IndoorPassageDirectoryScreen(
             pack = pack,
-            onDownloadOfflinePack = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+            onDownloadOfflinePack = {
+                viewModel.refreshAndVerifyOfflinePack(pack.buildingId) { ok ->
+                    scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                }
+            },
         )
     }
 }
@@ -327,6 +352,9 @@ fun SellerTrustCardRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
+    val errorMsg = stringResource(Resources.String.CapCommonError)
+    var showClaimDialog by remember { mutableStateOf(false) }
+    var claimReason by remember { mutableStateOf("") }
     LaunchedEffect(shopLocationId) { viewModel.load(shopLocationId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapTrustTitle,
@@ -337,7 +365,38 @@ fun SellerTrustCardRoute(
     ) { card ->
         SellerTrustCardScreen(
             card = card,
-            onOpenGuaranteeClaim = { scope.launch { snackbarHostState.showSnackbar(savedMsg) } },
+            onOpenGuaranteeClaim = { showClaimDialog = true },
+        )
+    }
+    if (showClaimDialog) {
+        AlertDialog(
+            onDismissRequest = { showClaimDialog = false },
+            title = { Text(stringResource(Resources.String.CapTrustGuaranteeCta), fontWeight = FontWeight.Bold) },
+            text = {
+                TextField(
+                    value = claimReason,
+                    onValueChange = { claimReason = it },
+                    placeholder = { Text(stringResource(Resources.String.LegacyReportReasonPlaceholder)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = claimReason.isNotBlank(),
+                    onClick = {
+                        val reason = claimReason.trim()
+                        showClaimDialog = false
+                        claimReason = ""
+                        viewModel.openGuaranteeClaim(shopLocationId, reason) { ok ->
+                            scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                        }
+                    },
+                ) { Text(stringResource(Resources.String.LegacySend)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClaimDialog = false }) {
+                    Text(stringResource(Resources.String.LegacyCancel))
+                }
+            },
         )
     }
 }

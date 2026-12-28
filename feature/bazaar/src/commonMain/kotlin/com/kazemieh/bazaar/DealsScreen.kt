@@ -41,8 +41,10 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.features.FlashSale
 import com.kazemieh.domain.features.GroupBuy
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** پیشنهادها و جوایز: امتیازِ وفاداری + فلش + خریدِ گروهی. */
@@ -63,10 +65,10 @@ fun DealsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("پیشنهادها و جوایز", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.DealsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -82,29 +84,30 @@ fun DealsScreen(
                     Column(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(18.dp),
                     ) {
-                        Text("باشگاهِ وفاداری", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(Resources.String.DealsLoyalty), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(Modifier.height(6.dp))
-                        Text("${loyalty.points.toFaDigits()} امتیاز · سطحِ ${tierLabel(loyalty.tier)}", fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        val tier = stringResource(tierLabelRes(loyalty.tier))
+                        Text(stringResource(Resources.String.DealsPointsTierFormat, loyalty.points.toFaDigits(), tier), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }
 
-            item { SectionTitle("تخفیف‌های فلش ") }
+            item { SectionTitle(stringResource(Resources.String.DealsFlashTitle)) }
             when (val f = state.flash) {
                 is AppResult.Loading -> item { Loading() }
-                is AppResult.Error -> item { ErrorText("خطا در دریافتِ فلش") }
+                is AppResult.Error -> item { ErrorText(stringResource(Resources.String.DealsFlashError)) }
                 is AppResult.Success -> {
-                    if (f.data.isEmpty()) item { EmptyText("فلشِ فعالی نیست") }
+                    if (f.data.isEmpty()) item { EmptyText(stringResource(Resources.String.DealsFlashEmpty)) }
                     else items(f.data, key = { "f-${it.id}" }) { FlashCard(it) }
                 }
             }
 
-            item { SectionTitle("خریدِ گروهی ") }
+            item { SectionTitle(stringResource(Resources.String.DealsGroupBuyTitle)) }
             when (val g = state.groupBuys) {
                 is AppResult.Loading -> item { Loading() }
-                is AppResult.Error -> item { ErrorText("خطا در دریافتِ خریدِ گروهی") }
+                is AppResult.Error -> item { ErrorText(stringResource(Resources.String.DealsGroupBuyError)) }
                 is AppResult.Success -> {
-                    if (g.data.isEmpty()) item { EmptyText("خریدِ گروهیِ فعالی نیست") }
+                    if (g.data.isEmpty()) item { EmptyText(stringResource(Resources.String.DealsGroupBuyEmpty)) }
                     else items(g.data, key = { "g-${it.id}" }) { gb ->
                         GroupBuyCard(gb, joining = state.joiningId == gb.id, onJoin = { viewModel.join(gb.id) })
                     }
@@ -114,8 +117,10 @@ fun DealsScreen(
     }
 }
 
-private fun tierLabel(tier: String) = when (tier) {
-    "GOLD" -> "طلایی"; "SILVER" -> "نقره‌ای"; else -> "برنزی"
+private fun tierLabelRes(tier: String) = when (tier) {
+    "GOLD" -> Resources.String.DealsTierGold
+    "SILVER" -> Resources.String.DealsTierSilver
+    else -> Resources.String.DealsTierBronze
 }
 
 @Composable
@@ -127,13 +132,13 @@ private fun FlashCard(flash: FlashSale) {
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp),
     ) {
-        Text(flash.productName ?: "کالا", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(flash.productName ?: stringResource(Resources.String.DealsItemFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             flash.salePrice?.let {
-                Text("${it.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Resources.String.VendorPriceTomanFormat, it.toLong().toFaPrice()), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
-            Text("٪${flash.discountPercent.toFaDigits()} تخفیف", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.error)
+            Text(stringResource(Resources.String.DealsDiscountFormat, flash.discountPercent.toFaDigits()), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -145,16 +150,16 @@ private fun GroupBuyCard(gb: GroupBuy, joining: Boolean, onJoin: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(gb.productName ?: "کالا", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(gb.productName ?: stringResource(Resources.String.DealsItemFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(4.dp))
-            Text("${gb.unitPrice.toLong().toFaPrice()} تومان · ${gb.currentCount.toFaDigits()}/${gb.targetCount.toFaDigits()} نفر", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Resources.String.DealsGroupBuyMetaFormat, gb.unitPrice.toLong().toFaPrice(), gb.currentCount.toFaDigits(), gb.targetCount.toFaDigits()), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (gb.joined) {
-            Text("عضو شدید", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(Resources.String.DealsJoined), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
         } else {
             Button(onClick = onJoin, enabled = !joining, shape = RoundedCornerShape(10.dp)) {
                 if (joining) CircularProgressIndicator(modifier = Modifier.height(16.dp), color = MaterialTheme.colorScheme.onPrimary)
-                else Text("پیوستن")
+                else Text(stringResource(Resources.String.DealsJoin))
             }
         }
     }

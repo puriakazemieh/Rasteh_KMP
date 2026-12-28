@@ -44,6 +44,7 @@ import com.kazemieh.designsystem.Resources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.domain.interaction.Bookmark
 import com.kazemieh.domain.marketplace.Product
 import com.kazemieh.domain.marketplace.Shop
@@ -82,12 +83,12 @@ fun RastehHomeScreen(
         item { SearchField(onClick = navigateToSearch) }
 
         // گریدِ راسته‌ها (۵ ستونه)
-        item { SectionTitle("راسته‌های بازارچه") }
+        item { SectionTitle(stringResource(Resources.String.HomeRastehsTitle)) }
         item {
             when (val rastehs = state.rastehs) {
                 is AppResult.Loading -> CenterBox(90) { CircularProgressIndicator() }
                 is AppResult.Error -> CenterBox(90) {
-                    Text("خطا در دریافتِ راسته‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+                    Text(stringResource(Resources.String.HomeRastehsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
                 }
                 is AppResult.Success -> {
                     Column(
@@ -125,7 +126,7 @@ fun RastehHomeScreen(
         val shopBookmarks = state.bookmarks.filter { it.shopId != null }
         if (shopBookmarks.isNotEmpty()) {
             item {
-                SectionHeaderWithAll(title = "نشان‌شده‌ها", onAll = navigateToBookmarks)
+                SectionHeaderWithAll(title = stringResource(Resources.String.HomeBookmarksTitle), onAll = navigateToBookmarks)
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -141,7 +142,7 @@ fun RastehHomeScreen(
         // به‌تازگی دیده‌شده (محلی)
         if (state.recentProducts.isNotEmpty()) {
             item {
-                SectionTitle("به‌تازگی دیده‌شده")
+                SectionTitle(stringResource(Resources.String.HomeRecentTitle))
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -155,14 +156,14 @@ fun RastehHomeScreen(
         }
 
         // جدیدترین‌ها (بر اساسِ تب)
-        item { SectionTitle(if (state.homeTab == HomeTab.SHOPS) "جدیدترین فروشگاه‌ها" else "جدیدترین محصولات") }
+        item { SectionTitle(stringResource(if (state.homeTab == HomeTab.SHOPS) Resources.String.HomeNewestShops else Resources.String.HomeNewestProducts)) }
 
         if (state.homeTab == HomeTab.SHOPS) {
             when (val shops = state.newestShops) {
                 is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { PadText("خطا در دریافتِ فروشگاه‌ها") }
+                is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeShopsError)) }
                 is AppResult.Success -> {
-                    if (shops.data.isEmpty()) item { PadText("فروشگاهی نیست") }
+                    if (shops.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeShopsEmpty)) }
                     else items(shops.data, key = { "s-${it.id}" }) { shop ->
                         Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                             ShopCard(shop = shop, onClick = { navigateToShop(shop.id) })
@@ -173,9 +174,9 @@ fun RastehHomeScreen(
         } else {
             when (val products = state.newestProducts) {
                 is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { PadText("خطا در دریافتِ محصولات") }
+                is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeProductsError)) }
                 is AppResult.Success -> {
-                    if (products.data.isEmpty()) item { PadText("محصولی نیست") }
+                    if (products.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeProductsEmpty)) }
                     else items(products.data.chunked(2), key = { row -> "p-${row.first().id}" }) { rowItems ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
@@ -220,12 +221,12 @@ private fun SearchField(onClick: () -> Unit) {
     ) {
         Icon(
             painter = painterResource(Resources.Icon.Search),
-            contentDescription = "جست‌وجو",
+            contentDescription = stringResource(Resources.String.HomeSearchCd),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = "جست‌وجوی فروشگاه یا محصول",
+            text = stringResource(Resources.String.HomeSearchPlaceholder),
             fontSize = FontSize.REGULAR,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -255,7 +256,7 @@ private fun SegmentedTabs(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (tab == HomeTab.SHOPS) "فروشگاه‌ها" else "محصولات",
+                    text = stringResource(if (tab == HomeTab.SHOPS) Resources.String.HomeTabShops else Resources.String.HomeTabProducts),
                     fontSize = FontSize.SMALL,
                     fontWeight = FontWeight.Bold,
                     color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -284,7 +285,7 @@ private fun BookmarkChip(bm: Bookmark, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = bm.shopName ?: "فروشگاه",
+            text = bm.shopName ?: stringResource(Resources.String.LegacyShopTitle),
             fontSize = FontSize.EXTRA_SMALL,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -317,7 +318,7 @@ private fun RecentlyViewedChip(product: Product, onClick: () -> Unit) {
             maxLines = 1,
         )
         Text(
-            text = "${product.price.toLong().toFaPrice()} تومان",
+            text = stringResource(Resources.String.VendorPriceTomanFormat, product.price.toLong().toFaPrice()),
             fontSize = FontSize.EXTRA_SMALL,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -345,7 +346,7 @@ private fun SectionHeaderWithAll(title: String, onAll: () -> Unit) {
     ) {
         Text(title, modifier = Modifier.weight(1f), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Row(modifier = Modifier.clickable(onClick = onAll), verticalAlignment = Alignment.CenterVertically) {
-            Text("همه", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(Resources.String.HomeSeeAll), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
         }
     }

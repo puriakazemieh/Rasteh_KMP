@@ -45,6 +45,8 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** پرداختِ امانی (escrow): بازکردنِ امانت + آزادسازی پس از دریافت. */
@@ -64,9 +66,9 @@ fun EscrowScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("پرداختِ امانی", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.EscrowTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -77,7 +79,7 @@ fun EscrowScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("مبلغ را نزدِ بازارچه امانت بگذارید؛ پس از دریافتِ کالا آزادش کنید.", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(Resources.String.EscrowIntro), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,41 +87,41 @@ fun EscrowScreen(
                         value = amount,
                         onValueChange = { v -> amount = v.filter { it.isDigit() } },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("مبلغ (تومان)") },
+                        placeholder = { Text(stringResource(Resources.String.EscrowAmountPlaceholder)) },
                         singleLine = true,
                     )
                     Button(
                         onClick = { amount.toDoubleOrNull()?.let { viewModel.open(it, null); amount = "" } },
                         enabled = !state.busy && amount.toDoubleOrNull() != null,
                         shape = RoundedCornerShape(10.dp),
-                    ) { Text("امانت") }
+                    ) { Text(stringResource(Resources.String.EscrowHoldCta)) }
                 }
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("امانت‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.EscrowMineTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             when (val e = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    if (e.data.isEmpty()) item { Text("امانتی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                    if (e.data.isEmpty()) item { Text(stringResource(Resources.String.EscrowEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(e.data, key = { it.id }) { es ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${es.amount.toLong().toFaPrice()} تومان", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                                Text(statusLabelEscrow(es.status), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (es.status == "RELEASED") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                                Text(stringResource(Resources.String.VendorPriceTomanFormat, es.amount.toLong().toFaPrice()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                                Text(statusLabelEscrowRes(es.status)?.let { stringResource(it) } ?: es.status, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (es.status == "RELEASED") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                             }
                             es.orderId?.let {
                                 Spacer(Modifier.height(2.dp))
-                                Text("سفارش #${it.toFaDigits()}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(Resources.String.VendorOrderIdFormat, it.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (es.status == "HELD") {
                                 Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { viewModel.release(es.id) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text("تأییدِ دریافت و آزادسازی") }
+                                OutlinedButton(onClick = { viewModel.release(es.id) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.EscrowReleaseCta)) }
                             }
                         }
                     }
@@ -129,9 +131,9 @@ fun EscrowScreen(
     }
 }
 
-private fun statusLabelEscrow(status: String): String = when (status.uppercase()) {
-    "HELD" -> "در امانت"
-    "RELEASED" -> "آزادشده"
-    "REFUNDED" -> "بازپرداخت‌شده"
-    else -> status
+private fun statusLabelEscrowRes(status: String) = when (status.uppercase()) {
+    "HELD" -> Resources.String.EscrowStatusHeld
+    "RELEASED" -> Resources.String.EscrowStatusReleased
+    "REFUNDED" -> Resources.String.EscrowStatusRefunded
+    else -> null
 }

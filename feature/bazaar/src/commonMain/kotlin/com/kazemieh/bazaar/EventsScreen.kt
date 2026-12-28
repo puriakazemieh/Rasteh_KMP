@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** رویدادها و جشنواره‌ها (events). */
@@ -49,9 +51,9 @@ fun EventsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("رویدادها", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.EvTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -63,16 +65,16 @@ fun EventsScreen(
         ) {
             when (val e = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافتِ رویدادها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EvLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
                     if (e.data.isEmpty()) {
-                        item { Text("رویدادی برای نمایش نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                        item { Text(stringResource(Resources.String.EvEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     } else items(e.data, key = { it.id }) { ev ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                         ) {
-                            Text(" ${ev.title}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(ev.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.height(4.dp))
                             Text(ev.eventDate.take(10).toFaDigits(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             ev.description?.takeIf { it.isNotBlank() }?.let {

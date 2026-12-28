@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** مقایسهٔ فروشندگانِ یک محصول (compare) · ارزان‌ترین اول. */
@@ -56,17 +58,17 @@ fun CompareScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("مقایسهٔ فروشندگان", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") } },
+                title = { Text(stringResource(Resources.String.CmpTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) } },
             )
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
-                    if (s.data.isEmpty()) Center { Text("موردی برای مقایسه نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                    if (s.data.isEmpty()) Center { Text(stringResource(Resources.String.CmpEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     else LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
@@ -81,15 +83,17 @@ fun CompareScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(p.shopName ?: "فروشگاه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(p.shopName ?: stringResource(Resources.String.ApptShopFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                     Spacer(Modifier.height(2.dp))
+                                    val condText = stringResource(if (p.condition == "USED") Resources.String.VendorConditionUsed else Resources.String.VendorConditionNew)
+                                    val cheapestSuffix = if (cheapest) stringResource(Resources.String.CmpCheapestSuffix) else ""
                                     Text(
-                                        (if (p.condition == "USED") "کارکرده" else "نو") + if (cheapest) " · ارزان‌ترین" else "",
+                                        condText + cheapestSuffix,
                                         fontSize = FontSize.EXTRA_SMALL,
                                         color = if (cheapest) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                Text("${p.price.toLong().toFaPrice()} تومان", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(Resources.String.VendorPriceTomanFormat, p.price.toLong().toFaPrice()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }

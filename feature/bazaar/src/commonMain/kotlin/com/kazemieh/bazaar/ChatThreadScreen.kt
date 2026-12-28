@@ -39,7 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.interaction.Message
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,10 +60,10 @@ fun ChatThreadScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(title.ifBlank { "گفت‌وگو" }, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(title.ifBlank { stringResource(Resources.String.ChatFallbackTitle) }, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -72,12 +74,12 @@ fun ChatThreadScreen(
                 when (val msgs = state.messages) {
                     is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
                     is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        Text("خطا در دریافتِ پیام‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+                        Text(stringResource(Resources.String.CtLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
                     }
                     is AppResult.Success -> {
                         if (msgs.data.isEmpty()) {
                             Box(Modifier.fillMaxSize(), Alignment.Center) {
-                                Text("گفت‌وگو را شروع کنید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                                Text(stringResource(Resources.String.CtEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
                             }
                         } else {
                             LazyColumn(
@@ -140,7 +142,7 @@ private fun InputBar(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.weight(1f).clip(RoundedCornerShape(24.dp)),
-            placeholder = { Text("پیامِ خود را بنویسید...", fontSize = FontSize.REGULAR) },
+            placeholder = { Text(stringResource(Resources.String.CtInputPlaceholder), fontSize = FontSize.REGULAR) },
             singleLine = true,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -154,7 +156,7 @@ private fun InputBar(
         IconButton(onClick = onSend, enabled = !sending && value.isNotBlank()) {
             Icon(
                 Icons.AutoMirrored.Filled.Send,
-                contentDescription = "ارسال",
+                contentDescription = stringResource(Resources.String.LegacySend),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

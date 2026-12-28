@@ -36,6 +36,7 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** فهرستِ گفت‌وگوها (chatList). */
@@ -52,10 +53,10 @@ fun ChatListScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("گفت‌وگوها", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.ChatListTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -64,11 +65,12 @@ fun ChatListScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ گفت‌وگوها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.ChatListLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) {
-                        Center { Text("هنوز گفت‌وگویی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                        Center { Text(stringResource(Resources.String.ChatListEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     } else {
+                        val fallbackTitle = stringResource(Resources.String.ChatFallbackTitle)
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -80,7 +82,7 @@ fun ChatListScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .clickable { navigateToChat(convo.id, convo.shopName ?: "گفت‌وگو") }
+                                        .clickable { navigateToChat(convo.id, convo.shopName ?: fallbackTitle) }
                                         .padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -90,7 +92,7 @@ fun ChatListScreen(
                                     ) { Icon(painterResource(Resources.Icon.StorePin), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
                                     Spacer(Modifier.size(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(convo.shopName ?: "فروشگاه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(convo.shopName ?: stringResource(Resources.String.ApptShopFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         convo.lastMessagePreview?.let {
                                             Spacer(Modifier.size(2.dp))
                                             Text(it, fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

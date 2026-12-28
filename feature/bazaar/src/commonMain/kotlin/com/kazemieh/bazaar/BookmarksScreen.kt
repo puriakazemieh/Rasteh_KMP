@@ -37,6 +37,7 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** نشان‌شده‌ها (bookmarks) · فروشگاه/کالا. */
@@ -53,10 +54,10 @@ fun BookmarksScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("نشان‌شده‌ها", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.BmTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -65,10 +66,10 @@ fun BookmarksScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ نشان‌شده‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.BmLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) {
-                        Center { Text("چیزی نشان نکرده‌اید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                        Center { Text(stringResource(Resources.String.BmEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -92,19 +93,19 @@ fun BookmarksScreen(
                                     Spacer(Modifier.size(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            bm.shopName ?: bm.productName ?: "نشان‌شده",
+                                            bm.shopName ?: bm.productName ?: stringResource(Resources.String.BmFallback),
                                             fontSize = FontSize.REGULAR,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface,
                                         )
                                         Text(
-                                            if (bm.shopId != null) "فروشگاه" else "کالا",
+                                            stringResource(if (bm.shopId != null) Resources.String.ApptShopFallback else Resources.String.PaItemFallback),
                                             fontSize = FontSize.EXTRA_SMALL,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     IconButton(onClick = { viewModel.remove(bm.id) }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(Resources.String.PaDelete), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }

@@ -44,6 +44,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.search.CanonicalSearchResult
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** جست‌وجوی فروشگاه‌ها و محصولات (تب جست‌وجو) با پشتیبانی از ranking reasons و تازگی موجودی. */
@@ -60,7 +61,7 @@ fun SearchScreen(
             value = state.query,
             onValueChange = viewModel::onQuery,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(16.dp)),
-            placeholder = { Text("جست‌وجوی فروشگاه یا محصول", fontSize = FontSize.REGULAR) },
+            placeholder = { Text(stringResource(Resources.String.HomeSearchPlaceholder), fontSize = FontSize.REGULAR) },
             leadingIcon = { Icon(painterResource(Resources.Icon.Search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -85,11 +86,11 @@ fun SearchScreen(
                     viewModel.onFreshOnly(!state.freshOnly)
                     if (state.query.isNotBlank()) viewModel.search()
                 },
-                label = { Text("فقط موجودی تازه", fontSize = FontSize.SMALL) },
+                label = { Text(stringResource(Resources.String.SearchFreshOnly), fontSize = FontSize.SMALL) },
             )
             if (state.normalizedQuery.isNotBlank() && state.normalizedQuery != state.query.trim()) {
                 Text(
-                    text = "جستجو برای: ${state.normalizedQuery}",
+                    text = stringResource(Resources.String.SearchForFormat, state.normalizedQuery),
                     fontSize = FontSize.SMALL,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -107,7 +108,7 @@ fun SearchScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text("نتیجه‌ای یافت نشد", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                            Text(stringResource(Resources.String.SearchNoResults), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
                             page.suggestions.forEach { suggestion ->
                                 Text(
                                     text = "• $suggestion",
@@ -136,16 +137,16 @@ fun SearchScreen(
                                         TextButton(
                                             enabled = page.page > 0,
                                             onClick = { viewModel.search(page.page - 1) },
-                                        ) { Text("صفحه قبل") }
+                                        ) { Text(stringResource(Resources.String.SearchPrevPage)) }
                                         Text(
-                                            text = "صفحه ${page.page + 1} از ${page.totalPages}",
+                                            text = stringResource(Resources.String.SearchPageOfFormat, page.page + 1, page.totalPages),
                                             fontSize = FontSize.SMALL,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                         TextButton(
                                             enabled = page.page + 1 < page.totalPages,
                                             onClick = { viewModel.search(page.page + 1) },
-                                        ) { Text("صفحه بعد") }
+                                        ) { Text(stringResource(Resources.String.SearchNextPage)) }
                                     }
                                 }
                             }
@@ -166,15 +167,12 @@ private fun CanonicalSearchResultCard(item: CanonicalSearchResult) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
                 if (item.sponsored) {
-                    Text("تبلیغاتی", color = MaterialTheme.colorScheme.primary, fontSize = FontSize.SMALL)
+                    Text(stringResource(Resources.String.SearchSponsored), color = MaterialTheme.colorScheme.primary, fontSize = FontSize.SMALL)
                 }
             }
+            val statusSuffix = stringResource(if (item.stale) Resources.String.SearchNeedsConfirm else Resources.String.SearchVerifiedDot)
             Text(
-                text = buildString {
-                    append(item.shopName)
-                    if (item.stale) append(" • نیاز به استعلام مجدد")
-                    else append(" • تأییدشده")
-                },
+                text = "${item.shopName}$statusSuffix",
                 fontSize = FontSize.SMALL,
                 color = if (item.stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -201,12 +199,12 @@ private fun LegacyShopSearchResults(
     navigateToShop: (Long) -> Unit,
 ) {
     when (val res = state.results) {
-        null -> Center { Text("برای جستجو یک عبارت وارد کنید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+        null -> Center { Text(stringResource(Resources.String.SearchEnterQuery), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
         is AppResult.Loading -> Center { CircularProgressIndicator() }
-        is AppResult.Error -> Center { Text("خطا در جستجو", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+        is AppResult.Error -> Center { Text(stringResource(Resources.String.SearchError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
         is AppResult.Success -> {
             if (res.data.isEmpty()) {
-                Center { Text("نتیجه‌ای یافت نشد", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                Center { Text(stringResource(Resources.String.SearchNoResults), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),

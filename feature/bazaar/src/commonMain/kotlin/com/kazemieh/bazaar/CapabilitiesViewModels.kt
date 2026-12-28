@@ -220,6 +220,21 @@ class SafeMeetupSpotsViewModel(
             }
         }
     }
+
+    fun proposeHandover(
+        conversationId: Long,
+        spotId: Long,
+        sellerUserId: Long,
+        scheduledAt: String,
+        onResult: (Boolean) -> Unit,
+    ) {
+        viewModelScope.launch {
+            when (repository.proposeAppointment(conversationId, spotId, sellerUserId, scheduledAt)) {
+                is AppResult.Success -> onResult(true)
+                else -> onResult(false)
+            }
+        }
+    }
 }
 
 // 13O — Out-of-stock Substitution Proposals
@@ -267,6 +282,18 @@ class SurplusBagsViewModel(
                 is AppResult.Success -> _state.value = if (res.data.isEmpty()) CapabilityUiState.Empty else CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun reserveBag(bagId: Long, quantity: Int = 1, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            when (repository.reserveBag(bagId, quantity)) {
+                is AppResult.Success -> {
+                    load()
+                    onResult(true)
+                }
+                else -> onResult(false)
             }
         }
     }
@@ -330,6 +357,18 @@ class CommerceChatToolsViewModel(
             }
         }
     }
+
+    fun acceptOfferCard(cardId: Long, shopLocationId: Long, conversationId: Long, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            when (repository.acceptOfferCard(cardId)) {
+                is AppResult.Success -> {
+                    load(shopLocationId, conversationId)
+                    onResult(true)
+                }
+                else -> onResult(false)
+            }
+        }
+    }
 }
 
 // 13U — Demand Radar & Price Benchmark
@@ -379,6 +418,24 @@ class SellerTrustCardViewModel(
             }
         }
     }
+
+    fun openGuaranteeClaim(
+        shopLocationId: Long,
+        reason: String,
+        referenceType: String = "ORDER",
+        referenceId: Long = shopLocationId,
+        onResult: (Boolean) -> Unit,
+    ) {
+        viewModelScope.launch {
+            when (repository.openGuaranteeClaim(shopLocationId, referenceType, referenceId, reason)) {
+                is AppResult.Success -> {
+                    load(shopLocationId)
+                    onResult(true)
+                }
+                else -> onResult(false)
+            }
+        }
+    }
 }
 
 // 13V — Indoor Passage Directory & Offline Pack
@@ -406,6 +463,18 @@ class IndoorDirectoryViewModel(
                 }
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(buildingsRes.code)
                 AppResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun refreshAndVerifyOfflinePack(buildingId: Long, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            when (val packRes = repository.getOfflinePack(buildingId)) {
+                is AppResult.Success -> {
+                    _state.value = CapabilityUiState.Ready(packRes.data)
+                    onResult(packRes.data.sha256Checksum.isNotBlank())
+                }
+                else -> onResult(false)
             }
         }
     }

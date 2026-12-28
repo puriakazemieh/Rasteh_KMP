@@ -38,7 +38,9 @@ import com.kazemieh.bazaar.component.ProductCard
 import com.kazemieh.bazaar.component.ShopCard
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.responsiveMaxWidth
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -74,12 +76,12 @@ fun RastehSearchScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
                 actions = {
                     IconButton(onClick = { navigateToWayfind(locationId, locationName) }) {
-                        Icon(imageVector = Icons.Default.Place, contentDescription = "مسیریابِ محل")
+                        Icon(imageVector = Icons.Default.Place, contentDescription = stringResource(Resources.String.WfTitle))
                     }
                 },
             )
@@ -100,7 +102,7 @@ fun RastehSearchScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = if (tab == HomeTab.SHOPS) "فروشگاه‌ها" else "محصولات",
+                            text = stringResource(if (tab == HomeTab.SHOPS) Resources.String.HomeTabShops else Resources.String.HomeTabProducts),
                             fontSize = FontSize.SMALL,
                             fontWeight = FontWeight.Bold,
                             color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -113,9 +115,9 @@ fun RastehSearchScreen(
                 if (state.tab == HomeTab.SHOPS) {
                     when (val s = state.shops) {
                         is AppResult.Loading -> Center { CircularProgressIndicator() }
-                        is AppResult.Error -> Center { Text("خطا در دریافتِ فروشگاه‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                        is AppResult.Error -> Center { Text(stringResource(Resources.String.HomeShopsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                         is AppResult.Success -> {
-                            if (s.data.isEmpty()) Center { Text("فروشگاهی در این محل نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                            if (s.data.isEmpty()) Center { Text(stringResource(Resources.String.RsEmptyShops), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                             else LazyColumn(
                                 modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
                                 contentPadding = PaddingValues(16.dp),
@@ -128,9 +130,9 @@ fun RastehSearchScreen(
                 } else {
                     when (val p = state.products) {
                         is AppResult.Loading -> Center { CircularProgressIndicator() }
-                        is AppResult.Error -> Center { Text("خطا در دریافتِ محصولات", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                        is AppResult.Error -> Center { Text(stringResource(Resources.String.HomeProductsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                         is AppResult.Success -> {
-                            if (p.data.isEmpty()) Center { Text("محصولی در این محل نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                            if (p.data.isEmpty()) Center { Text(stringResource(Resources.String.RsEmptyProducts), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                             else LazyColumn(
                                 modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
                                 contentPadding = PaddingValues(16.dp),

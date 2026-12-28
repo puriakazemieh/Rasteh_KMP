@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** انجمنِ بازارچه (community). */
@@ -54,9 +56,9 @@ fun CommunityScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("انجمنِ بازارچه", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.CommTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -65,9 +67,9 @@ fun CommunityScreen(
             Box(modifier = Modifier.weight(1f)) {
                 when (val p = state.posts) {
                     is AppResult.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-                    is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("خطا در دریافتِ پست‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                    is AppResult.Error -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.CommLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                     is AppResult.Success -> {
-                        if (p.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("اولین پست را بنویسید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                        if (p.data.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(Resources.String.CommEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                         else LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
@@ -75,11 +77,11 @@ fun CommunityScreen(
                         ) {
                             items(p.data, key = { it.id }) { post ->
                                 Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
-                                    Text(post.authorName ?: "کاربر", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(post.authorName ?: stringResource(Resources.String.LegacyUser), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                     Spacer(Modifier.size(6.dp))
                                     Text(post.body, fontSize = FontSize.REGULAR, color = MaterialTheme.colorScheme.onSurface)
                                     Spacer(Modifier.size(6.dp))
-                                    Text("${post.commentCount.toFaDigits()} نظر", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(Resources.String.CommCommentsFormat, post.commentCount.toFaDigits()), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -91,7 +93,7 @@ fun CommunityScreen(
                     value = state.input,
                     onValueChange = viewModel::onInput,
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(24.dp)),
-                    placeholder = { Text("پستِ جدید...", fontSize = FontSize.REGULAR) },
+                    placeholder = { Text(stringResource(Resources.String.CommNewPostPlaceholder), fontSize = FontSize.REGULAR) },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -103,7 +105,7 @@ fun CommunityScreen(
                 )
                 Spacer(Modifier.size(8.dp))
                 IconButton(onClick = viewModel::post, enabled = !state.posting && state.input.isNotBlank()) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "ارسال", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(Resources.String.LegacySend), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import com.kazemieh.designsystem.FontSize
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.designsystem.Resources
 import androidx.compose.foundation.layout.size
 
@@ -50,15 +51,16 @@ fun VisualSearchScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val pickPhotoSoon = stringResource(Resources.String.VsPickPhotoSoon)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("جست‌وجوی تصویری", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.VsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -73,19 +75,19 @@ fun VisualSearchScreen(
                 contentAlignment = Alignment.Center,
             ) { Icon(painterResource(Resources.Icon.Search), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp)) }
             Text(
-                "با انتخابِ عکسِ یک کالا، مشابهِ آن را در بازارچه پیدا کنید. این قابلیت به‌زودی فعال می‌شود.",
+                stringResource(Resources.String.VsDesc),
                 fontSize = FontSize.SMALL,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             OutlinedButton(
-                onClick = { scope.launch { snackbar.showSnackbar("انتخابِ عکس به‌زودی فعال می‌شود") } },
+                onClick = { scope.launch { snackbar.showSnackbar(pickPhotoSoon) } },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-            ) { Text("انتخابِ عکس") }
+            ) { Text(stringResource(Resources.String.VsPickPhoto)) }
             Spacer(Modifier.height(4.dp))
             Button(onClick = navigateToSearch, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                Text("جست‌وجوی متنی")
+                Text(stringResource(Resources.String.VsTextSearch))
             }
         }
     }

@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** دفترچهٔ ضمانتِ دیجیتال (warranty): ثبت + فهرست. */
@@ -62,9 +64,9 @@ fun WarrantyScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("ضمانت‌نامه‌ها", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.WarTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -74,42 +76,42 @@ fun WarrantyScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { Text("ثبتِ ضمانت‌نامه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
+            item { Text(stringResource(Resources.String.WarRegisterTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
             item {
-                TextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("نامِ کالا") }, singleLine = true)
+                TextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text(stringResource(Resources.String.WarItemName)) }, singleLine = true)
             }
             item {
-                TextField(value = serial, onValueChange = { serial = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("شمارهٔ سریال (اختیاری)") }, singleLine = true)
+                TextField(value = serial, onValueChange = { serial = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text(stringResource(Resources.String.WarSerialOpt)) }, singleLine = true)
             }
             item {
                 Button(
                     onClick = { viewModel.add(title, serial); title = ""; serial = "" },
                     enabled = !state.busy && title.isNotBlank(),
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("ثبت") }
+                ) { Text(stringResource(Resources.String.LegacySubmit)) }
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("ضمانت‌نامه‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.WarMineTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             when (val w = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    if (w.data.isEmpty()) item { Text("ضمانت‌نامه‌ای ثبت نشده است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                    if (w.data.isEmpty()) item { Text(stringResource(Resources.String.WarEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(w.data, key = { it.id }) { wr ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                         ) {
-                            Text(" ${wr.title}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(wr.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             wr.serial?.takeIf { it.isNotBlank() }?.let {
                                 Spacer(Modifier.height(4.dp))
-                                Text("سریال: ${it.toFaDigits()}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(Resources.String.WarSerialFormat, it.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             wr.validUntil?.takeIf { it.isNotBlank() }?.let {
                                 Spacer(Modifier.height(2.dp))
-                                Text("اعتبار تا: ${it.take(10).toFaDigits()}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(Resources.String.WarValidUntilFormat, it.take(10).toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

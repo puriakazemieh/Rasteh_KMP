@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** «نوبت‌های من» (appointment): رزروهای بازدیدِ حضوریِ کاربر از فروشگاه‌ها. */
@@ -50,9 +52,9 @@ fun AppointmentsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("نوبت‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.ApptTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -64,20 +66,20 @@ fun AppointmentsScreen(
         ) {
             when (val a = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(80.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافتِ نوبت‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.ApptLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
                     if (a.data.isEmpty()) {
-                        item { Text("هنوز نوبتی رزرو نکرده‌اید. از صفحهٔ هر فروشگاه می‌توانید نوبتِ بازدید بگیرید.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                        item { Text(stringResource(Resources.String.ApptEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     } else {
                         items(a.data, key = { it.id }) { ap ->
                             Column(
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                             ) {
-                                Text(ap.shopName ?: "فروشگاه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text(ap.shopName ?: stringResource(Resources.String.ApptShopFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("زمان: ${ap.scheduledAt.toFaDigits()}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(Resources.String.ApptTimeFormat, ap.scheduledAt.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("· ${statusLabelAppointment(ap.status)}", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 }
                                 ap.note?.takeIf { it.isNotBlank() }?.let {
@@ -93,10 +95,11 @@ fun AppointmentsScreen(
     }
 }
 
+@Composable
 private fun statusLabelAppointment(status: String): String = when (status.uppercase()) {
-    "PENDING" -> "در انتظارِ تأیید"
-    "CONFIRMED" -> "تأییدشده"
-    "CANCELLED", "CANCELED" -> "لغوشده"
-    "DONE", "COMPLETED" -> "انجام‌شده"
+    "PENDING" -> stringResource(Resources.String.ApptStatusPending)
+    "CONFIRMED" -> stringResource(Resources.String.ApptStatusConfirmed)
+    "CANCELLED", "CANCELED" -> stringResource(Resources.String.ApptStatusCancelled)
+    "DONE", "COMPLETED" -> stringResource(Resources.String.ApptStatusDone)
     else -> status
 }

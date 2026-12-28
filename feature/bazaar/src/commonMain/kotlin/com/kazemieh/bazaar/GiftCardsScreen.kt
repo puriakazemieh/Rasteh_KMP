@@ -45,6 +45,8 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** کارت‌های هدیه (giftcard): ساخت، دریافت با کد، فهرست. */
@@ -64,9 +66,9 @@ fun GiftCardsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("کارت‌های هدیه", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.GcTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -77,7 +79,7 @@ fun GiftCardsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("ساختِ کارتِ هدیه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.GcIssueTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -89,28 +91,28 @@ fun GiftCardsScreen(
                 }
             }
             item {
-                Text("دریافتِ کارت با کد", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.GcRedeemTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text("کدِ کارت") }, singleLine = true)
-                    Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text("دریافت") }
+                    TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.GcCodePlaceholder)) }, singleLine = true)
+                    Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.GcRedeemCta)) }
                 }
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("کارت‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.GcMineTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             when (val c = state.cards) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    if (c.data.isEmpty()) item { Text("کارتی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                    if (c.data.isEmpty()) item { Text(stringResource(Resources.String.GcEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(c.data, key = { it.id }) { card ->
                         Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(16.dp)) {
-                            Text("کد: ${card.code.toFaDigits()}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(stringResource(Resources.String.GcCodeFormat, card.code.toFaDigits()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                             Spacer(Modifier.height(6.dp))
-                            Text("موجودی: ${card.balance.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(stringResource(Resources.String.GcBalanceFormat, card.balance.toLong().toFaPrice()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                     }
                 }

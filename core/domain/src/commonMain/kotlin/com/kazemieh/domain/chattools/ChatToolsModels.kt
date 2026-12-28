@@ -11,4 +11,5 @@ data class ChatOfferCard(val id: Long = 0, val conversationId: Long = 0, val sho
 interface ChatToolsRepository {
     suspend fun listQuickReplies(shopLocationId: Long): AppResult<List<MerchantQuickReply>>
     suspend fun listConversationOfferCards(conversationId: Long): AppResult<List<ChatOfferCard>>
+    suspend fun acceptOfferCard(cardId: Long): AppResult<ChatOfferCard>
 }

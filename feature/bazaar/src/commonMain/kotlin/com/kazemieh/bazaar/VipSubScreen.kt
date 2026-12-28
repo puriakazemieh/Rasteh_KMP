@@ -35,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** «بازارچه پلاس» (vipsub): وضعیتِ اشتراکِ ویژه + فعال‌سازی. */
@@ -53,9 +55,9 @@ fun VipSubScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("بازارچه پلاس", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.VipTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -76,16 +78,16 @@ fun VipSubScreen(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer).padding(20.dp),
             ) {
-                Text(if (active) "اشتراکِ شما فعال است " else "بازارچه پلاس", fontSize = FontSize.LARGE, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(if (active) Resources.String.VipActiveTitle else Resources.String.VipTitle), fontSize = FontSize.LARGE, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    if (active) "به همهٔ مزایای ویژه دسترسی دارید." else "با فعال‌سازیِ بازارچه پلاس از ارسالِ رایگان، تخفیف‌های ویژه و پشتیبانیِ سریع بهره‌مند شوید.",
+                    stringResource(if (active) Resources.String.VipActiveBody else Resources.String.VipInactiveBody),
                     fontSize = FontSize.SMALL,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 sub?.expiresAt?.takeIf { active }?.let {
                     Spacer(Modifier.height(8.dp))
-                    Text("اعتبار تا: ${it.toFaDigits()}", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(stringResource(Resources.String.WarValidUntilFormat, it.toFaDigits()), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
 
@@ -94,7 +96,7 @@ fun VipSubScreen(
                 enabled = !state.busy,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (active) "تمدیدِ اشتراک" else "فعال‌سازیِ بازارچه پلاس") }
+            ) { Text(stringResource(if (active) Resources.String.VipRenew else Resources.String.VipActivate)) }
         }
     }
 }

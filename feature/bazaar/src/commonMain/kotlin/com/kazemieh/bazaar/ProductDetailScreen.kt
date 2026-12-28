@@ -58,6 +58,7 @@ import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.domain.marketplace.Product
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
@@ -95,15 +96,15 @@ fun ProductDetailScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("محصول", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") } },
+                title = { Text(stringResource(Resources.String.PdTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) } },
             )
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val p = state.product) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ محصول", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.PdLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     val product = p.data
                     Column(modifier = Modifier.fillMaxSize()) {
@@ -122,9 +123,9 @@ fun ProductDetailScreen(
                                         }
                                         Spacer(Modifier.size(10.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(product.shopName ?: "فروشگاه", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                            Text(product.shopName ?: stringResource(Resources.String.LegacyShopTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text("مشاهدهٔ فروشگاه", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.primary)
+                                                Text(stringResource(Resources.String.PdViewShop), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.primary)
                                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                             }
                                         }
@@ -137,9 +138,9 @@ fun ProductDetailScreen(
                             if (state.otherSellers.isNotEmpty()) {
                                 item {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("دیدن در فروشگاه‌های دیگر", modifier = Modifier.weight(1f), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(stringResource(Resources.String.PdOtherSellers), modifier = Modifier.weight(1f), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         Row(modifier = Modifier.clickable { navigateToCompare(productId) }, verticalAlignment = Alignment.CenterVertically) {
-                                            Text("مقایسه", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
+                                            Text(stringResource(Resources.String.PdCompare), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
                                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                         }
                                     }
@@ -151,16 +152,17 @@ fun ProductDetailScreen(
                             item {
                                 Spacer(Modifier.height(4.dp))
                                 OutlinedButton(onClick = { showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
-                                    Text("گزارشِ تخلف", color = MaterialTheme.colorScheme.error)
+                                    Text(stringResource(Resources.String.LegacyReportViolation), color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
+                        val fallbackShopName = stringResource(Resources.String.LegacyShopTitle)
                         StickyBar(
                             product = product,
                             busy = state.busy,
                             onBuy = { viewModel.buy(product) },
                             onOffer = { showOffer = true },
-                            onChat = { viewModel.startChat(product.shopName ?: "فروشگاه") },
+                            onChat = { viewModel.startChat(product.shopName ?: fallbackShopName) },
                             onCall = {
                                 val phone = product.shopPhone
                                 if (!phone.isNullOrBlank()) dial(phone) else product.shopId?.let(navigateToShop)
@@ -204,14 +206,24 @@ private fun PriceBlock(product: Product) {
         Spacer(Modifier.height(8.dp))
         if (product.price > 0) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${product.price.toLong().toFaPrice()} تومان", fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Resources.String.VendorPriceTomanFormat, product.price.toLong().toFaPrice()), fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 product.oldPrice?.let { Text(it.toLong().toFaPrice(), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough) }
             }
         } else {
-            Text("نمایشی · برای قیمت تماس بگیرید", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Resources.String.PdShowcaseCallForPrice), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(4.dp))
-        Text(if (product.condition == "USED") "کارکرده" else if (product.condition == "REFURBISHED") "بازسازی‌شده" else "نو", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(
+                when (product.condition) {
+                    "USED" -> Resources.String.VendorConditionUsed
+                    "REFURBISHED" -> Resources.String.PdConditionRefurbished
+                    else -> Resources.String.VendorConditionNew
+                },
+            ),
+            fontSize = FontSize.EXTRA_SMALL,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -228,8 +240,8 @@ private fun OtherSellerRow(seller: Product, cheapest: Boolean, onClick: () -> Un
         }
         Spacer(Modifier.size(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(seller.shopName ?: "فروشگاه", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            if (cheapest) Text("ارزان‌ترین", fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.tertiary)
+            Text(seller.shopName ?: stringResource(Resources.String.LegacyShopTitle), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            if (cheapest) Text(stringResource(Resources.String.PdCheapest), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.tertiary)
         }
         Text("${seller.price.toLong().toFaPrice()}", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     }
@@ -244,18 +256,18 @@ private fun StickyBar(product: Product, busy: Boolean, onBuy: () -> Unit, onOffe
     ) {
         if (product.isBuyable) {
             Button(onClick = onBuy, enabled = !busy && product.purchasable, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) {
-                if (busy) CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary) else Text("افزودن به سبد")
+                if (busy) CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary) else Text(stringResource(Resources.String.PdAddToCart))
             }
             if (product.shopId != null) {
-                OutlinedButton(onClick = onOffer, shape = RoundedCornerShape(11.dp)) { Text("پیشنهاد") }
+                OutlinedButton(onClick = onOffer, shape = RoundedCornerShape(11.dp)) { Text(stringResource(Resources.String.PdOfferShort)) }
             }
-            IconButton(onClick = onChat) { Icon(Icons.AutoMirrored.Filled.Message, contentDescription = "چت", tint = MaterialTheme.colorScheme.primary) }
+            IconButton(onClick = onChat) { Icon(Icons.AutoMirrored.Filled.Message, contentDescription = stringResource(Resources.String.PdChatShort), tint = MaterialTheme.colorScheme.primary) }
         } else {
             Button(onClick = onChat, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) {
-                Icon(Icons.AutoMirrored.Filled.Message, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text("چت با فروشگاه")
+                Icon(Icons.AutoMirrored.Filled.Message, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.PdChatWithShop))
             }
             OutlinedButton(onClick = onCall, shape = RoundedCornerShape(11.dp)) {
-                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(6.dp)); Text("تماس")
+                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(6.dp)); Text(stringResource(Resources.String.LegacyCall))
             }
         }
     }
@@ -269,16 +281,16 @@ private fun OfferDialogPd(onDismiss: () -> Unit, onSubmit: (Double, String?) -> 
     val amountValue = amount.toDoubleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("پیشنهادِ قیمت", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(Resources.String.LegacyMakeOffer), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                TextField(value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() } }, placeholder = { Text("مبلغِ پیشنهادی (تومان)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextField(value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() } }, placeholder = { Text(stringResource(Resources.String.LegacyOfferAmountPlaceholder)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Spacer(Modifier.height(10.dp))
-                TextField(value = message, onValueChange = { message = it }, placeholder = { Text("توضیح (اختیاری)") })
+                TextField(value = message, onValueChange = { message = it }, placeholder = { Text(stringResource(Resources.String.LegacyNoteOptional)) })
             }
         },
-        confirmButton = { TextButton(onClick = { amountValue?.let { onSubmit(it, message.ifBlank { null }) } }, enabled = amountValue != null && amountValue > 0) { Text("ثبت") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        confirmButton = { TextButton(onClick = { amountValue?.let { onSubmit(it, message.ifBlank { null }) } }, enabled = amountValue != null && amountValue > 0) { Text(stringResource(Resources.String.LegacySubmit)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 
@@ -288,10 +300,10 @@ private fun ReportDialogPd(onDismiss: () -> Unit, onSubmit: (String?) -> Unit) {
     var reason by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("گزارشِ تخلف", fontWeight = FontWeight.Bold) },
-        text = { TextField(value = reason, onValueChange = { reason = it }, placeholder = { Text("علتِ گزارش") }) },
-        confirmButton = { TextButton(onClick = { onSubmit(reason.ifBlank { null }) }) { Text("ارسال") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        title = { Text(stringResource(Resources.String.LegacyReportViolation), fontWeight = FontWeight.Bold) },
+        text = { TextField(value = reason, onValueChange = { reason = it }, placeholder = { Text(stringResource(Resources.String.LegacyReportReasonPlaceholder)) }) },
+        confirmButton = { TextButton(onClick = { onSubmit(reason.ifBlank { null }) }) { Text(stringResource(Resources.String.LegacySend)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
     )
 }
 

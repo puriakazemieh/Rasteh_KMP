@@ -38,6 +38,7 @@ import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
 import org.koin.compose.viewmodel.koinViewModel
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.designsystem.Resources
 
 /** فیدِ فعالیت (activity) · نشان‌کردن‌ها و سفارش‌های اخیرِ کاربر. */
@@ -53,9 +54,9 @@ fun ActivityScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("فعالیت‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.ActTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -67,10 +68,10 @@ fun ActivityScreen(
         ) {
             when (val a = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافتِ فعالیت‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.ActLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
                     if (a.data.isEmpty()) {
-                        item { Text("هنوز فعالیتی ثبت نشده است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                        item { Text(stringResource(Resources.String.ActEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     } else items(a.data.size) { i ->
                         val act = a.data[i]
                         Row(
@@ -86,7 +87,7 @@ fun ActivityScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(act.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 act.subtitle?.takeIf { it.isNotBlank() }?.let {
-                                    Text("${it.toFaDigits()} تومان", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(Resources.String.ActSubtitleTomanFormat, it.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 act.createdAt?.takeIf { it.isNotBlank() }?.let {
                                     Text(it.take(10).toFaDigits(), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** لایوشاپینگ (live): فهرستِ پخش‌های زنده. پخش‌کنندهٔ ویدئو در فازِ بعد. */
@@ -52,9 +54,9 @@ fun LiveScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("لایوشاپینگ", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.LiveTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -66,32 +68,31 @@ fun LiveScreen(
         ) {
             when (val l = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافتِ پخش‌های زنده", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.LiveLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
                     if (l.data.isEmpty()) {
-                        item { Text("در حالِ حاضر پخشِ زنده‌ای نیست", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                        item { Text(stringResource(Resources.String.LiveEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     } else items(l.data, key = { it.id }) { live ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         ) {
-                            // «پخش‌کننده»یِ جای‌گیر (placeholder) · ویدئوی واقعی در فازِ بعد.
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(150.dp).background(MaterialTheme.colorScheme.surface),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(" زنده", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                                    Text("${live.viewerCount.toFaDigits()} بیننده", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(Resources.String.LiveBadge), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                    Text(stringResource(Resources.String.LiveViewersFormat, live.viewerCount.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(live.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(live.shopName ?: "فروشگاه", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                                    Text(live.shopName ?: stringResource(Resources.String.ApptShopFallback), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                                     live.shopId?.let {
-                                        Text("مشاهدهٔ فروشگاه", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { navigateToShop(it) })
+                                        Text(stringResource(Resources.String.PdViewShop), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { navigateToShop(it) })
                                     }
                                 }
                             }

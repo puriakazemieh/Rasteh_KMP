@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** مرکزِ بازگشتِ کالا (returns): ثبتِ درخواستِ مرجوعی برای یک سفارش + فهرستِ درخواست‌ها. */
@@ -63,9 +65,9 @@ fun ReturnsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("بازگشتِ کالا", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.RetTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -76,14 +78,14 @@ fun ReturnsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("ثبتِ درخواستِ مرجوعی", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.RetNewTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             item {
                 TextField(
                     value = orderId,
                     onValueChange = { v -> orderId = v.filter { it.isDigit() } },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("شمارهٔ سفارش") },
+                    placeholder = { Text(stringResource(Resources.String.RetOrderIdPlaceholder)) },
                     singleLine = true,
                 )
             }
@@ -92,7 +94,7 @@ fun ReturnsScreen(
                     value = reason,
                     onValueChange = { reason = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("علتِ مرجوعی (اختیاری)") },
+                    placeholder = { Text(stringResource(Resources.String.RetReasonOpt)) },
                 )
             }
             item {
@@ -100,24 +102,24 @@ fun ReturnsScreen(
                     onClick = { orderId.toLongOrNull()?.let { viewModel.submit(it, reason); reason = ""; orderId = "" } },
                     enabled = !state.busy && orderId.toLongOrNull() != null,
                     shape = RoundedCornerShape(10.dp),
-                ) { Text("ثبتِ درخواست") }
+                ) { Text(stringResource(Resources.String.RetNewTitle)) }
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("درخواست‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.RetMineTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             when (val r = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    if (r.data.isEmpty()) item { Text("درخواستِ مرجوعی‌ای ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                    if (r.data.isEmpty()) item { Text(stringResource(Resources.String.RetEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(r.data, key = { it.id }) { rr ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("سفارش #${rr.orderId.toFaDigits()}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text(stringResource(Resources.String.VendorOrderIdFormat, rr.orderId.toFaDigits()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 Text("· ${statusLabelReturn(rr.status)}", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             }
                             rr.reason?.takeIf { it.isNotBlank() }?.let {
@@ -132,9 +134,10 @@ fun ReturnsScreen(
     }
 }
 
+@Composable
 private fun statusLabelReturn(status: String): String = when (status.uppercase()) {
-    "OPEN", "PENDING" -> "در حالِ بررسی"
-    "APPROVED", "RESOLVED" -> "تأییدشده"
-    "REJECTED" -> "ردشده"
+    "OPEN", "PENDING" -> stringResource(Resources.String.RetStatusOpen)
+    "APPROVED", "RESOLVED" -> stringResource(Resources.String.RetStatusApproved)
+    "REJECTED" -> stringResource(Resources.String.RetStatusRejected)
     else -> status
 }

@@ -41,6 +41,7 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.domain.marketplace.Shop
 import org.koin.compose.viewmodel.koinViewModel
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.designsystem.Resources
 
 /**
@@ -65,16 +66,17 @@ fun WayfindScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("مسیریابِ محل", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Resources.String.WfTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold)
                         Text(state.location?.name ?: locationName, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
     ) { padding ->
+        val unknownFloor = stringResource(Resources.String.WfUnknownFloor)
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -92,25 +94,25 @@ fun WayfindScreen(
                             Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text("${loc.floorCount.toFaDigits()} طبقه", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(Resources.String.WfFloorCountFormat, loc.floorCount.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }
 
             when (val s = state.shops) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافتِ فروشگاه‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.HomeShopsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    val byFloor = s.data.groupBy { it.floor?.takeIf { f -> f.isNotBlank() } ?: "طبقهٔ نامشخص" }
-                    val floors = byFloor.keys.sortedWith(compareBy({ it == "طبقهٔ نامشخص" }, { it }))
+                    val byFloor = s.data.groupBy { it.floor?.takeIf { f -> f.isNotBlank() } ?: unknownFloor }
+                    val floors = byFloor.keys.sortedWith(compareBy({ it == unknownFloor }, { it }))
                     if (s.data.isEmpty()) {
-                        item { Text("فروشگاهی برای این محل ثبت نشده است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                        item { Text(stringResource(Resources.String.WfEmptyShops), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     } else {
                         floors.forEach { floor ->
                             val shops = byFloor.getValue(floor)
                             item(key = "floor-$floor") {
                                 Text(
-                                    "$floor · ${shops.size.toFaDigits()} فروشگاه",
+                                    stringResource(Resources.String.WfFloorHeaderFormat, floor, shops.size.toFaDigits()),
                                     fontSize = FontSize.REGULAR,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onBackground,

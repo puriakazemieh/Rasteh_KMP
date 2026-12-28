@@ -17,6 +17,15 @@ data class SurplusLocalBag(
     val pickupWindowEnd: String = "",
 )
 
+@Serializable
+data class SurplusBagReservation(
+    val id: Long = 0,
+    val bagId: Long = 0,
+    val quantity: Int = 1,
+    val status: String = "RESERVED",
+)
+
 interface SurplusBagRepository {
     suspend fun listToday(): AppResult<List<SurplusLocalBag>>
+    suspend fun reserveBag(bagId: Long, quantity: Int = 1): AppResult<SurplusBagReservation>
 }

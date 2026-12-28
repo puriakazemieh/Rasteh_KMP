@@ -27,11 +27,13 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.RastehNumberFormatter
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -50,7 +52,7 @@ fun VendorWorkspaceScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "پنل فروشگاه",
+            text = stringResource(Resources.String.VwTitle),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.rastehHeading().padding(bottom = 12.dp),
@@ -65,16 +67,16 @@ fun VendorWorkspaceScreen(
                     }
                     is AppResult.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("خطا در دریافت لیست فروشگاه‌ها", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(Resources.String.VwShopsError), color = MaterialTheme.colorScheme.error)
                             TextButton(onClick = viewModel::loadShops, modifier = Modifier.minTouchTarget()) {
-                                Text("تلاش مجدد")
+                                Text(stringResource(Resources.String.VwRetry))
                             }
                         }
                     }
                     is AppResult.Success -> {
                         if (shops.data.isEmpty()) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("هیچ فروشگاه فعالی ثبت نشده است", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(Resources.String.VwNoActiveShops), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -95,20 +97,20 @@ fun VendorWorkspaceScreen(
             detailPane = {
                 when (val today = state.today) {
                     null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("برای مشاهده آمار، یک فروشگاه انتخاب کنید", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Resources.String.VwSelectShopHint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     is AppResult.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                     is AppResult.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("خطا در دریافت وضعیت امروز فروشگاه", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(Resources.String.VwTodayError), color = MaterialTheme.colorScheme.error)
                     }
                     is AppResult.Success -> {
                         val p = today.data
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            MetricCard("آفرهای فعال", p.activeOffersCount, BadgeStyle.InStock)
-                            MetricCard("آفرهای نیازمند تأیید مجدد", p.staleOffersCount, BadgeStyle.LastStock)
-                            MetricCard("رزروهای در انتظار پاسخ", p.pendingReservationsCount, BadgeStyle.New)
+                            MetricCard(stringResource(Resources.String.VwActiveOffers), p.activeOffersCount, BadgeStyle.InStock)
+                            MetricCard(stringResource(Resources.String.VwStaleOffers), p.staleOffersCount, BadgeStyle.LastStock)
+                            MetricCard(stringResource(Resources.String.VwPendingReservations), p.pendingReservationsCount, BadgeStyle.New)
                         }
                     }
                 }

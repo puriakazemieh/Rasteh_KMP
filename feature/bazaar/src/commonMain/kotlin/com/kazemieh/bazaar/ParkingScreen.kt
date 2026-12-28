@@ -45,6 +45,8 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** پارکینگِ من (parking): ثبتِ ورود به جای پارک + پرداختِ هزینه. */
@@ -64,9 +66,9 @@ fun ParkingScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("پارکینگِ من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.ParkTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -76,38 +78,38 @@ fun ParkingScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { Text("ثبتِ ورود به پارکینگ", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
+            item { Text(stringResource(Resources.String.ParkCheckInTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = spot, onValueChange = { spot = it }, modifier = Modifier.weight(1f), placeholder = { Text("جای پارک (مثلِ B-12)") }, singleLine = true)
-                    Button(onClick = { viewModel.checkin(spot); spot = "" }, enabled = !state.busy && spot.isNotBlank(), shape = RoundedCornerShape(10.dp)) { Text("ورود") }
+                    TextField(value = spot, onValueChange = { spot = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.ParkSpotPlaceholder)) }, singleLine = true)
+                    Button(onClick = { viewModel.checkin(spot); spot = "" }, enabled = !state.busy && spot.isNotBlank(), shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.ParkCheckInCta)) }
                 }
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("نشست‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Resources.String.ParkSessionsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             when (val p = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text("خطا در دریافت", color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
                 is AppResult.Success -> {
-                    if (p.data.isEmpty()) item { Text("نشستِ پارکینگی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
+                    if (p.data.isEmpty()) item { Text(stringResource(Resources.String.ParkEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(p.data, key = { it.id }) { ps ->
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(" جای ${ps.spot.toFaDigits()}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                                Text(if (ps.paid) "پرداخت‌شده" else "باز", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (ps.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                                Text(stringResource(Resources.String.ParkSpotFormat, ps.spot.toFaDigits()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                                Text(stringResource(if (ps.paid) Resources.String.ParkPaid else Resources.String.ParkOpen), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (ps.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Text("ورود: ${ps.enteredAt.take(16).toFaDigits()}", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(Resources.String.ParkEnteredFormat, ps.enteredAt.take(16).toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (ps.paid) {
-                                Text("هزینه: ${ps.fee.toLong().toFaPrice()} تومان", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(Resources.String.ParkFeeFormat, ps.fee.toLong().toFaPrice()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
                                 Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { viewModel.pay(ps.id) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text("پرداخت و خروج") }
+                                OutlinedButton(onClick = { viewModel.pay(ps.id) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.ParkPayExit)) }
                             }
                         }
                     }

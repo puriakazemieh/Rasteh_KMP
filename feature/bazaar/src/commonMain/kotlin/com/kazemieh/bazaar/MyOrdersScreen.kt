@@ -37,17 +37,19 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.domain.marketplace.Order
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun statusLabel(status: String): String = when (status) {
-    "PENDING" -> "در انتظار"
-    "CONFIRMED" -> "تأییدشده"
-    "PREPARING" -> "در حالِ آماده‌سازی"
-    "READY" -> "آمادهٔ تحویل"
-    "COMPLETED" -> "تکمیل‌شده"
-    "CANCELLED" -> "لغوشده"
-    else -> status
+private fun statusLabelRes(status: String) = when (status) {
+    "PENDING" -> Resources.String.OrdersStatusPending
+    "CONFIRMED" -> Resources.String.OrdersStatusConfirmed
+    "PREPARING" -> Resources.String.OrdersStatusPreparing
+    "READY" -> Resources.String.OrdersStatusReady
+    "COMPLETED" -> Resources.String.OrdersStatusCompleted
+    "CANCELLED" -> Resources.String.OrdersStatusCancelled
+    else -> null
 }
 
 /** سفارش‌های من (خریدار). */
@@ -64,10 +66,10 @@ fun MyOrdersScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("سفارش‌های من", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.OrdersTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
                     }
                 },
             )
@@ -76,10 +78,10 @@ fun MyOrdersScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text("خطا در دریافتِ سفارش‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { Text(stringResource(Resources.String.OrdersLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) {
-                        Center { Text("هنوز سفارشی ندارید", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
+                        Center { Text(stringResource(Resources.String.OrdersEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -105,8 +107,8 @@ private fun OrderCard(order: Order, onShopClick: () -> Unit) {
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("سفارشِ #${order.id.toFaDigits()}", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text(statusLabel(order.status), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(Resources.String.VendorOrderIdFormat, order.id.toFaDigits()), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text(statusLabelRes(order.status)?.let { stringResource(it) } ?: order.status, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.primary)
         }
         Spacer(Modifier.height(4.dp))
         order.shopName?.let {
@@ -123,7 +125,7 @@ private fun OrderCard(order: Order, onShopClick: () -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "مجموع: ${order.totalAmount.toLong().toFaPrice()} تومان",
+            stringResource(Resources.String.OrdersTotalFormat, order.totalAmount.toLong().toFaPrice()),
             fontSize = FontSize.REGULAR,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -140,10 +142,16 @@ private fun Center(content: @Composable () -> Unit) {
 @Composable
 private fun OrderStatusTimeline(status: String) {
     if (status == "CANCELLED") {
-        Text("این سفارش لغو شده است.", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+        Text(stringResource(Resources.String.OrdersCancelledNotice), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
         return
     }
-    val stages = listOf("PENDING" to "ثبت", "CONFIRMED" to "تأیید", "PREPARING" to "آماده‌سازی", "READY" to "آمادهٔ تحویل", "COMPLETED" to "تحویل")
+    val stages = listOf(
+        "PENDING" to Resources.String.OrdersStagePlaced,
+        "CONFIRMED" to Resources.String.OrdersStageConfirmed,
+        "PREPARING" to Resources.String.OrdersStagePreparing,
+        "READY" to Resources.String.OrdersStageReady,
+        "COMPLETED" to Resources.String.OrdersStageDelivered,
+    )
     val current = stages.indexOfFirst { it.first == status }.let { if (it < 0) 0 else it }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         stages.forEachIndexed { i, stage ->
@@ -153,7 +161,7 @@ private fun OrderStatusTimeline(status: String) {
                 Box(modifier = Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(color))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    stage.second,
+                    stringResource(stage.second),
                     fontSize = FontSize.EXTRA_SMALL,
                     fontWeight = if (i == current) FontWeight.Bold else FontWeight.Normal,
                     color = if (reached) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,

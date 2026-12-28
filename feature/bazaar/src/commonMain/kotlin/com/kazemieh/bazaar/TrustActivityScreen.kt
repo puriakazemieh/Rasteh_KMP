@@ -26,11 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.BadgeStyle
 import com.kazemieh.designsystem.component.RastehBadge
 import com.kazemieh.designsystem.minTouchTarget
 import com.kazemieh.designsystem.rastehHeading
 import com.kazemieh.domain.trust.ActivityItem
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -48,7 +50,7 @@ fun TrustActivityScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "فعالیت‌های من",
+            text = stringResource(Resources.String.ActTitle),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.rastehHeading().padding(bottom = 12.dp),
@@ -63,16 +65,16 @@ fun TrustActivityScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("خطا در دریافت فعالیت‌ها", color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+                Text(stringResource(Resources.String.ActLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
                 TextButton(
                     onClick = { viewModel.load(state.page) },
                     modifier = Modifier.minTouchTarget(),
-                ) { Text("تلاش مجدد") }
+                ) { Text(stringResource(Resources.String.VwRetry)) }
             }
             is AppResult.Success -> {
                 if (result.data.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("هنوز فعالیتی ثبت نشده است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                        Text(stringResource(Resources.String.ActEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
                     }
                 } else {
                     LazyColumn(

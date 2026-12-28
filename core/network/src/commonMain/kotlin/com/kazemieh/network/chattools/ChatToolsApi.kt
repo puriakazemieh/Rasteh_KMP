@@ -5,6 +5,7 @@ import com.kazemieh.network.common.safeApiCall
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.post
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,6 +16,7 @@ data class ChatOfferCardDto(val id: Long = 0, val conversationId: Long = 0, val 
 interface ChatToolsApi {
     suspend fun listQuickReplies(shopLocationId: Long): AppResult<List<MerchantQuickReplyDto>>
     suspend fun listConversationOfferCards(conversationId: Long): AppResult<List<ChatOfferCardDto>>
+    suspend fun acceptOfferCard(cardId: Long): AppResult<ChatOfferCardDto>
 }
 
 class ChatToolsApiImpl(private val client: HttpClient) : ChatToolsApi {
@@ -22,4 +24,6 @@ class ChatToolsApiImpl(private val client: HttpClient) : ChatToolsApi {
         safeApiCall { client.get("/api/v1/chat-tools/shops/$shopLocationId/quick-replies").body() }
     override suspend fun listConversationOfferCards(conversationId: Long): AppResult<List<ChatOfferCardDto>> =
         safeApiCall { client.get("/api/v1/chat-tools/conversations/$conversationId/offer-cards").body() }
+    override suspend fun acceptOfferCard(cardId: Long): AppResult<ChatOfferCardDto> =
+        safeApiCall { client.post("/api/v1/chat-tools/offer-cards/$cardId/accept").body() }
 }

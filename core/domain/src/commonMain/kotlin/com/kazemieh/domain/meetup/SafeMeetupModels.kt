@@ -28,4 +28,10 @@ data class HandoverAppointment(
 interface SafeMeetupRepository {
     suspend fun listVerifiedSpots(clusterId: Long): AppResult<List<SafeMeetupSpot>>
     suspend fun listByConversation(conversationId: Long): AppResult<List<HandoverAppointment>>
+    suspend fun proposeAppointment(
+        conversationId: Long,
+        spotId: Long,
+        sellerUserId: Long,
+        scheduledAt: String,
+    ): AppResult<HandoverAppointment>
 }

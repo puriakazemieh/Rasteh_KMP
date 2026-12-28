@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** دعوتِ دوستان (referral) · کدِ دعوت + ثبتِ کدِ معرف. */
@@ -59,9 +61,9 @@ fun ReferralScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("دعوتِ دوستان", fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.RefTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت") }
+                    IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
             )
         },
@@ -81,26 +83,26 @@ fun ReferralScreen(
                     .background(MaterialTheme.colorScheme.primaryContainer).padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("کدِ دعوتِ شما", fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(Resources.String.RefYourCode), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(8.dp))
                 Text(ref?.code ?: "·", fontSize = FontSize.LARGE, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "این کد را با دوستانتان به اشتراک بگذارید.",
+                    stringResource(Resources.String.RefShareHint),
                     fontSize = FontSize.SMALL,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     textAlign = TextAlign.Center,
                 )
                 ref?.let {
                     Spacer(Modifier.height(8.dp))
-                    Text("${it.invitedCount.toFaDigits()} نفر دعوت‌شده", fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(stringResource(Resources.String.RefInvitedFormat, it.invitedCount.toFaDigits()), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
 
-            Text("کدِ معرف دارید؟", fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(Resources.String.RefHaveCode), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text("کدِ معرف") }, singleLine = true)
-                Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text("ثبت") }
+                TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.RefCodePlaceholder)) }, singleLine = true)
+                Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.LegacySubmit)) }
             }
         }
     }
