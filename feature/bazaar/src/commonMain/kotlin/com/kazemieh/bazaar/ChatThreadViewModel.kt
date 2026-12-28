@@ -41,22 +41,33 @@ class ChatThreadViewModel(
 
     /** یا conversationId مستقیم، یا shopId برای ساخت/گرفتنِ گفت‌وگو. */
     fun start(conversationId: Long, shopId: Long) {
-        if (started) return
+        val sameConvo = conversationId > 0 && _state.value.conversationId == conversationId
+        val sameShop = shopId > 0 && conversationId <= 0 && _state.value.shopId == shopId
+        if (started && (sameConvo || sameShop)) return
         started = true
+        _state.update {
+            it.copy(
+                messages = AppResult.Loading,
+                input = "",
+                sending = false,
+                conversationId = if (conversationId > 0) conversationId else 0,
+                shopId = if (shopId > 0) shopId else 0,
+            )
+        }
         if (conversationId > 0) {
-            _state.update { it.copy(conversationId = conversationId, shopId = if (shopId > 0) shopId else it.shopId) }
             if (shopId <= 0) {
                 viewModelScope.launch {
                     val convo = (interaction.getConversations() as? AppResult.Success)?.data
                         ?.firstOrNull { it.id == conversationId }
                     convo?.shopId?.let { resolvedShopId ->
-                        _state.update { it.copy(shopId = resolvedShopId) }
+                        if (_state.value.conversationId == conversationId) {
+                            _state.update { it.copy(shopId = resolvedShopId) }
+                        }
                     }
                 }
             }
             loadMessages()
         } else if (shopId > 0) {
-            _state.update { it.copy(shopId = shopId) }
             viewModelScope.launch {
                 when (val res = interaction.startConversation(shopId)) {
                     is AppResult.Success -> {

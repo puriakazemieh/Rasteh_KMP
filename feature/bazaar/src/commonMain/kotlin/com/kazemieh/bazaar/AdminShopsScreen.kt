@@ -26,9 +26,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,7 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
+import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.domain.marketplace.Shop
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -50,6 +58,8 @@ fun AdminShopsScreen(
     viewModel: AdminShopsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val isExpanded = windowSizeClass().isExpanded
+    var selectedShopId by remember { mutableStateOf<Long?>(null) }
 
     val statuses = listOf(
         "PENDING" to Resources.String.AdminShopsPending,
@@ -57,6 +67,59 @@ fun AdminShopsScreen(
         "SUSPENDED" to Resources.String.AdminShopsSuspended,
         "REJECTED" to Resources.String.AdminShopsRejected,
     )
+
+    val listPaneContent: @Composable () -> Unit = {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                statuses.forEach { (value, labelRes) ->
+                    FilterChip(
+                        selected = state.status == value,
+                        onClick = {
+                            selectedShopId = null
+                            viewModel.handleIntent(AdminShopsIntent.OnStatusChange(value))
+                        },
+                        label = { Text(stringResource(labelRes), fontSize = FontSize.SMALL) },
+                    )
+                }
+            }
+
+            when (val shops = state.shops) {
+                is AppResult.Loading -> CenterBox { CircularProgressIndicator() }
+                is AppResult.Error -> CenterBox {
+                    Text(stringResource(Resources.String.AdminShopsLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+                }
+                is AppResult.Success -> {
+                    if (shops.data.isEmpty()) {
+                        CenterBox {
+                            Text(stringResource(Resources.String.AdminShopsEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(shops.data, key = { it.id }) { shop ->
+                                ShopReviewCard(
+                                    shop = shop,
+                                    selected = isExpanded && selectedShopId == shop.id,
+                                    showInlineActions = !isExpanded,
+                                    acting = state.actingId == shop.id,
+                                    onSelect = if (isExpanded) { { selectedShopId = shop.id } } else null,
+                                    onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(shop.id)) },
+                                    onReject = { viewModel.handleIntent(AdminShopsIntent.Reject(shop.id)) },
+                                    onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(shop.id)) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -76,57 +139,64 @@ fun AdminShopsScreen(
             }
         },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                statuses.forEach { (value, labelRes) ->
-                    FilterChip(
-                        selected = state.status == value,
-                        onClick = { viewModel.handleIntent(AdminShopsIntent.OnStatusChange(value)) },
-                        label = { Text(stringResource(labelRes), fontSize = FontSize.SMALL) },
-                    )
-                }
-            }
-
-            when (val shops = state.shops) {
-                is AppResult.Loading -> CenterBox { CircularProgressIndicator() }
-                is AppResult.Error -> CenterBox {
-                    Text(stringResource(Resources.String.AdminShopsLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
-                }
-                is AppResult.Success -> {
-                    if (shops.data.isEmpty()) {
-                        CenterBox {
-                            Text(stringResource(Resources.String.AdminShopsEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR)
-                        }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+        MasterDetailLayout(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            showDetailOnCompact = false,
+            listPane = listPaneContent,
+            detailPane = {
+                val activeShop = (state.shops as? AppResult.Success)?.data?.firstOrNull { it.id == selectedShopId }
+                if (activeShop == null) {
+                    CenterBox {
+                        Text(
+                            text = stringResource(Resources.String.AdminShopsSelectHint),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = FontSize.REGULAR,
+                        )
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        ShopReviewCard(
+                            shop = activeShop,
+                            selected = false,
+                            showInlineActions = true,
+                            acting = state.actingId == activeShop.id,
+                            onSelect = null,
+                            onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(activeShop.id)) },
+                            onReject = { viewModel.handleIntent(AdminShopsIntent.Reject(activeShop.id)) },
+                            onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(activeShop.id)) },
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            items(shops.data, key = { it.id }) { shop ->
-                                ShopReviewCard(
-                                    shop = shop,
-                                    acting = state.actingId == shop.id,
-                                    onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(shop.id)) },
-                                    onReject = { viewModel.handleIntent(AdminShopsIntent.Reject(shop.id)) },
-                                    onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(shop.id)) },
-                                )
-                            }
+                            activeShop.category?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            activeShop.phone?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurface) }
+                            activeShop.address?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurface) }
+                            activeShop.floor?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            activeShop.workingHoursJson?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            activeShop.about?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
-            }
-        }
+            },
+        )
     }
 }
 
 @Composable
 private fun ShopReviewCard(
     shop: Shop,
+    selected: Boolean,
+    showInlineActions: Boolean,
     acting: Boolean,
+    onSelect: (() -> Unit)?,
     onApprove: () -> Unit,
     onReject: () -> Unit,
     onSuspend: () -> Unit,
@@ -135,7 +205,8 @@ private fun ShopReviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+            .let { mod -> if (onSelect != null) mod.clickable(onClick = onSelect) else mod }
             .padding(16.dp),
     ) {
         Text(text = shop.name, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -151,24 +222,26 @@ private fun ShopReviewCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Spacer(Modifier.height(12.dp))
+        if (showInlineActions) {
+            Spacer(Modifier.height(12.dp))
 
-        if (acting) {
-            Box(modifier = Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(modifier = Modifier.height(22.dp))
-            }
-        } else {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                when (shop.status) {
-                    "PENDING" -> {
-                        FilledActionButton(stringResource(Resources.String.AdminShopsApprove), Color(0xFF157A3A), Color.White, Modifier.weight(1f), onApprove)
-                        OutlineActionButton(stringResource(Resources.String.AdminDismiss), MaterialTheme.colorScheme.error, Modifier.weight(1f), onReject)
-                    }
-                    "APPROVED" -> {
-                        OutlineActionButton(stringResource(Resources.String.AdminShopsSuspend), MaterialTheme.colorScheme.error, Modifier.fillMaxWidth(), onSuspend)
-                    }
-                    "SUSPENDED", "REJECTED" -> {
-                        FilledActionButton(stringResource(Resources.String.AdminShopsReapprove), Color(0xFF157A3A), Color.White, Modifier.fillMaxWidth(), onApprove)
+            if (acting) {
+                Box(modifier = Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(modifier = Modifier.height(22.dp))
+                }
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (shop.status) {
+                        "PENDING" -> {
+                            FilledActionButton(stringResource(Resources.String.AdminShopsApprove), Color(0xFF157A3A), Color.White, Modifier.weight(1f), onApprove)
+                            OutlineActionButton(stringResource(Resources.String.AdminDismiss), MaterialTheme.colorScheme.error, Modifier.weight(1f), onReject)
+                        }
+                        "APPROVED" -> {
+                            OutlineActionButton(stringResource(Resources.String.AdminShopsSuspend), MaterialTheme.colorScheme.error, Modifier.fillMaxWidth(), onSuspend)
+                        }
+                        "SUSPENDED", "REJECTED" -> {
+                            FilledActionButton(stringResource(Resources.String.AdminShopsReapprove), Color(0xFF157A3A), Color.White, Modifier.fillMaxWidth(), onApprove)
+                        }
                     }
                 }
             }

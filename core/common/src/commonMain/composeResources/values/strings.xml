@@ -1325,4 +1325,9 @@
     <string name="capChatToolsMeetupCd">Safe meetup spots</string>
     <string name="capChatToolsQuickCd">Chat tools &amp; offer cards</string>
     <string name="capOrderChipFormat">#%1$s · %2$s</string>
+    <string name="adminShopsSelectHint">Select a shop to review details</string>
+    <string name="adminManageSectionsTitle">Admin sections</string>
+    <string name="chatSelectHint">Select a conversation to view messages</string>
+    <string name="searchSelectHint">Select a result to preview details</string>
+    <string name="searchOpenShop">View shop</string>
 </resources>

@@ -1325,4 +1325,9 @@
     <string name="capChatToolsMeetupCd">نقاط تحویل امن</string>
     <string name="capChatToolsQuickCd">ابزارهای چت و کارت آفر</string>
     <string name="capOrderChipFormat">#%1$s · %2$s</string>
+    <string name="adminShopsSelectHint">یک فروشگاه را برای بررسی جزئیات انتخاب کنید</string>
+    <string name="adminManageSectionsTitle">بخش‌های مدیریت</string>
+    <string name="chatSelectHint">یک گفت‌وگو را برای مشاهده پیام‌ها انتخاب کنید</string>
+    <string name="searchSelectHint">یک نتیجه را برای نمایش جزئیات انتخاب کنید</string>
+    <string name="searchOpenShop">مشاهده فروشگاه</string>
 </resources>

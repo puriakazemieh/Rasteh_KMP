@@ -1353,5 +1353,10 @@ object Resources {
         val CapChatToolsMeetupCd = CommonRes.string.capChatToolsMeetupCd
         val CapChatToolsQuickCd = CommonRes.string.capChatToolsQuickCd
         val CapOrderChipFormat = CommonRes.string.capOrderChipFormat
+        val AdminShopsSelectHint = CommonRes.string.adminShopsSelectHint
+        val AdminManageSectionsTitle = CommonRes.string.adminManageSectionsTitle
+        val ChatSelectHint = CommonRes.string.chatSelectHint
+        val SearchSelectHint = CommonRes.string.searchSelectHint
+        val SearchOpenShop = CommonRes.string.searchOpenShop
     }
 }

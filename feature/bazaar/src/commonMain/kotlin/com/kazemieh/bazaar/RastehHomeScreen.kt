@@ -40,7 +40,9 @@ import com.kazemieh.bazaar.component.ShopCard
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
+import com.kazemieh.designsystem.windowSizeClass
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import org.jetbrains.compose.resources.painterResource
@@ -53,7 +55,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * خانهٔ v3 (design_handoff_final): سرچ + گریدِ راسته (۵ ستون) + تب‌های فروشگاه/محصول
- * + نشان‌شده‌ها + جدیدترین. بدونِ سربرگِ سنگین (search-first).
+ * + نشان‌شده‌ها + جدیدترین. در حالت دسکتاپ/وب (expanded) دوپنی با MasterDetailLayout.
  */
 @Composable
 fun RastehHomeScreen(
@@ -65,6 +67,7 @@ fun RastehHomeScreen(
     viewModel: RastehHomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val isExpanded = windowSizeClass().isExpanded
 
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
@@ -75,123 +78,133 @@ fun RastehHomeScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = 24.dp),
-    ) {
-        // سرچ‌بار (کلیک → صفحهٔ جست‌وجو)
-        item { SearchField(onClick = navigateToSearch) }
+    val shopBookmarks = state.bookmarks.filter { it.shopId != null }
 
-        // گریدِ راسته‌ها (۵ ستونه)
-        item { SectionTitle(stringResource(Resources.String.HomeRastehsTitle)) }
-        item {
-            when (val rastehs = state.rastehs) {
-                is AppResult.Loading -> CenterBox(90) { CircularProgressIndicator() }
-                is AppResult.Error -> CenterBox(90) {
-                    Text(stringResource(Resources.String.HomeRastehsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+    if (isExpanded) {
+        MasterDetailLayout(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            showDetailOnCompact = false,
+            listPane = {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    item { SearchField(onClick = navigateToSearch) }
+                    item { SectionTitle(stringResource(Resources.String.HomeRastehsTitle)) }
+                    item {
+                        RastehGridSection(
+                            state = state,
+                            columns = 3,
+                            onRastehClick = { viewModel.handleIntent(RastehHomeIntent.OnRastehClick(it)) },
+                        )
+                    }
+                    if (shopBookmarks.isNotEmpty()) {
+                        item {
+                            Spacer(Modifier.height(8.dp))
+                            SectionHeaderWithAll(title = stringResource(Resources.String.HomeBookmarksTitle), onAll = navigateToBookmarks)
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(shopBookmarks, key = { "bm-${it.id}" }) { bm ->
+                                    BookmarkChip(bm = bm, onClick = { bm.shopId?.let(navigateToShop) })
+                                }
+                            }
+                        }
+                    }
+                    if (state.recentProducts.isNotEmpty()) {
+                        item {
+                            Spacer(Modifier.height(8.dp))
+                            SectionTitle(stringResource(Resources.String.HomeRecentTitle))
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(state.recentProducts, key = { "rv-${it.id}" }) { product ->
+                                    RecentlyViewedChip(product = product, onClick = { navigateToProduct(product.id) })
+                                }
+                            }
+                        }
+                    }
                 }
-                is AppResult.Success -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+            },
+            detailPane = {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp),
+                ) {
+                    item {
+                        SegmentedTabs(
+                            selected = state.homeTab,
+                            onSelect = { viewModel.handleIntent(RastehHomeIntent.OnHomeTab(it)) },
+                        )
+                    }
+                    item { SectionTitle(stringResource(if (state.homeTab == HomeTab.SHOPS) Resources.String.HomeNewestShops else Resources.String.HomeNewestProducts)) }
+                    newestItemsContent(
+                        state = state,
+                        navigateToShop = navigateToShop,
+                        navigateToProduct = navigateToProduct,
+                    )
+                }
+            },
+        )
+    } else {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            item { SearchField(onClick = navigateToSearch) }
+            item { SectionTitle(stringResource(Resources.String.HomeRastehsTitle)) }
+            item {
+                RastehGridSection(
+                    state = state,
+                    columns = 5,
+                    onRastehClick = { viewModel.handleIntent(RastehHomeIntent.OnRastehClick(it)) },
+                )
+            }
+            item {
+                Spacer(Modifier.height(12.dp))
+                SegmentedTabs(
+                    selected = state.homeTab,
+                    onSelect = { viewModel.handleIntent(RastehHomeIntent.OnHomeTab(it)) },
+                )
+            }
+            if (shopBookmarks.isNotEmpty()) {
+                item {
+                    SectionHeaderWithAll(title = stringResource(Resources.String.HomeBookmarksTitle), onAll = navigateToBookmarks)
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        rastehs.data.chunked(5).forEach { rowItems ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                rowItems.forEach { rasteh ->
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        RastehCard(
-                                            rasteh = rasteh,
-                                            onClick = { viewModel.handleIntent(RastehHomeIntent.OnRastehClick(rasteh)) },
-                                        )
-                                    }
-                                }
-                                repeat(5 - rowItems.size) { Spacer(Modifier.weight(1f)) }
-                            }
+                        items(shopBookmarks, key = { "bm-${it.id}" }) { bm ->
+                            BookmarkChip(bm = bm, onClick = { bm.shopId?.let(navigateToShop) })
                         }
                     }
                 }
             }
-        }
-
-        // تب‌های سگمنتد فروشگاه/محصول
-        item {
-            Spacer(Modifier.height(12.dp))
-            SegmentedTabs(
-                selected = state.homeTab,
-                onSelect = { viewModel.handleIntent(RastehHomeIntent.OnHomeTab(it)) },
+            if (state.recentProducts.isNotEmpty()) {
+                item {
+                    SectionTitle(stringResource(Resources.String.HomeRecentTitle))
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(state.recentProducts, key = { "rv-${it.id}" }) { product ->
+                            RecentlyViewedChip(product = product, onClick = { navigateToProduct(product.id) })
+                        }
+                    }
+                }
+            }
+            item { SectionTitle(stringResource(if (state.homeTab == HomeTab.SHOPS) Resources.String.HomeNewestShops else Resources.String.HomeNewestProducts)) }
+            newestItemsContent(
+                state = state,
+                navigateToShop = navigateToShop,
+                navigateToProduct = navigateToProduct,
             )
-        }
-
-        // نشان‌شده‌ها (فقط فروشگاه‌های نشان‌شده)
-        val shopBookmarks = state.bookmarks.filter { it.shopId != null }
-        if (shopBookmarks.isNotEmpty()) {
-            item {
-                SectionHeaderWithAll(title = stringResource(Resources.String.HomeBookmarksTitle), onAll = navigateToBookmarks)
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(shopBookmarks, key = { "bm-${it.id}" }) { bm ->
-                        BookmarkChip(bm = bm, onClick = { bm.shopId?.let(navigateToShop) })
-                    }
-                }
-            }
-        }
-
-        // به‌تازگی دیده‌شده (محلی)
-        if (state.recentProducts.isNotEmpty()) {
-            item {
-                SectionTitle(stringResource(Resources.String.HomeRecentTitle))
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(state.recentProducts, key = { "rv-${it.id}" }) { product ->
-                        RecentlyViewedChip(product = product, onClick = { navigateToProduct(product.id) })
-                    }
-                }
-            }
-        }
-
-        // جدیدترین‌ها (بر اساسِ تب)
-        item { SectionTitle(stringResource(if (state.homeTab == HomeTab.SHOPS) Resources.String.HomeNewestShops else Resources.String.HomeNewestProducts)) }
-
-        if (state.homeTab == HomeTab.SHOPS) {
-            when (val shops = state.newestShops) {
-                is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeShopsError)) }
-                is AppResult.Success -> {
-                    if (shops.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeShopsEmpty)) }
-                    else items(shops.data, key = { "s-${it.id}" }) { shop ->
-                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                            ShopCard(shop = shop, onClick = { navigateToShop(shop.id) })
-                        }
-                    }
-                }
-            }
-        } else {
-            when (val products = state.newestProducts) {
-                is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeProductsError)) }
-                is AppResult.Success -> {
-                    if (products.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeProductsEmpty)) }
-                    else items(products.data.chunked(2), key = { row -> "p-${row.first().id}" }) { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            rowItems.forEach { product ->
-                                Box(modifier = Modifier.weight(1f)) {
-                                    ProductCard(product = product, onClick = { navigateToProduct(product.id) })
-                                }
-                            }
-                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -203,6 +216,82 @@ fun RastehHomeScreen(
             onDismiss = { viewModel.handleIntent(RastehHomeIntent.DismissSheet) },
             onLocationClick = { viewModel.handleIntent(RastehHomeIntent.OnLocationClick(it)) },
         )
+    }
+}
+
+@Composable
+private fun RastehGridSection(
+    state: RastehHomeState,
+    columns: Int,
+    onRastehClick: (com.kazemieh.domain.marketplace.Rasteh) -> Unit,
+) {
+    when (val rastehs = state.rastehs) {
+        is AppResult.Loading -> CenterBox(90) { CircularProgressIndicator() }
+        is AppResult.Error -> CenterBox(90) {
+            Text(stringResource(Resources.String.HomeRastehsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+        }
+        is AppResult.Success -> {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                rastehs.data.chunked(columns).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        rowItems.forEach { rasteh ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                RastehCard(
+                                    rasteh = rasteh,
+                                    onClick = { onRastehClick(rasteh) },
+                                )
+                            }
+                        }
+                        repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.newestItemsContent(
+    state: RastehHomeState,
+    navigateToShop: (Long) -> Unit,
+    navigateToProduct: (Long) -> Unit,
+) {
+    if (state.homeTab == HomeTab.SHOPS) {
+        when (val shops = state.newestShops) {
+            is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
+            is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeShopsError)) }
+            is AppResult.Success -> {
+                if (shops.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeShopsEmpty)) }
+                else items(shops.data, key = { "s-${it.id}" }) { shop ->
+                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        ShopCard(shop = shop, onClick = { navigateToShop(shop.id) })
+                    }
+                }
+            }
+        }
+    } else {
+        when (val products = state.newestProducts) {
+            is AppResult.Loading -> item { CenterBox(80) { CircularProgressIndicator() } }
+            is AppResult.Error -> item { PadText(stringResource(Resources.String.HomeProductsError)) }
+            is AppResult.Success -> {
+                if (products.data.isEmpty()) item { PadText(stringResource(Resources.String.HomeProductsEmpty)) }
+                else items(products.data.chunked(2), key = { row -> "p-${row.first().id}" }) { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        rowItems.forEach { product ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                ProductCard(product = product, onClick = { navigateToProduct(product.id) })
+                            }
+                        }
+                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
     }
 }
 

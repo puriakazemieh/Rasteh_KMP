@@ -47,7 +47,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
+import com.kazemieh.designsystem.RastehNumberFormatter
 import com.kazemieh.designsystem.Resources
+import com.kazemieh.designsystem.component.BadgeStyle
+import com.kazemieh.designsystem.component.RastehBadge
+import com.kazemieh.designsystem.windowSizeClass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -60,7 +65,12 @@ fun AdminManageScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    val isExpanded = windowSizeClass().isExpanded
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it); viewModel.consumeMessage() } }
+
+    val tabs = listOf(Resources.String.AdminTabRastehLoc, Resources.String.AdminTabReports)
+    val rastehCount = (state.rastehs as? AppResult.Success)?.data?.size
+    val openReportCount = (state.reports as? AppResult.Success)?.data?.count { it.status == "OPEN" }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -72,17 +82,67 @@ fun AdminManageScreen(
             )
         },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Resources.String.AdminTabRastehLoc, Resources.String.AdminTabReports).forEachIndexed { i, titleRes ->
-                    val sel = i == state.tab
-                    Box(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant).clickable { viewModel.onTab(i) }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(stringResource(titleRes), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (isExpanded) {
+            MasterDetailLayout(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                showDetailOnCompact = true,
+                listPane = {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Resources.String.AdminManageSectionsTitle),
+                            fontSize = FontSize.REGULAR,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        tabs.forEachIndexed { i, titleRes ->
+                            val sel = i == state.tab
+                            val count = if (i == 0) rastehCount else openReportCount
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                                    .clickable { viewModel.onTab(i) }
+                                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(titleRes),
+                                    fontSize = FontSize.REGULAR,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                )
+                                if (count != null) {
+                                    RastehBadge(
+                                        text = RastehNumberFormatter.toLocalizedDigits(count.toString()),
+                                        style = if (i == 0) BadgeStyle.New else BadgeStyle.LastStock,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                detailPane = {
+                    if (state.tab == 0) ManageTab(state, viewModel) else ReportsTab(state, viewModel)
+                },
+            )
+        } else {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    tabs.forEachIndexed { i, titleRes ->
+                        val sel = i == state.tab
+                        Box(
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant).clickable { viewModel.onTab(i) }.padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(stringResource(titleRes), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
                 }
+                if (state.tab == 0) ManageTab(state, viewModel) else ReportsTab(state, viewModel)
             }
-            if (state.tab == 0) ManageTab(state, viewModel) else ReportsTab(state, viewModel)
         }
     }
 }

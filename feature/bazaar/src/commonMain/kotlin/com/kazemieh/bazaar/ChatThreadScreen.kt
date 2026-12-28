@@ -55,6 +55,7 @@ fun ChatThreadScreen(
     navigateBack: () -> Unit,
     navigateToSafeMeetup: (conversationId: Long) -> Unit = {},
     navigateToChatTools: (shopId: Long, conversationId: Long) -> Unit = { _, _ -> },
+    embedded: Boolean = false,
     viewModel: ChatThreadViewModel = koinViewModel(),
 ) {
     LaunchedEffect(conversationId, shopId) { viewModel.start(conversationId, shopId) }
@@ -66,8 +67,10 @@ fun ChatThreadScreen(
             CenterAlignedTopAppBar(
                 title = { Text(title.ifBlank { stringResource(Resources.String.ChatFallbackTitle) }, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
+                    if (!embedded) {
+                        IconButton(onClick = navigateBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
+                        }
                     }
                 },
                 actions = {
