@@ -200,6 +200,12 @@ fun AppNavHost(
                 navigateToChatThread = { conversationId, title ->
                     navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title))
                 },
+                navigateToSafeMeetup = { convId ->
+                    navController.navigate(Screen.SafeMeetupSpots(conversationId = convId))
+                },
+                navigateToChatTools = { shopId, convId ->
+                    navController.navigate(Screen.CommerceChatTools(shopLocationId = shopId, conversationId = convId))
+                },
                 navigateToBookmarks = {
                     navController.navigate(Screen.Bookmarks)
                 },
@@ -580,6 +586,12 @@ fun AppNavHost(
                 navigateBack = { navController.navigateBack() },
                 navigateToChat = { conversationId, title ->
                     navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title))
+                },
+                navigateToSafeMeetup = { convId ->
+                    navController.navigate(Screen.SafeMeetupSpots(conversationId = convId))
+                },
+                navigateToChatTools = { shopId, convId ->
+                    navController.navigate(Screen.CommerceChatTools(shopLocationId = shopId, conversationId = convId))
                 },
             )
         }

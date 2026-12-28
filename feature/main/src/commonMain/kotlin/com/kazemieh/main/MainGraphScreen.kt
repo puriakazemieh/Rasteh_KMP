@@ -73,6 +73,8 @@ fun MainGraphScreen(
     navigateToAdminShops: () -> Unit,
     navigateToChats: () -> Unit,
     navigateToChatThread: (conversationId: Long, title: String) -> Unit,
+    navigateToSafeMeetup: (conversationId: Long) -> Unit = {},
+    navigateToChatTools: (shopId: Long, conversationId: Long) -> Unit = { _, _ -> },
     navigateToBookmarks: () -> Unit,
     navigateToShopDetail: (Long) -> Unit,
     navigateToProduct: (Long) -> Unit,
@@ -215,6 +217,8 @@ fun MainGraphScreen(
                                     }
                                 },
                                 navigateToChat = navigateToChatThread,
+                                navigateToSafeMeetup = navigateToSafeMeetup,
+                                navigateToChatTools = navigateToChatTools,
                             )
                         }
                         composable<Screen.Bookmarks> {
