@@ -206,6 +206,12 @@ fun AppNavHost(
                 navigateToChatTools = { shopId, convId ->
                     navController.navigate(Screen.CommerceChatTools(shopLocationId = shopId, conversationId = convId))
                 },
+                navigateToSubstitutions = { orderId ->
+                    navController.navigate(Screen.SubstitutionProposals(orderId = orderId))
+                },
+                navigateToTrustCard = { shopId ->
+                    navController.navigate(Screen.SellerTrustCard(shopLocationId = shopId))
+                },
                 navigateToBookmarks = {
                     navController.navigate(Screen.Bookmarks)
                 },
@@ -476,6 +482,8 @@ fun AppNavHost(
             MyOrdersScreen(
                 navigateBack = { navController.navigateBack() },
                 navigateToShop = { shopId -> navController.navigate(Screen.ShopDetail(shopId)) },
+                navigateToSubstitutions = { orderId -> navController.navigate(Screen.SubstitutionProposals(orderId = orderId)) },
+                navigateToTrustCard = { shopId -> navController.navigate(Screen.SellerTrustCard(shopLocationId = shopId)) },
             )
         }
 
@@ -538,6 +546,8 @@ fun AppNavHost(
                 navigateToChat = { conversationId, title ->
                     navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title))
                 },
+                navigateToWholesale = { offerId -> navController.navigate(Screen.WholesaleB2b(offerId = offerId)) },
+                navigateToTrustCard = { shopId -> navController.navigate(Screen.SellerTrustCard(shopLocationId = shopId)) },
             )
         }
 

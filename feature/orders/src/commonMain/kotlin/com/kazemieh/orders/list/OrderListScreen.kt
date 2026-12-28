@@ -27,10 +27,15 @@ import com.kazemieh.common.util.formatDateTime
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
+import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.domain.order.Order
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,6 +49,8 @@ fun OrderListScreen(
     val viewModel = koinViewModel<OrderListViewModel>()
     val state by viewModel.state.collectAsState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isExpanded = windowSizeClass().isExpanded
+    var selectedOrder by remember { mutableStateOf<Order?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -98,18 +105,44 @@ fun OrderListScreen(
                             Text(stringResource(Resources.String.NoOrdersFound), fontFamily = AppFont())
                         }
                     } else {
-                        LazyColumn(
+                        MasterDetailLayout(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(orders) { order ->
-                                OrderCard(
-                                    order = order,
-                                    onClick = { viewModel.handleIntent(OrderListIntent.OnOrderClick(order.id)) }
-                                )
-                            }
-                        }
+                            showDetailOnCompact = false,
+                            listPane = {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(orders, key = { it.id }) { order ->
+                                        OrderCard(
+                                            order = order,
+                                            onClick = {
+                                                if (isExpanded) {
+                                                    selectedOrder = order
+                                                } else {
+                                                    viewModel.handleIntent(OrderListIntent.OnOrderClick(order.id))
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                            },
+                            detailPane = {
+                                val active = selectedOrder ?: orders.firstOrNull()
+                                if (active != null) {
+                                    Column(
+                                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        OrderCard(
+                                            order = active,
+                                            onClick = { viewModel.handleIntent(OrderListIntent.OnOrderClick(active.id)) },
+                                        )
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
             }

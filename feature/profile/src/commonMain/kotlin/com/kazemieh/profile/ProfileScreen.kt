@@ -61,7 +61,9 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
+import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.designsystem.component.AddressBottomSheet
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
@@ -90,6 +92,7 @@ fun ProfileScreen(
     val state by viewModel.state.collectAsState()
     val messageBarState = rememberMessageBarState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isExpanded = windowSizeClass().isExpanded
 
     var showAddressDialog by remember { mutableStateOf(false) }
     var addressToEdit by remember { mutableStateOf<Address?>(null) }
@@ -157,7 +160,176 @@ fun ProfileScreen(
             successContainerColor = MaterialTheme.colorScheme.primary,
             successContentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ) {
-            Column(
+            val profileTabBody: @Composable (Int, com.kazemieh.domain.profile.Profile) -> Unit = { selectedTab, profile ->
+                when (selectedTab) {
+                    // ---- اطلاعات شخصی ----
+                    0 -> {
+                        // دکمه‌ی ویرایش (مثل بخش آدرس‌ها) که باتم‌شیت ویرایش را باز می‌کند
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showEditSheet = true }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(Resources.String.ProfEditInfo),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontFamily = AppFont(),
+                                fontSize = FontSize.REGULAR,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        InfoField(label = stringResource(Resources.String.ProfFirstName), value = profile.firstName)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        InfoField(label = stringResource(Resources.String.ProfLastName), value = profile.lastName)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        InfoField(label = stringResource(Resources.String.ProfEmail), value = profile.email)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        InfoField(label = stringResource(Resources.String.ProfPhone), value = profile.phone)
+                        Spacer(modifier = Modifier.height(20.dp))
+                        SignOutRow(onClick = { viewModel.handleIntent(ProfileIntent.SignOut) })
+                    }
+
+                    // ---- آدرس‌ها ----
+                    1 -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    addressToEdit = null
+                                    showAddressDialog = true
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(Resources.String.AddNewAddress),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontFamily = AppFont(),
+                                fontSize = FontSize.REGULAR,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        if (state.addressLoading) {
+                            LoadingCard(modifier = Modifier.fillMaxWidth().height(100.dp))
+                        } else if (state.addresses.isEmpty()) {
+                            Text(
+                                text = stringResource(Resources.String.NoAddressesFound),
+                                fontFamily = AppFont(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            state.addresses.forEach { address ->
+                                AddressItem(
+                                    address = address,
+                                    onSetDefault = { viewModel.handleIntent(ProfileIntent.SetDefaultAddress(address.id)) },
+                                    onEdit = {
+                                        addressToEdit = address
+                                        showAddressDialog = true
+                                    },
+                                    onDelete = { viewModel.handleIntent(ProfileIntent.DeleteAddress(address.id)) }
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                        }
+                    }
+
+                    // ---- کیف پول (موجودی و تراکنش‌ها به‌صورت درجا) ----
+                    2 -> {
+                        ProfileWalletTab(messageBarState = messageBarState)
+                    }
+
+                    // ---- سفارش‌ها (فهرست درجا) ----
+                    3 -> {
+                        if (state.ordersLoading) {
+                            LoadingCard(modifier = Modifier.fillMaxWidth().height(120.dp))
+                        } else if (state.orders.isEmpty()) {
+                            EmptyTabHint(text = stringResource(Resources.String.ProfNoOrders))
+                        } else {
+                            state.orders.forEach { order ->
+                                OrderRow(order = order, onClick = { navigateToOrderDetail(order.id) })
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                        }
+                    }
+
+                    // ---- علاقه‌مندی‌ها (شبکه‌ی درجا) ----
+                    else -> {
+                        if (state.favoritesLoading) {
+                            LoadingCard(modifier = Modifier.fillMaxWidth().height(120.dp))
+                        } else if (state.favorites.isEmpty()) {
+                            EmptyTabHint(text = stringResource(Resources.String.FavoritesEmpty))
+                        } else {
+                            state.favorites.chunked(2).forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    rowItems.forEach { product ->
+                                        MainProductCard(
+                                            modifier = Modifier.weight(1f),
+                                            product = product,
+                                            onClick = navigateToDetail,
+                                            onFavoriteClick = { viewModel.handleIntent(ProfileIntent.ToggleFavorite(product)) }
+                                        )
+                                    }
+                                    if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (isExpanded && state.displayState is AppResult.Success && state.profile != null) {
+                val profile = state.profile!!
+                var selectedTab by remember { mutableStateOf(0) }
+                val tabLabels = listOf(
+                    stringResource(Resources.String.ProfTabInfo),
+                    stringResource(Resources.String.ProfTabAddresses),
+                    stringResource(Resources.String.ProfTabWallet),
+                    stringResource(Resources.String.ProfTabOrders),
+                    stringResource(Resources.String.ProfTabFavorites),
+                )
+                MasterDetailLayout(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp).imePadding(),
+                    showDetailOnCompact = true,
+                    listPane = {
+                        Column(
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            ProfileHeader(
+                                name = "${profile.firstName.orEmpty()} ${profile.lastName.orEmpty()}",
+                                phone = profile.phone,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            tabLabels.forEachIndexed { index, label ->
+                                ProfileTabChip(
+                                    label = label,
+                                    selected = selectedTab == index,
+                                    onClick = { selectedTab = index },
+                                )
+                            }
+                        }
+                    },
+                    detailPane = {
+                        Column(
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+                        ) {
+                            profileTabBody(selectedTab, profile)
+                        }
+                    },
+                )
+            } else Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 24.dp)
@@ -193,132 +365,7 @@ fun ProfileScreen(
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            when (selectedTab) {
-                                // ---- اطلاعات شخصی ----
-                                0 -> {
-                                    // دکمه‌ی ویرایش (مثل بخش آدرس‌ها) که باتم‌شیت ویرایش را باز می‌کند
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { showEditSheet = true }
-                                            .padding(vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            text = stringResource(Resources.String.ProfEditInfo),
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontFamily = AppFont(),
-                                            fontSize = FontSize.REGULAR,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    InfoField(label = stringResource(Resources.String.ProfFirstName), value = profile.firstName)
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = stringResource(Resources.String.ProfLastName), value = profile.lastName)
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = stringResource(Resources.String.ProfEmail), value = profile.email)
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    InfoField(label = stringResource(Resources.String.ProfPhone), value = profile.phone)
-                                    Spacer(modifier = Modifier.height(20.dp))
-                                    SignOutRow(onClick = { viewModel.handleIntent(ProfileIntent.SignOut) })
-                                }
-
-                                // ---- آدرس‌ها ----
-                                1 -> {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                addressToEdit = null
-                                                showAddressDialog = true
-                                            }
-                                            .padding(vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            text = stringResource(Resources.String.AddNewAddress),
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontFamily = AppFont(),
-                                            fontSize = FontSize.REGULAR,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    if (state.addressLoading) {
-                                        LoadingCard(modifier = Modifier.fillMaxWidth().height(100.dp))
-                                    } else if (state.addresses.isEmpty()) {
-                                        Text(
-                                            text = stringResource(Resources.String.NoAddressesFound),
-                                            fontFamily = AppFont(),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    } else {
-                                        state.addresses.forEach { address ->
-                                            AddressItem(
-                                                address = address,
-                                                onSetDefault = { viewModel.handleIntent(ProfileIntent.SetDefaultAddress(address.id)) },
-                                                onEdit = {
-                                                    addressToEdit = address
-                                                    showAddressDialog = true
-                                                },
-                                                onDelete = { viewModel.handleIntent(ProfileIntent.DeleteAddress(address.id)) }
-                                            )
-                                            Spacer(modifier = Modifier.height(10.dp))
-                                        }
-                                    }
-                                }
-
-                                // ---- کیف پول (موجودی و تراکنش‌ها به‌صورت درجا) ----
-                                2 -> {
-                                    ProfileWalletTab(messageBarState = messageBarState)
-                                }
-
-                                // ---- سفارش‌ها (فهرست درجا) ----
-                                3 -> {
-                                    if (state.ordersLoading) {
-                                        LoadingCard(modifier = Modifier.fillMaxWidth().height(120.dp))
-                                    } else if (state.orders.isEmpty()) {
-                                        EmptyTabHint(text = stringResource(Resources.String.ProfNoOrders))
-                                    } else {
-                                        state.orders.forEach { order ->
-                                            OrderRow(order = order, onClick = { navigateToOrderDetail(order.id) })
-                                            Spacer(modifier = Modifier.height(10.dp))
-                                        }
-                                    }
-                                }
-
-                                // ---- علاقه‌مندی‌ها (شبکه‌ی درجا) ----
-                                else -> {
-                                    if (state.favoritesLoading) {
-                                        LoadingCard(modifier = Modifier.fillMaxWidth().height(120.dp))
-                                    } else if (state.favorites.isEmpty()) {
-                                        EmptyTabHint(text = stringResource(Resources.String.FavoritesEmpty))
-                                    } else {
-                                        state.favorites.chunked(2).forEach { rowItems ->
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                            ) {
-                                                rowItems.forEach { product ->
-                                                    MainProductCard(
-                                                        modifier = Modifier.weight(1f),
-                                                        product = product,
-                                                        onClick = navigateToDetail,
-                                                        onFavoriteClick = { viewModel.handleIntent(ProfileIntent.ToggleFavorite(product)) }
-                                                    )
-                                                }
-                                                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
-                                            }
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                        }
-                                    }
-                                }
-                            }
+                            profileTabBody(selectedTab, profile)
                         }
                     }
                 }

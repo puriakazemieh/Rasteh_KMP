@@ -75,6 +75,8 @@ fun ProductDetailScreen(
     navigateToShop: (Long) -> Unit,
     navigateToCompare: (Long) -> Unit,
     navigateToChat: (conversationId: Long, title: String) -> Unit,
+    navigateToWholesale: (offerId: Long) -> Unit = {},
+    navigateToTrustCard: (shopLocationId: Long) -> Unit = {},
     viewModel: ProductDetailViewModel = koinViewModel(),
 ) {
     LaunchedEffect(productId) { viewModel.load(productId) }
@@ -147,6 +149,29 @@ fun ProductDetailScreen(
                                 }
                                 itemsIndexed(state.otherSellers) { index, seller ->
                                     OtherSellerRow(seller = seller, cheapest = index == 0, onClick = { seller.shopId?.let(navigateToShop) })
+                                }
+                            }
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { navigateToWholesale(product.id) },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(11.dp),
+                                    ) {
+                                        Text(stringResource(Resources.String.CapHub13RTitle), fontSize = FontSize.SMALL, maxLines = 1)
+                                    }
+                                    product.shopId?.let { shopId ->
+                                        OutlinedButton(
+                                            onClick = { navigateToTrustCard(shopId) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(11.dp),
+                                        ) {
+                                            Text(stringResource(Resources.String.CapHub13HTitle), fontSize = FontSize.SMALL, maxLines = 1)
+                                        }
+                                    }
                                 }
                             }
                             item {

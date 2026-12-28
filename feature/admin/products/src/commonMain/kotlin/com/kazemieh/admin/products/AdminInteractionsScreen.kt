@@ -56,7 +56,7 @@ fun AdminInteractionsScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            TabRow(selectedTabIndex = state.selectedTab) {
+            PrimaryTabRow(selectedTabIndex = state.selectedTab) {
                 Tab(
                     selected = state.selectedTab == 0,
                     onClick = { viewModel.handleIntent(AdminInteractionsIntent.SelectTab(0)) },

@@ -23,8 +23,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,6 +60,8 @@ private fun statusLabelRes(status: String) = when (status) {
 fun MyOrdersScreen(
     navigateBack: () -> Unit,
     navigateToShop: (Long) -> Unit,
+    navigateToSubstitutions: (orderId: Long) -> Unit = {},
+    navigateToTrustCard: (shopLocationId: Long) -> Unit = {},
     viewModel: MyOrdersViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -88,7 +92,14 @@ fun MyOrdersScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            items(s.data, key = { it.id }) { order -> OrderCard(order = order, onShopClick = { order.shopId?.let(navigateToShop) }) }
+                            items(s.data, key = { it.id }) { order ->
+                                OrderCard(
+                                    order = order,
+                                    onShopClick = { order.shopId?.let(navigateToShop) },
+                                    onSubstitutionsClick = { navigateToSubstitutions(order.id) },
+                                    onTrustCardClick = { order.shopId?.let(navigateToTrustCard) },
+                                )
+                            }
                         }
                     }
                 }
@@ -98,7 +109,12 @@ fun MyOrdersScreen(
 }
 
 @Composable
-private fun OrderCard(order: Order, onShopClick: () -> Unit) {
+private fun OrderCard(
+    order: Order,
+    onShopClick: () -> Unit,
+    onSubstitutionsClick: () -> Unit,
+    onTrustCardClick: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -130,6 +146,27 @@ private fun OrderCard(order: Order, onShopClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onSubstitutionsClick,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text(stringResource(Resources.String.CapHub13OTitle), fontSize = FontSize.EXTRA_SMALL, maxLines = 1)
+            }
+            if (order.shopId != null) {
+                TextButton(
+                    onClick = onTrustCardClick,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(Resources.String.CapHub13HTitle), fontSize = FontSize.EXTRA_SMALL, maxLines = 1)
+                }
+            }
+        }
     }
 }
 

@@ -31,12 +31,14 @@ import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.AppFont
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.RastehFilterChip
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
 import com.kazemieh.designsystem.messagebar.rememberMessageBarState
+import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.domain.admin.AdminOrderSummary
 import com.kazemieh.domain.admin.AdminOrderDetail
 import org.jetbrains.compose.resources.painterResource
@@ -53,6 +55,7 @@ fun AdminOrderScreen(
     val state by viewModel.state.collectAsState()
     val messageBarState = rememberMessageBarState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isExpanded = windowSizeClass().isExpanded
 
     val statusUpdatedSuccessMessage = stringResource(Resources.String.StatusUpdatedSuccessfully)
 
@@ -99,46 +102,74 @@ fun AdminOrderScreen(
             modifier = Modifier.padding(padding),
             messageBarState = messageBarState
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                StatusFilterRow(
-                    selectedStatus = state.selectedStatus,
-                    onStatusSelected = { viewModel.handleIntent(AdminOrderIntent.FilterByStatus(it)) }
-                )
-
-                when (val result = state.ordersState) {
-                    is AppResult.Loading -> LoadingCard(Modifier.fillMaxSize())
-                    is AppResult.Error -> InfoCard(
-                        title = stringResource(Resources.String.Oops),
-                        subtitle = result.message,
-                        image = Resources.Image.Cat
+            val ordersListPane: @Composable () -> Unit = {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    StatusFilterRow(
+                        selectedStatus = state.selectedStatus,
+                        onStatusSelected = { viewModel.handleIntent(AdminOrderIntent.FilterByStatus(it)) }
                     )
-                    is AppResult.Success -> {
-                        val orders = result.data.items
-                        if (orders.isEmpty()) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(stringResource(Resources.String.NoOrdersFound), fontFamily = AppFont())
-                            }
-                        } else {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(orders) { order ->
-                                    AdminOrderCard(
-                                        order = order,
-                                        onClick = { viewModel.handleIntent(AdminOrderIntent.ShowOrderDetail(order.id)) }
-                                    )
+
+                    when (val result = state.ordersState) {
+                        is AppResult.Loading -> LoadingCard(Modifier.fillMaxSize())
+                        is AppResult.Error -> InfoCard(
+                            title = stringResource(Resources.String.Oops),
+                            subtitle = result.message,
+                            image = Resources.Image.Cat
+                        )
+                        is AppResult.Success -> {
+                            val orders = result.data.items
+                            if (orders.isEmpty()) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(stringResource(Resources.String.NoOrdersFound), fontFamily = AppFont())
+                                }
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(orders) { order ->
+                                        AdminOrderCard(
+                                            order = order,
+                                            onClick = { viewModel.handleIntent(AdminOrderIntent.ShowOrderDetail(order.id)) }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            MasterDetailLayout(
+                modifier = Modifier.fillMaxSize(),
+                showDetailOnCompact = false,
+                listPane = ordersListPane,
+                detailPane = {
+                    val detail = state.orderDetailState
+                    if (detail == null) {
+                        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = stringResource(Resources.String.OrderDetail),
+                                fontFamily = AppFont(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        OrderDetailBody(
+                            state = state,
+                            onUpdateStatus = { status ->
+                                (detail as? AppResult.Success)?.data?.let {
+                                    viewModel.handleIntent(AdminOrderIntent.UpdateStatus(it.id, status))
+                                }
+                            },
+                        )
+                    }
+                },
+            )
         }
     }
 
-    if (state.showDetailDialog) {
+    if (state.showDetailDialog && !isExpanded) {
         OrderDetailDialog(
             state = state,
             onDismiss = { viewModel.handleIntent(AdminOrderIntent.DismissOrderDetail) },
@@ -306,6 +337,19 @@ fun OrderDetailDialog(
             }
         ) { padding ->
             Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                OrderDetailBody(state = state, onUpdateStatus = onUpdateStatus)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrderDetailBody(
+    state: AdminOrderState,
+    onUpdateStatus: (String) -> Unit
+) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 when (val result = state.orderDetailState) {
                     is AppResult.Loading -> LoadingCard(Modifier.fillMaxSize())
                     is AppResult.Error -> InfoCard(
@@ -436,8 +480,6 @@ fun OrderDetailDialog(
                     else -> {}
                 }
             }
-        }
-    }
 }
 
 /** کارتِ بخشِ جزئیات سفارش · عنوان + محتوای کارتِ سفید با حاشیه. */

@@ -27,9 +27,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
+import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.InfoCard
 import com.kazemieh.designsystem.component.LoadingCard
+import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.domain.catalog.ProductSummary
 import com.kazemieh.admin.options.ManageOptionsScreen
 import com.kazemieh.admin.orders.AdminOrderScreen
@@ -53,6 +55,7 @@ fun AdminPanelScreen(
     val state by viewModel.state.collectAsState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val colors = AppTheme.colors
+    val isExpanded = windowSizeClass().isExpanded
     var selectedTab by remember { mutableStateOf(0) }
 
     val tabs = listOf(
@@ -71,7 +74,6 @@ fun AdminPanelScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is AdminPanelEffect.ShowError -> {}
-                else -> {}
             }
         }
     }
@@ -97,7 +99,7 @@ fun AdminPanelScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = colors.surface,
                     scrolledContainerColor = colors.surface,
                     navigationIconContentColor = colors.onSurface,
@@ -109,49 +111,90 @@ fun AdminPanelScreen(
             // هر تب اکشنِ افزودنِ خودش را به‌صورت اینلاین دارد (مطابق مرجع)
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            if (selectedTab == 0) {
-                Text(
-                    text = stringResource(Resources.String.AdmPanelWelcome),
-                    fontSize = FontSize.SMALL,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            } else {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            AdminNavChips(selected = selectedTab, tabs = tabs, onSelect = { selectedTab = it })
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = colors.line)
-
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                when (selectedTab) {
-                    0 -> {
-                        val stats = (state.statsState as? AppResult.Success)?.data
-                        if (stats != null) AdminDashboard(stats = stats)
-                        else LoadingCard(modifier = Modifier.fillMaxSize())
-                    }
-                    1 -> ProductsTab(
-                        state = state,
-                        onRefresh = { viewModel.handleIntent(AdminPanelIntent.Refresh) },
-                        onProductClick = { id -> navigateToManageProduct(id) },
-                        onAdd = { navigateToManageProduct(null) }
-                    )
-                    2 -> ManageOptionsScreen(onBackClick = { selectedTab = 1 }, embedded = true)
-                    3 -> AdminOrderScreen(onBackClick = { selectedTab = 1 }, embedded = true)
-                    4 -> AdminDiscountsScreen(navigateBack = { selectedTab = 1 }, embedded = true)
-                    5 -> AdminStoryScreen(navigateBack = { selectedTab = 1 }, embedded = true)
-                    6 -> AdminBlogListScreen(
-                        navigateToManageBlog = navigateToManageBlog,
-                        navigateToManageCategory = navigateToManageCategory,
-                        navigateBack = { selectedTab = 1 },
-                        embedded = true
-                    )
-                    7 -> AdminWalletScreen(onBackClick = { selectedTab = 1 }, embedded = true)
-                    8 -> AdminWithdrawalsScreen(onBackClick = { selectedTab = 1 }, embedded = true)
+        val tabContent: @Composable () -> Unit = {
+            when (selectedTab) {
+                0 -> {
+                    val stats = (state.statsState as? AppResult.Success)?.data
+                    if (stats != null) AdminDashboard(stats = stats)
+                    else LoadingCard(modifier = Modifier.fillMaxSize())
                 }
+                1 -> ProductsTab(
+                    state = state,
+                    onRefresh = { viewModel.handleIntent(AdminPanelIntent.Refresh) },
+                    onProductClick = { id -> navigateToManageProduct(id) },
+                    onAdd = { navigateToManageProduct(null) }
+                )
+                2 -> ManageOptionsScreen(onBackClick = { selectedTab = 1 }, embedded = true)
+                3 -> AdminOrderScreen(onBackClick = { selectedTab = 1 }, embedded = true)
+                4 -> AdminDiscountsScreen(navigateBack = { selectedTab = 1 }, embedded = true)
+                5 -> AdminStoryScreen(navigateBack = { selectedTab = 1 }, embedded = true)
+                6 -> AdminBlogListScreen(
+                    navigateToManageBlog = navigateToManageBlog,
+                    navigateToManageCategory = navigateToManageCategory,
+                    navigateBack = { selectedTab = 1 },
+                    embedded = true
+                )
+                7 -> AdminWalletScreen(onBackClick = { selectedTab = 1 }, embedded = true)
+                8 -> AdminWithdrawalsScreen(onBackClick = { selectedTab = 1 }, embedded = true)
+            }
+        }
+        if (isExpanded) {
+            MasterDetailLayout(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                showDetailOnCompact = true,
+                listPane = {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        item {
+                            Text(
+                                text = stringResource(Resources.String.AdmPanelWelcome),
+                                fontSize = FontSize.SMALL,
+                                color = colors.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                        itemsIndexed(tabs) { index, label ->
+                            val selected = index == selectedTab
+                            Text(
+                                text = label,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (selected) colors.primary else colors.surfaceVariant)
+                                    .clickable { selectedTab = index }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                fontSize = FontSize.REGULAR,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) colors.onPrimary else colors.onSurface,
+                            )
+                        }
+                    }
+                },
+                detailPane = {
+                    Box(modifier = Modifier.fillMaxSize()) { tabContent() }
+                },
+            )
+        } else {
+            Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                if (selectedTab == 0) {
+                    Text(
+                        text = stringResource(Resources.String.AdmPanelWelcome),
+                        fontSize = FontSize.SMALL,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                AdminNavChips(selected = selectedTab, tabs = tabs, onSelect = { selectedTab = it })
+                Spacer(modifier = Modifier.height(8.dp))
+                HorizontalDivider(color = colors.line)
+
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) { tabContent() }
             }
         }
     }

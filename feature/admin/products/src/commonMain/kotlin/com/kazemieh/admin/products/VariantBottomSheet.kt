@@ -424,7 +424,7 @@ fun OptionSelector(
         onExpandedChange = { if (enabled) expanded = it }
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth().menuAnchor(),
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled),
             value = value,
             onValueChange = {
                 if (enabled) onValueChange(it)
