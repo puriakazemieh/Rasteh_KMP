@@ -91,6 +91,7 @@
 - **Verification:** `.\gradlew.bat --no-daemon :core:designSystem:jvmTest :core:designSystem:compileKotlinJvm :core:designSystem:compileKotlinJs` -> `BUILD SUCCESSFUL`.
 - **Manual/device checks remaining before public launch:** full fa/en × light/dark × compact/medium/expanded screenshot matrix in CI, TalkBack/VoiceOver/keyboard-tab device pass, and live pilot user testing.
 - **2026-12-27 update:** Added `RastehCapabilitiesHubScreen.kt` adopting `MasterDetailLayout` + `RastehFilterChip` (48dp) grouping all 22 capabilities (`13A`–`13V`) into 4 user journeys (marking partner-gated Safe Deal / Courier honestly), plus `BenchmarkModelsContractTest.kt` in `core:domain` (`:core:domain:jvmTest :core:designSystem:jvmTest :feature:bazaar:compileKotlinJvm :feature:bazaar:compileKotlinJs` -> `BUILD SUCCESSFUL`).
+- **2026-12-28 update:** Migrated 100% of `RastehCapabilitiesHubScreen.kt` UI copy to Compose Resources (`values/strings.xml` + `values-fa/strings.xml` + `Resources.String.CapHub*` with zero hardcoded literals), added `Scaffold` + accessible `CenterAlignedTopAppBar` + `SnackbarHost`, and wired `Screen.CapabilitiesHub` as the primary entry from `MoreScreen` / `MainGraphScreen` in `AppNavigation.kt` (mapping 11 live capabilities to real routes and honest localized snackbar feedback for contract-ready ones; legacy `FeaturesLauncher` remains reachable via secondary link).
 
 ## STOP conditions
 

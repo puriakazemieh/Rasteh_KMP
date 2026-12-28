@@ -40,6 +40,7 @@ import com.kazemieh.bazaar.DealsScreen
 import com.kazemieh.bazaar.NotificationsScreen
 import com.kazemieh.bazaar.GiftCardsScreen
 import com.kazemieh.bazaar.FeaturesLauncherScreen
+import com.kazemieh.bazaar.RastehCapabilitiesHubScreen
 import com.kazemieh.bazaar.AppointmentsScreen
 import com.kazemieh.bazaar.ReturnsScreen
 import com.kazemieh.bazaar.VipSubScreen
@@ -221,7 +222,7 @@ fun AppNavHost(
                     navController.navigate(Screen.Notifications)
                 },
                 navigateToFeatures = {
-                    navController.navigate(Screen.FeaturesLauncher)
+                    navController.navigate(Screen.CapabilitiesHub)
                 },
                 navigateToVendorPanel = {
                     navController.navigate(Screen.VendorPanel)
@@ -245,6 +246,35 @@ fun AppNavHost(
 
         composable<Screen.Notifications> {
             NotificationsScreen(navigateBack = { navController.navigateBack() })
+        }
+
+        composable<Screen.CapabilitiesHub> {
+            RastehCapabilitiesHubScreen(
+                navigateBack = { navController.navigateBack() },
+                onOpenLegacyShortcuts = { navController.navigate(Screen.FeaturesLauncher) },
+                onOpenCapability = { key ->
+                    val target: Screen? = when (key) {
+                        "13A" -> Screen.PriceAlerts
+                        "13C" -> Screen.Concierge
+                        "13E" -> Screen.Search
+                        "13F" -> Screen.ChatList
+                        "13G" -> Screen.VendorPanel
+                        "13H" -> Screen.Activity
+                        "13I" -> Screen.MarketOrders
+                        "13J" -> Screen.Deals
+                        "13N" -> Screen.Appointments
+                        "13P" -> Screen.Community
+                        "13S" -> Screen.Referral
+                        else -> null
+                    }
+                    if (target != null) {
+                        navController.navigate(target)
+                        true
+                    } else {
+                        false
+                    }
+                },
+            )
         }
 
         composable<Screen.FeaturesLauncher> {

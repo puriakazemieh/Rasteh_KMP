@@ -90,6 +90,9 @@ sealed class Screen {
     data object FeaturesLauncher : Screen()
 
     @Serializable
+    data object CapabilitiesHub : Screen()
+
+    @Serializable
     data object Appointments : Screen()
 
     @Serializable

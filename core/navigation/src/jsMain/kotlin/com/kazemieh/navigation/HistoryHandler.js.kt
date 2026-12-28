@@ -82,6 +82,7 @@ actual fun getInitialDestination(): Any? {
             val amount = params.get("amount")?.toDoubleOrNull() ?: 0.0
             Screen.Checkout(amount)
         }
+        pathPart == "/capabilities" -> Screen.CapabilitiesHub
         pathPart == "/contact" -> Screen.ContactUs
         pathPart.startsWith("/product/") -> {
             val slug = pathPart.substringAfter("/product/")
@@ -144,6 +145,7 @@ private fun mapRouteToPath(entry: NavBackStackEntry): String {
                 val search = entry.toRoute<Screen.CategorySearch>()
                 "/search?id=${search.id}&name=${search.name}"
             }
+            route.contains("CapabilitiesHub") -> "/capabilities"
             route.contains("ContactUs") -> "/contact"
             route.contains("ProductDetail") -> {
                 val slug = entry.toRoute<Screen.ProductDetail>().slug
