@@ -22,10 +22,10 @@
   - `CapabilitiesHub`: **`22/22` مسیر زنده** + عملیات نوشتاری واقعی در `13H/13M/13Q/13T/13V`، حذف کامل پیش‌فرض‌های `1L` و تاریخ ثابت، و اتصال مستقیم در سفر خریدار (`ProductDetail → 13R/13H`، `MyOrders → 13O/13H`، `ChatList/ChatThread → 13M/13T`، `ShopDetail → 13D/13H/13L`).
   - طراحی تطبیقی و کد تمیز: **`11` صفحهٔ `MasterDetailLayout`** (`CapabilitiesHub`، `VendorWorkspace`، `AdminManage`، `AdminShops`، `ChatList`↔`ChatThread`، `RastehHome`، `Search`، `OrderList`، `AdminOrder`، `AdminPanel`، `Profile`) + رفع deprecateهای `TabRow`، `Divider`، `menuAnchor()` و `centerAlignedTopAppBarColors`.
   - برند و i18n: `ZERO_CARMILLA_REFS` در `core/`، `feature/` و `composeApp/`؛ `ZERO_PERSIAN_LITERALS_IN_FEATURE_BAZAAR` (و در کل `feature/` تنها کلیدواژهٔ رنگ/سایز در `DetailsScreen.kt`).
-  - بیلد تولید وب (`:composeApp:jsBrowserDistribution`، `BUILD SUCCESSFUL in 17m 44s`) پس از `scripts/prune-web-dist.ps1`:
-    - `composeApp.js.map` (`13,388,886` B) به‌طور کامل حذف شد (`productionOptimize.js`: `devtool = false`).
-    - `e9b28911e687b1ee6b42.wasm` (`8,641,646` B، تکراری با `skiko.wasm`) توسط `prune-web-dist.ps1` حذف شد.
-    - مجموع فایل‌های بحرانی پس از پاک‌سازی: **`19,828,870` B** خام / **`5,908,071` B** gzip (`~5.63 MiB`، کاهش `70.2%` با فشرده‌سازی).
+  - بیلد تولید وب (`:composeApp:jsBrowserDistribution`، `BUILD SUCCESSFUL in 17m 25s`) پس از `splitChunks` + `scripts/prune-web-dist.ps1`:
+    - `composeApp.js.map` (`13,388,886` B) و `e9b28911e687b1ee6b42.wasm` (`8,641,646` B، تکراری با `skiko.wasm`) هر دو حذف شدند.
+    - کداسپلیتینگ واقعی به ۵ چانک موازی: `composeApp.js` (`3.42 MiB` خام / `460,435 B` br)، `composeApp-vendors-compose.js` (`3.91 MiB` / `798,329 B` br)، `composeApp-vendors-kotlin.js` (`922 KiB` / `202,748 B` br)، `composeApp-feature-bazaar.js` (`1.16 MiB` / `159,824 B` br) و `composeApp-feature-admin.js` (`630 KiB` / `114,111 B` br) + `<link rel="preload" href="/skiko.wasm">`.
+    - مجموع فایل‌های بحرانی بارگذاری اولیه: **`19,830,251` B خام / `5,922,416` B gzip / `4,423,407` B Brotli (`~4.22 MiB`، کاهش `25.1%` نسبت به gzip قبلی `5.63 MiB`)**.
 
 ## گیت‌های اجباری
 
@@ -253,19 +253,23 @@ Google Play برای همه appهای منتشرشده Data Safety می‌خوا
 
 بیلد تولید وب (`:composeApp:jsBrowserDistribution`) پس از غیرفعال‌کردن source mapهای تولید (`composeApp/webpack.config.d/productionOptimize.js`) و پاک‌سازی فایل تکراری `.wasm` (`scripts/prune-web-dist.ps1` / `.sh`) با موفقیت اجرا و اندازه‌گیری شد:
 
-| فایل | حجم خام | Gzip (Optimal) | نسبت | SHA-256 (پیشوند) | وضعیت |
-| --- | ---: | ---: | ---: | --- | --- |
-| `composeApp.js` | `10,492,462` B | `2,520,135` B | `24.0%` | `EE7F500658D7` | حفظ‌شده |
-| `skiko.wasm` | `8,641,646` B | `3,283,123` B | `38.0%` | `58CAA327BBAC` | حفظ‌شده |
-| `skiko.mjs` | `632,832` B | `70,088` B | `11.1%` | `4A561651D82D` | حفظ‌شده |
-| `skikod8.mjs` | `630,883` B | `69,501` B | `11.0%` | `8994033D50B2` | حفظ‌شده |
-| `js-reexport-symbols.mjs` | `116,413` B | `9,342` B | `8.0%` | `27FB52AF3E90` | حفظ‌شده |
-| `typeface_fa.ttf` | `60,264` B | `33,710` B | `55.9%` | `BDC2BF4A3BE2` | حفظ‌شده |
-| `index.html` / `styles.css` / `120.js` | `1,666` B | `1,015` B | `60.9%` | — | حفظ‌شده |
+| فایل | حجم خام | Gzip (L9) | Brotli (Q11) | نسبت BR | وضعیت |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `skiko.wasm` | `8,641,646` B | `3,305,377` B | `2,599,435` B | `30.1%` | حفظ‌شده + `preload` در `index.html` |
+| `composeApp-vendors-compose.js` | `4,100,464` B | `1,101,179` B | `798,329` B | `19.5%` | چانک کش بلندمدت |
+| `composeApp.js` | `3,588,293` B | `701,071` B | `460,435` B | `12.8%` | entry (کاهش از `10.0 MiB`) |
+| `composeApp-feature-bazaar.js` | `1,215,097` B | `279,443` B | `159,824` B | `13.2%` | چانک ماژول `feature/bazaar` |
+| `composeApp-vendors-kotlin.js` | `944,021` B | `256,546` B | `202,748` B | `21.5%` | چانک کش بلندمدت |
+| `composeApp-feature-admin.js` | `645,540` B | `173,475` B | `114,111` B | `17.7%` | چانک ماژول‌های `admin` |
+| `skiko.mjs` | `632,832` B | `70,247` B | `57,564` B | `9.1%` | حفظ‌شده |
+| `skikod8.mjs` | `630,883` B | `69,659` B | `57,185` B | `9.1%` | غیربحرانی |
+| `js-reexport-symbols.mjs` | `116,413` B | `9,298` B | `8,065` B | `6.9%` | غیربحرانی |
+| `typeface_fa.ttf` | `60,264` B | `33,978` B | `30,189` B | `50.1%` | حفظ‌شده |
+| `index.html` / `styles.css` / `120.js` | `2,094` B | `1,100` B | `772` B | `36.9%` | تزریق خودکار `<script>` چانک‌ها |
 | `composeApp.js.map` | `0` B (پیش‌تر `13,388,886` B) | — | — | — | حذف در بیلد تولید (`devtool = false`) |
-| `e9b28911e687b1ee6b42.wasm` | `0` B (پیش‌تر `8,641,646` B) | — | — | `58CAA327BBAC` | حذف‌شده توسط `scripts/prune-web-dist.ps1` |
+| `e9b28911e687b1ee6b42.wasm` | `0` B (پیش‌تر `8,641,646` B) | — | — | — | حذف‌شده توسط `scripts/prune-web-dist.ps1` |
 
-**مجموع بحرانی بارگذاری اولیه** (`composeApp.js` + `skiko.wasm` + `skiko.mjs` + `typeface_fa.ttf` + `index.html` + `styles.css` + `120.js`): `19,828,870` B خام / **`5,908,071` B** gzip. پیش از دیپلوی عمومی هنوز موارد زیر باقی است:
+**مجموع بحرانی بارگذاری اولیه** (شامل ۵ چانک JS، `skiko.wasm`، `skiko.mjs`، `typeface_fa.ttf`، `index.html`، `styles.css` و `120.js`): `19,830,251` B خام / `5,922,416` B gzip / **`4,423,407` B Brotli (`~4.22 MiB`)** — کاهش **`~1.48 MB` (`25.1%`)** در انتقال اولیه نسبت به gzip قبلی. پیش از دیپلوی عمومی هنوز موارد زیر باقی است:
 
 - production minified/hashed bundle و bundle budget؛
 - tree shaking/code splitting/lazy feature loading؛
