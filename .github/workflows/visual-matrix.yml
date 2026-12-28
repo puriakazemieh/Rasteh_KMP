@@ -54,9 +54,10 @@ jobs:
         env:
           NODE_OPTIONS: "--max-old-space-size=6144"
         run: |
-          chmod +x gradlew
+          chmod +x gradlew scripts/prune-web-dist.sh
           ./gradlew --no-daemon :composeApp:jsBrowserDistribution
           mkdir -p web && cp -r composeApp/build/dist/js/productionExecutable/* web/
+          bash scripts/prune-web-dist.sh web
 
       - name: Run 2x2x3 Playwright visual & keyboard-tab matrix
         env:

@@ -1,0 +1,51 @@
+groups:
+  - name: rasteh-production-slos
+    interval: 30s
+    rules:
+      - alert: RastehReadinessDown
+        expr: up{job="rasteh-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          phase: "14"
+        annotations:
+          summary: "Rasteh API readiness probe is down"
+          runbook: "docs/phase-14-production-runbook.md"
+
+      - alert: RastehHighHttp5xxRate
+        expr: |
+          (sum(rate(http_server_requests_seconds_count{job="rasteh-api",status=~"5.."}[5m]))
+           / clamp_min(sum(rate(http_server_requests_seconds_count{job="rasteh-api"}[5m])), 1)) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          phase: "14"
+        annotations:
+          summary: "Rasteh API 5xx error ratio exceeds 2% over 5m"
+
+      - alert: RastehPaymentCallbackErrors
+        expr: sum(rate(http_server_requests_seconds_count{job="rasteh-api",uri=~"/api/.*/payment/callback.*",status=~"[45].."}[5m])) > 0
+        for: 2m
+        labels:
+          severity: critical
+          phase: "12"
+        annotations:
+          summary: "Payment callback 4xx/5xx detected; verify reconciliation and consider disabling live payments"
+
+      - alert: RastehHighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{job="rasteh-api"}[5m])) by (le)) > 1.5
+        for: 10m
+        labels:
+          severity: warning
+          phase: "14"
+        annotations:
+          summary: "Rasteh API p95 latency exceeded 1.5s for 10m"
+
+      - alert: RastehHikariPoolExhaustion
+        expr: hikaricp_connections_pending{job="rasteh-api"} > 5
+        for: 2m
+        labels:
+          severity: warning
+          phase: "14"
+        annotations:
+          summary: "PostgreSQL HikariCP pending connections exceeded 5"
