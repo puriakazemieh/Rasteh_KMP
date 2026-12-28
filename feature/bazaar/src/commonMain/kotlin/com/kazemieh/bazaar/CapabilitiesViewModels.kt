@@ -15,6 +15,7 @@ import com.kazemieh.domain.indoor.OfflineBuildingPack
 import com.kazemieh.domain.insights.DemandRadarItem
 import com.kazemieh.domain.insights.DemandRadarRepository
 import com.kazemieh.domain.insights.PriceCompetitivenessReport
+import com.kazemieh.domain.interaction.InteractionRepository
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Shop
 import com.kazemieh.domain.meetup.SafeMeetupRepository
@@ -43,6 +44,51 @@ sealed interface CapabilityUiState<out T> {
     data object Empty : CapabilityUiState<Nothing>
     data class Error(val code: Int? = null) : CapabilityUiState<Nothing>
     data class Ready<T>(val data: T) : CapabilityUiState<T>
+}
+
+/** Real server-backed context chip used when a Hub route opens without an explicit target ID. */
+data class ContextOption(
+    val id: Long,
+    val label: String,
+    val secondaryId: Long = 0L,
+    val tertiaryId: Long = 0L,
+)
+
+private suspend fun loadRealLocations(marketplace: MarketplaceRepository): List<ContextOption> {
+    val rastehs = (marketplace.getRastehs() as? AppResult.Success)?.data ?: return emptyList()
+    val byId = linkedMapOf<Long, ContextOption>()
+    for (rasteh in rastehs.take(5)) {
+        val locs = (marketplace.getLocationsByRasteh(rasteh.id) as? AppResult.Success)?.data ?: continue
+        for (loc in locs) {
+            byId.getOrPut(loc.id) { ContextOption(id = loc.id, label = loc.name) }
+        }
+        if (byId.size >= 12) break
+    }
+    return byId.values.toList()
+}
+
+private suspend fun loadRealShops(marketplace: MarketplaceRepository): List<ContextOption> {
+    val shops = (marketplace.searchShops(null, null, null, null, "rating") as? AppResult.Success)?.data
+        ?: return emptyList()
+    return shops.take(12).map { shop ->
+        ContextOption(
+            id = shop.id,
+            label = shop.name,
+            secondaryId = shop.locationId ?: 0L,
+            tertiaryId = shop.ownerUserId ?: 0L,
+        )
+    }
+}
+
+private suspend fun loadRealOrders(marketplace: MarketplaceRepository): List<ContextOption> {
+    val orders = (marketplace.getMyOrders() as? AppResult.Success)?.data ?: return emptyList()
+    return orders.take(12).map { order ->
+        ContextOption(
+            id = order.id,
+            label = order.shopName ?: "#${order.id}",
+            secondaryId = order.shopId ?: 0L,
+        )
+    }
 }
 
 // 13B — Multi-quote RFQ Comparison
@@ -98,43 +144,40 @@ class ShopDirectoryViewModel(
     private val _state = MutableStateFlow<CapabilityUiState<Pair<Long, ShopDirectorySummaryUi>>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
     fun load(shopId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            val res: AppResult<Shop?> = if (shopId > 0L) {
-                when (val single = repository.getShop(shopId)) {
-                    is AppResult.Success -> AppResult.Success(single.data)
-                    is AppResult.Error -> single
-                    AppResult.Loading -> AppResult.Loading
-                }
-            } else {
-                when (val list = repository.searchShops(null, null, null, null, "rating")) {
-                    is AppResult.Success -> AppResult.Success(list.data.firstOrNull())
-                    is AppResult.Error -> list
-                    AppResult.Loading -> AppResult.Loading
-                }
+            val options = if (_contextOptions.value.isEmpty()) loadRealShops(repository) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = options
+            val targetId = if (shopId > 0L) shopId else options.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
             }
-            when (res) {
+            _selectedContextId.value = targetId
+            when (val res = repository.getShop(targetId)) {
                 is AppResult.Success -> {
-                    val shop = res.data
-                    if (shop == null) {
-                        _state.value = CapabilityUiState.Empty
-                    } else {
-                        val amenities = buildList {
-                            if (shop.verified) add("✓")
-                            if (shop.hasChat) add("Chat")
-                            if (shop.acceptsOffers) add("Offers")
-                        }
-                        _state.value = CapabilityUiState.Ready(
-                            shop.id to ShopDirectorySummaryUi(
-                                shopName = shop.name,
-                                isOpenNow = shop.status.equals("APPROVED", ignoreCase = true),
-                                todayHoursLabel = shop.workingHoursJson?.takeIf { it.isNotBlank() } ?: "09:00 - 21:00",
-                                addressLabel = shop.address?.takeIf { it.isNotBlank() } ?: "-",
-                                amenities = amenities,
-                            ),
-                        )
+                    val shop: Shop = res.data
+                    val amenities = buildList {
+                        if (shop.verified) add("✓")
+                        if (shop.hasChat) add("Chat")
+                        if (shop.acceptsOffers) add("Offers")
                     }
+                    _state.value = CapabilityUiState.Ready(
+                        shop.id to ShopDirectorySummaryUi(
+                            shopName = shop.name,
+                            isOpenNow = shop.status.equals("APPROVED", ignoreCase = true),
+                            todayHoursLabel = shop.workingHoursJson?.takeIf { it.isNotBlank() } ?: "09:00 - 21:00",
+                            addressLabel = shop.address?.takeIf { it.isNotBlank() } ?: "-",
+                            amenities = amenities,
+                        ),
+                    )
                 }
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
@@ -152,17 +195,35 @@ data class BasketOptimizerUiData(
 
 class BasketOptimizerViewModel(
     private val repository: BasketOptimizerRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<BasketOptimizerUiData>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(categoryId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    fun load(categoryId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            val specsRes = repository.listCategorySpecs(categoryId)
+            val options = if (_contextOptions.value.isEmpty()) {
+                (marketplace.getRastehs() as? AppResult.Success)?.data
+                    ?.map { ContextOption(id = it.id, label = it.label) }
+                    .orEmpty()
+            } else {
+                _contextOptions.value
+            }
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = options
+            val targetId = if (categoryId > 0L) categoryId else options.firstOrNull()?.id ?: 0L
+            _selectedContextId.value = targetId
+
             val listsRes = repository.listMyShoppingLists()
-            val specs = if (specsRes is AppResult.Success) specsRes.data else emptyList()
             val lists = if (listsRes is AppResult.Success) listsRes.data else emptyList()
+            val specsRes = if (targetId > 0L) repository.listCategorySpecs(targetId) else null
+            val specs = if (specsRes is AppResult.Success) specsRes.data else emptyList()
             if (specsRes is AppResult.Error && listsRes is AppResult.Error) {
                 _state.value = CapabilityUiState.Error(specsRes.code)
             } else if (specs.isEmpty() && lists.isEmpty()) {
@@ -182,15 +243,30 @@ data class VerifiedReviewsUiData(
 
 class VerifiedReviewsViewModel(
     private val repository: VerifiedReviewRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<VerifiedReviewsUiData>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(shopLocationId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    fun load(shopLocationId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            val revRes = repository.getShopReviews(shopLocationId)
-            val qaRes = repository.listShopQa(shopLocationId)
+            val options = if (_contextOptions.value.isEmpty()) loadRealShops(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = options
+            val targetId = if (shopLocationId > 0L) shopLocationId else options.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedContextId.value = targetId
+            val revRes = repository.getShopReviews(targetId)
+            val qaRes = repository.listShopQa(targetId)
             when (revRes) {
                 is AppResult.Success -> {
                     val qa = if (qaRes is AppResult.Success) qaRes.data else emptyList()
@@ -206,14 +282,62 @@ class VerifiedReviewsViewModel(
 // 13M — Safe MeetUp Spots
 class SafeMeetupSpotsViewModel(
     private val repository: SafeMeetupRepository,
+    private val marketplace: MarketplaceRepository,
+    private val interaction: InteractionRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<List<SafeMeetupSpot>>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(clusterId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    // id = conversationId, secondaryId = sellerUserId, tertiaryId = shopLocationId
+    private val _handoverTargets = MutableStateFlow<List<ContextOption>>(emptyList())
+    val handoverTargets = _handoverTargets.asStateFlow()
+
+    fun load(clusterId: Long = 0L, conversationId: Long = 0L, sellerUserId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            when (val res = repository.listVerifiedSpots(clusterId)) {
+            val locations = if (_contextOptions.value.isEmpty()) loadRealLocations(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = locations
+
+            val conversations = (interaction.getConversations() as? AppResult.Success)?.data.orEmpty()
+            val resolvedTargets = conversations.take(12).mapNotNull { convo ->
+                val sid = convo.shopId ?: return@mapNotNull null
+                val shop = (marketplace.getShop(sid) as? AppResult.Success)?.data
+                val ownerId = shop?.ownerUserId ?: 0L
+                val locId = shop?.locationId ?: 0L
+                if (ownerId <= 0L) return@mapNotNull null
+                ContextOption(
+                    id = convo.id,
+                    label = convo.shopName ?: shop?.name ?: "#${convo.id}",
+                    secondaryId = ownerId,
+                    tertiaryId = locId,
+                )
+            }
+            _handoverTargets.value = if (conversationId > 0L && sellerUserId > 0L && resolvedTargets.none { it.id == conversationId }) {
+                listOf(ContextOption(id = conversationId, label = "#$conversationId", secondaryId = sellerUserId)) + resolvedTargets
+            } else {
+                resolvedTargets
+            }
+
+            val fromConversationLocation = if (conversationId > 0L) {
+                resolvedTargets.firstOrNull { it.id == conversationId }?.tertiaryId ?: 0L
+            } else 0L
+            val targetClusterId = when {
+                clusterId > 0L -> clusterId
+                fromConversationLocation > 0L -> fromConversationLocation
+                else -> locations.firstOrNull()?.id ?: 0L
+            }
+            if (targetClusterId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedContextId.value = targetClusterId
+            when (val res = repository.listVerifiedSpots(targetClusterId)) {
                 is AppResult.Success -> _state.value = if (res.data.isEmpty()) CapabilityUiState.Empty else CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
@@ -228,8 +352,12 @@ class SafeMeetupSpotsViewModel(
         scheduledAt: String,
         onResult: (Boolean) -> Unit,
     ) {
+        if (conversationId <= 0L || sellerUserId <= 0L || scheduledAt.isBlank()) {
+            onResult(false)
+            return
+        }
         viewModelScope.launch {
-            when (repository.proposeAppointment(conversationId, spotId, sellerUserId, scheduledAt)) {
+            when (repository.proposeAppointment(conversationId, spotId, sellerUserId, scheduledAt.trim())) {
                 is AppResult.Success -> onResult(true)
                 else -> onResult(false)
             }
@@ -240,16 +368,32 @@ class SafeMeetupSpotsViewModel(
 // 13O — Out-of-stock Substitution Proposals
 class SubstitutionProposalsViewModel(
     private val repository: SubstitutionRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<List<SubstitutionProposal>>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
-    private var currentOrderId: Long = 1L
 
-    fun load(orderId: Long = 1L) {
-        currentOrderId = orderId
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    private var currentOrderId: Long = 0L
+
+    fun load(orderId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            when (val res = repository.listByOrder(orderId)) {
+            val orders = if (_contextOptions.value.isEmpty()) loadRealOrders(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = orders
+            val targetId = if (orderId > 0L) orderId else orders.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            currentOrderId = targetId
+            _selectedContextId.value = targetId
+            when (val res = repository.listByOrder(targetId)) {
                 is AppResult.Success -> _state.value = if (res.data.isEmpty()) CapabilityUiState.Empty else CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
@@ -258,6 +402,7 @@ class SubstitutionProposalsViewModel(
     }
 
     fun decide(proposalId: Long, approve: Boolean) {
+        if (currentOrderId <= 0L) return
         viewModelScope.launch {
             when (val res = repository.decide(proposalId, approve)) {
                 is AppResult.Success -> load(currentOrderId)
@@ -307,17 +452,36 @@ data class WholesaleB2bUiData(
 
 class WholesaleB2bViewModel(
     private val repository: WholesaleRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<WholesaleB2bUiData>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(offerId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    fun load(offerId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            val tiersRes = repository.listTiers(offerId)
+            val options = if (_contextOptions.value.isEmpty()) {
+                (marketplace.searchProducts(null, null, null, null, null, null) as? AppResult.Success)?.data
+                    ?.take(12)
+                    ?.map { ContextOption(id = it.id, label = it.name, secondaryId = it.shopId ?: 0L) }
+                    .orEmpty()
+            } else {
+                _contextOptions.value
+            }
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = options
+            val targetId = if (offerId > 0L) offerId else options.firstOrNull()?.id ?: 0L
+            _selectedContextId.value = targetId
+
             val pfRes = repository.listMyProformas()
-            val tiers = if (tiersRes is AppResult.Success) tiersRes.data else emptyList()
             val proformas = if (pfRes is AppResult.Success) pfRes.data else emptyList()
+            val tiersRes = if (targetId > 0L) repository.listTiers(targetId) else null
+            val tiers = if (tiersRes is AppResult.Success) tiersRes.data else emptyList()
             if (tiersRes is AppResult.Error && pfRes is AppResult.Error) {
                 _state.value = CapabilityUiState.Error(tiersRes.code)
             } else if (tiers.isEmpty() && proformas.isEmpty()) {
@@ -337,15 +501,51 @@ data class CommerceChatToolsUiData(
 
 class CommerceChatToolsViewModel(
     private val repository: ChatToolsRepository,
+    private val interaction: InteractionRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<CommerceChatToolsUiData>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(shopLocationId: Long = 1L, conversationId: Long = 1L) {
+    // id = conversationId, secondaryId = shopId
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedConversationId = MutableStateFlow(0L)
+    val selectedConversationId = _selectedConversationId.asStateFlow()
+
+    private val _selectedShopId = MutableStateFlow(0L)
+    val selectedShopId = _selectedShopId.asStateFlow()
+
+    fun load(shopLocationId: Long = 0L, conversationId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            val qrRes = repository.listQuickReplies(shopLocationId)
-            val cardRes = repository.listConversationOfferCards(conversationId)
+            val options = if (_contextOptions.value.isEmpty()) {
+                (interaction.getConversations() as? AppResult.Success)?.data
+                    ?.take(12)
+                    ?.map { ContextOption(id = it.id, label = it.shopName ?: "#${it.id}", secondaryId = it.shopId ?: 0L) }
+                    .orEmpty()
+            } else {
+                _contextOptions.value
+            }
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = options
+
+            val targetConvo = when {
+                conversationId > 0L -> conversationId
+                else -> options.firstOrNull()?.id ?: 0L
+            }
+            val targetShop = when {
+                shopLocationId > 0L -> shopLocationId
+                else -> options.firstOrNull { it.id == targetConvo }?.secondaryId ?: options.firstOrNull()?.secondaryId ?: 0L
+            }
+            if (targetConvo <= 0L && targetShop <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedConversationId.value = targetConvo
+            _selectedShopId.value = targetShop
+
+            val qrRes = if (targetShop > 0L) repository.listQuickReplies(targetShop) else null
+            val cardRes = if (targetConvo > 0L) repository.listConversationOfferCards(targetConvo) else null
             val qr = if (qrRes is AppResult.Success) qrRes.data else emptyList()
             val cards = if (cardRes is AppResult.Success) cardRes.data else emptyList()
             if (qrRes is AppResult.Error && cardRes is AppResult.Error) {
@@ -358,11 +558,11 @@ class CommerceChatToolsViewModel(
         }
     }
 
-    fun acceptOfferCard(cardId: Long, shopLocationId: Long, conversationId: Long, onResult: (Boolean) -> Unit) {
+    fun acceptOfferCard(cardId: Long, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
             when (repository.acceptOfferCard(cardId)) {
                 is AppResult.Success -> {
-                    load(shopLocationId, conversationId)
+                    load(_selectedShopId.value, _selectedConversationId.value)
                     onResult(true)
                 }
                 else -> onResult(false)
@@ -379,14 +579,29 @@ data class DemandRadarUiData(
 
 class DemandRadarViewModel(
     private val repository: DemandRadarRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<DemandRadarUiData>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(clusterId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    fun load(clusterId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            when (val res = repository.getClusterDemandRadar(clusterId)) {
+            val locations = if (_contextOptions.value.isEmpty()) loadRealLocations(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = locations
+            val targetId = if (clusterId > 0L) clusterId else locations.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedContextId.value = targetId
+            when (val res = repository.getClusterDemandRadar(targetId)) {
                 is AppResult.Success -> {
                     if (res.data.isEmpty()) {
                         _state.value = CapabilityUiState.Empty
@@ -404,14 +619,34 @@ class DemandRadarViewModel(
 // 13H — Transparent Seller Health Card
 class SellerTrustCardViewModel(
     private val repository: SellerScorecardRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<PublicTrustCard>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(shopLocationId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    private val _claimOrders = MutableStateFlow<List<ContextOption>>(emptyList())
+    val claimOrders = _claimOrders.asStateFlow()
+
+    fun load(shopLocationId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            when (val res = repository.getPublicTrustCard(shopLocationId)) {
+            val shops = if (_contextOptions.value.isEmpty()) loadRealShops(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = shops
+            if (_claimOrders.value.isEmpty()) _claimOrders.value = loadRealOrders(marketplace)
+
+            val targetId = if (shopLocationId > 0L) shopLocationId else shops.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedContextId.value = targetId
+            when (val res = repository.getPublicTrustCard(targetId)) {
                 is AppResult.Success -> _state.value = CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
@@ -422,12 +657,17 @@ class SellerTrustCardViewModel(
     fun openGuaranteeClaim(
         shopLocationId: Long,
         reason: String,
-        referenceType: String = "ORDER",
-        referenceId: Long = shopLocationId,
+        orderId: Long = 0L,
         onResult: (Boolean) -> Unit,
     ) {
+        if (shopLocationId <= 0L) {
+            onResult(false)
+            return
+        }
+        val refType = if (orderId > 0L) "ORDER" else "SHOP"
+        val refId = if (orderId > 0L) orderId else shopLocationId
         viewModelScope.launch {
-            when (repository.openGuaranteeClaim(shopLocationId, referenceType, referenceId, reason)) {
+            when (repository.openGuaranteeClaim(shopLocationId, refType, refId, reason)) {
                 is AppResult.Success -> {
                     load(shopLocationId)
                     onResult(true)
@@ -441,14 +681,29 @@ class SellerTrustCardViewModel(
 // 13V — Indoor Passage Directory & Offline Pack
 class IndoorDirectoryViewModel(
     private val repository: IndoorDirectoryRepository,
+    private val marketplace: MarketplaceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<OfflineBuildingPack>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
 
-    fun load(clusterId: Long = 1L) {
+    private val _contextOptions = MutableStateFlow<List<ContextOption>>(emptyList())
+    val contextOptions = _contextOptions.asStateFlow()
+
+    private val _selectedContextId = MutableStateFlow(0L)
+    val selectedContextId = _selectedContextId.asStateFlow()
+
+    fun load(clusterId: Long = 0L) {
         _state.value = CapabilityUiState.Loading
         viewModelScope.launch {
-            when (val buildingsRes = repository.listBuildings(clusterId)) {
+            val locations = if (_contextOptions.value.isEmpty()) loadRealLocations(marketplace) else _contextOptions.value
+            if (_contextOptions.value.isEmpty()) _contextOptions.value = locations
+            val targetId = if (clusterId > 0L) clusterId else locations.firstOrNull()?.id ?: 0L
+            if (targetId <= 0L) {
+                _state.value = CapabilityUiState.Empty
+                return@launch
+            }
+            _selectedContextId.value = targetId
+            when (val buildingsRes = repository.listBuildings(targetId)) {
                 is AppResult.Success -> {
                     val first = buildingsRes.data.firstOrNull()
                     if (first == null) {

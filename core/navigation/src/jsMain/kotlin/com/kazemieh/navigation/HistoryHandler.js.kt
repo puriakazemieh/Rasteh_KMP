@@ -85,19 +85,23 @@ actual fun getInitialDestination(): Any? {
         pathPart == "/capabilities" -> Screen.CapabilitiesHub
         pathPart == "/rfq" -> Screen.RfqComparison(params.get("id") ?: "")
         pathPart == "/shop-directory" -> Screen.ShopDirectory(params.get("shopId")?.toLongOrNull() ?: 0L)
-        pathPart == "/basket-optimizer" -> Screen.BasketOptimizer(params.get("categoryId")?.toLongOrNull() ?: 1L)
-        pathPart == "/verified-reviews" -> Screen.VerifiedReviews(params.get("shopId")?.toLongOrNull() ?: 1L)
-        pathPart == "/safe-meetup" -> Screen.SafeMeetupSpots(params.get("clusterId")?.toLongOrNull() ?: 1L)
-        pathPart == "/substitutions" -> Screen.SubstitutionProposals(params.get("orderId")?.toLongOrNull() ?: 1L)
-        pathPart == "/surplus-bags" -> Screen.SurplusBags
-        pathPart == "/wholesale" -> Screen.WholesaleB2b(params.get("offerId")?.toLongOrNull() ?: 1L)
-        pathPart == "/chat-tools" -> Screen.CommerceChatTools(
-            shopLocationId = params.get("shopId")?.toLongOrNull() ?: 1L,
-            conversationId = params.get("conversationId")?.toLongOrNull() ?: 1L,
+        pathPart == "/basket-optimizer" -> Screen.BasketOptimizer(params.get("categoryId")?.toLongOrNull() ?: 0L)
+        pathPart == "/verified-reviews" -> Screen.VerifiedReviews(params.get("shopId")?.toLongOrNull() ?: 0L)
+        pathPart == "/safe-meetup" -> Screen.SafeMeetupSpots(
+            clusterId = params.get("clusterId")?.toLongOrNull() ?: 0L,
+            conversationId = params.get("conversationId")?.toLongOrNull() ?: 0L,
+            sellerUserId = params.get("sellerUserId")?.toLongOrNull() ?: 0L,
         )
-        pathPart == "/demand-radar" -> Screen.DemandRadar(params.get("clusterId")?.toLongOrNull() ?: 1L)
-        pathPart == "/indoor-directory" -> Screen.IndoorDirectory(params.get("clusterId")?.toLongOrNull() ?: 1L)
-        pathPart == "/seller-trust" -> Screen.SellerTrustCard(params.get("shopId")?.toLongOrNull() ?: 1L)
+        pathPart == "/substitutions" -> Screen.SubstitutionProposals(params.get("orderId")?.toLongOrNull() ?: 0L)
+        pathPart == "/surplus-bags" -> Screen.SurplusBags
+        pathPart == "/wholesale" -> Screen.WholesaleB2b(params.get("offerId")?.toLongOrNull() ?: 0L)
+        pathPart == "/chat-tools" -> Screen.CommerceChatTools(
+            shopLocationId = params.get("shopId")?.toLongOrNull() ?: 0L,
+            conversationId = params.get("conversationId")?.toLongOrNull() ?: 0L,
+        )
+        pathPart == "/demand-radar" -> Screen.DemandRadar(params.get("clusterId")?.toLongOrNull() ?: 0L)
+        pathPart == "/indoor-directory" -> Screen.IndoorDirectory(params.get("clusterId")?.toLongOrNull() ?: 0L)
+        pathPart == "/seller-trust" -> Screen.SellerTrustCard(params.get("shopId")?.toLongOrNull() ?: 0L)
         pathPart == "/contact" -> Screen.ContactUs
         pathPart.startsWith("/product/") -> {
             val slug = pathPart.substringAfter("/product/")

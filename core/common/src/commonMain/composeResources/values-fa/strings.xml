@@ -1315,4 +1315,14 @@
     <string name="profTabFavorites">علاقه‌مندی‌ها</string>
     <string name="walInvalidIban">فرمت شبا نامعتبر است (۲۶ رقم با IR شروع شود)</string>
     <string name="walWithdrawOk">درخواست برداشت با موفقیت ثبت شد</string>
+    <string name="capMeetupDialogTitle">هماهنگی ملاقات امن</string>
+    <string name="capMeetupConversationLabel">انتخاب گفت‌وگو / فروشنده</string>
+    <string name="capMeetupTimeLabel">زمان قرار (ISO-8601 UTC)</string>
+    <string name="capMeetupConfirmCta">ارسال پیشنهاد قرار</string>
+    <string name="capMeetupNoConversations">برای ثبت قرار حضوری، ابتدا با یک فروشنده گفت‌وگو شروع کنید.</string>
+    <string name="capTrustOrderRefLabel">سفارش مرتبط (اختیاری)</string>
+    <string name="capTrustNoOrderRef">گزارش عمومی فروشگاه</string>
+    <string name="capChatToolsMeetupCd">نقاط تحویل امن</string>
+    <string name="capChatToolsQuickCd">ابزارهای چت و کارت آفر</string>
+    <string name="capOrderChipFormat">#%1$s · %2$s</string>
 </resources>

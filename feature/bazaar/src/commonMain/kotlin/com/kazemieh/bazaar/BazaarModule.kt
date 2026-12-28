@@ -40,14 +40,14 @@ val bazaarModule = module {
     viewModel { ProfileDashboardViewModel(repository = get()) }
     viewModel { RfqComparisonViewModel(repository = get()) }
     viewModel { ShopDirectoryViewModel(repository = get()) }
-    viewModel { BasketOptimizerViewModel(repository = get()) }
-    viewModel { VerifiedReviewsViewModel(repository = get()) }
-    viewModel { SafeMeetupSpotsViewModel(repository = get()) }
-    viewModel { SubstitutionProposalsViewModel(repository = get()) }
+    viewModel { BasketOptimizerViewModel(repository = get(), marketplace = get()) }
+    viewModel { VerifiedReviewsViewModel(repository = get(), marketplace = get()) }
+    viewModel { SafeMeetupSpotsViewModel(repository = get(), marketplace = get(), interaction = get()) }
+    viewModel { SubstitutionProposalsViewModel(repository = get(), marketplace = get()) }
     viewModel { SurplusBagsViewModel(repository = get()) }
-    viewModel { WholesaleB2bViewModel(repository = get()) }
-    viewModel { CommerceChatToolsViewModel(repository = get()) }
-    viewModel { DemandRadarViewModel(repository = get()) }
-    viewModel { IndoorDirectoryViewModel(repository = get()) }
-    viewModel { SellerTrustCardViewModel(repository = get()) }
+    viewModel { WholesaleB2bViewModel(repository = get(), marketplace = get()) }
+    viewModel { CommerceChatToolsViewModel(repository = get(), interaction = get()) }
+    viewModel { DemandRadarViewModel(repository = get(), marketplace = get()) }
+    viewModel { IndoorDirectoryViewModel(repository = get(), marketplace = get()) }
+    viewModel { SellerTrustCardViewModel(repository = get(), marketplace = get()) }
 }

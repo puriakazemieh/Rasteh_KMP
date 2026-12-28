@@ -1315,4 +1315,14 @@
     <string name="profTabFavorites">Favorites</string>
     <string name="walInvalidIban">Invalid IBAN format (26 chars starting with IR)</string>
     <string name="walWithdrawOk">Withdrawal request submitted successfully</string>
+    <string name="capMeetupDialogTitle">Schedule Safe Handover</string>
+    <string name="capMeetupConversationLabel">Select conversation / seller</string>
+    <string name="capMeetupTimeLabel">Meeting time (ISO-8601 UTC)</string>
+    <string name="capMeetupConfirmCta">Send proposal</string>
+    <string name="capMeetupNoConversations">Start a chat with a seller first to propose a handover.</string>
+    <string name="capTrustOrderRefLabel">Related order (optional)</string>
+    <string name="capTrustNoOrderRef">General shop report</string>
+    <string name="capChatToolsMeetupCd">Safe meetup spots</string>
+    <string name="capChatToolsQuickCd">Chat tools &amp; offer cards</string>
+    <string name="capOrderChipFormat">#%1$s · %2$s</string>
 </resources>

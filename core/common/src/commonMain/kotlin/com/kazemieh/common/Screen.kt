@@ -99,34 +99,38 @@ sealed class Screen {
     data class ShopDirectory(val shopId: Long = 0L) : Screen()
 
     @Serializable
-    data class BasketOptimizer(val categoryId: Long = 1L) : Screen()
+    data class BasketOptimizer(val categoryId: Long = 0L) : Screen()
 
     @Serializable
-    data class VerifiedReviews(val shopLocationId: Long = 1L) : Screen()
+    data class VerifiedReviews(val shopLocationId: Long = 0L) : Screen()
 
     @Serializable
-    data class SafeMeetupSpots(val clusterId: Long = 1L) : Screen()
+    data class SafeMeetupSpots(
+        val clusterId: Long = 0L,
+        val conversationId: Long = 0L,
+        val sellerUserId: Long = 0L,
+    ) : Screen()
 
     @Serializable
-    data class SubstitutionProposals(val orderId: Long = 1L) : Screen()
+    data class SubstitutionProposals(val orderId: Long = 0L) : Screen()
 
     @Serializable
     data object SurplusBags : Screen()
 
     @Serializable
-    data class WholesaleB2b(val offerId: Long = 1L) : Screen()
+    data class WholesaleB2b(val offerId: Long = 0L) : Screen()
 
     @Serializable
-    data class CommerceChatTools(val shopLocationId: Long = 1L, val conversationId: Long = 1L) : Screen()
+    data class CommerceChatTools(val shopLocationId: Long = 0L, val conversationId: Long = 0L) : Screen()
 
     @Serializable
-    data class DemandRadar(val clusterId: Long = 1L) : Screen()
+    data class DemandRadar(val clusterId: Long = 0L) : Screen()
 
     @Serializable
-    data class IndoorDirectory(val clusterId: Long = 1L) : Screen()
+    data class IndoorDirectory(val clusterId: Long = 0L) : Screen()
 
     @Serializable
-    data class SellerTrustCard(val shopLocationId: Long = 1L) : Screen()
+    data class SellerTrustCard(val shopLocationId: Long = 0L) : Screen()
 
     @Serializable
     data object Appointments : Screen()

@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +53,8 @@ fun ChatThreadScreen(
     shopId: Long,
     title: String,
     navigateBack: () -> Unit,
+    navigateToSafeMeetup: (conversationId: Long) -> Unit = {},
+    navigateToChatTools: (shopId: Long, conversationId: Long) -> Unit = { _, _ -> },
     viewModel: ChatThreadViewModel = koinViewModel(),
 ) {
     LaunchedEffect(conversationId, shopId) { viewModel.start(conversationId, shopId) }
@@ -64,6 +68,22 @@ fun ChatThreadScreen(
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
+                    }
+                },
+                actions = {
+                    if (state.conversationId > 0L) {
+                        IconButton(onClick = { navigateToSafeMeetup(state.conversationId) }) {
+                            Icon(
+                                imageVector = Icons.Default.LocationOn,
+                                contentDescription = stringResource(Resources.String.CapChatToolsMeetupCd),
+                            )
+                        }
+                        IconButton(onClick = { navigateToChatTools(state.shopId, state.conversationId) }) {
+                            Icon(
+                                imageVector = Icons.Default.Tune,
+                                contentDescription = stringResource(Resources.String.CapChatToolsQuickCd),
+                            )
+                        }
                     }
                 },
             )

@@ -326,7 +326,12 @@ fun AppNavHost(
 
         composable<Screen.SafeMeetupSpots> {
             val args = it.toRoute<Screen.SafeMeetupSpots>()
-            SafeMeetupSpotsRoute(clusterId = args.clusterId, navigateBack = { navController.navigateBack() })
+            SafeMeetupSpotsRoute(
+                clusterId = args.clusterId,
+                conversationId = args.conversationId,
+                sellerUserId = args.sellerUserId,
+                navigateBack = { navController.navigateBack() },
+            )
         }
 
         composable<Screen.SubstitutionProposals> {
@@ -561,6 +566,12 @@ fun AppNavHost(
                 shopId = args.shopId,
                 title = args.title,
                 navigateBack = { navController.navigateBack() },
+                navigateToSafeMeetup = { convId ->
+                    navController.navigate(Screen.SafeMeetupSpots(conversationId = convId))
+                },
+                navigateToChatTools = { shopId, convId ->
+                    navController.navigate(Screen.CommerceChatTools(shopLocationId = shopId, conversationId = convId))
+                },
             )
         }
 

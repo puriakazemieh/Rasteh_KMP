@@ -1343,5 +1343,15 @@ object Resources {
         val ProfTabFavorites = CommonRes.string.profTabFavorites
         val WalInvalidIban = CommonRes.string.walInvalidIban
         val WalWithdrawOk = CommonRes.string.walWithdrawOk
+        val CapMeetupDialogTitle = CommonRes.string.capMeetupDialogTitle
+        val CapMeetupConversationLabel = CommonRes.string.capMeetupConversationLabel
+        val CapMeetupTimeLabel = CommonRes.string.capMeetupTimeLabel
+        val CapMeetupConfirmCta = CommonRes.string.capMeetupConfirmCta
+        val CapMeetupNoConversations = CommonRes.string.capMeetupNoConversations
+        val CapTrustOrderRefLabel = CommonRes.string.capTrustOrderRefLabel
+        val CapTrustNoOrderRef = CommonRes.string.capTrustNoOrderRef
+        val CapChatToolsMeetupCd = CommonRes.string.capChatToolsMeetupCd
+        val CapChatToolsQuickCd = CommonRes.string.capChatToolsQuickCd
+        val CapOrderChipFormat = CommonRes.string.capOrderChipFormat
     }
 }

@@ -18,6 +18,7 @@ data class ChatThreadState(
     val input: String = "",
     val sending: Boolean = false,
     val conversationId: Long = 0,
+    val shopId: Long = 0,
     val myUserId: Long = 0,
 )
 
@@ -43,13 +44,23 @@ class ChatThreadViewModel(
         if (started) return
         started = true
         if (conversationId > 0) {
-            _state.update { it.copy(conversationId = conversationId) }
+            _state.update { it.copy(conversationId = conversationId, shopId = if (shopId > 0) shopId else it.shopId) }
+            if (shopId <= 0) {
+                viewModelScope.launch {
+                    val convo = (interaction.getConversations() as? AppResult.Success)?.data
+                        ?.firstOrNull { it.id == conversationId }
+                    convo?.shopId?.let { resolvedShopId ->
+                        _state.update { it.copy(shopId = resolvedShopId) }
+                    }
+                }
+            }
             loadMessages()
         } else if (shopId > 0) {
+            _state.update { it.copy(shopId = shopId) }
             viewModelScope.launch {
                 when (val res = interaction.startConversation(shopId)) {
                     is AppResult.Success -> {
-                        _state.update { it.copy(conversationId = res.data.id) }
+                        _state.update { it.copy(conversationId = res.data.id, shopId = res.data.shopId ?: shopId) }
                         loadMessages()
                     }
                     else -> _state.update { it.copy(messages = AppResult.Error(getString(Resources.String.VmChatStartFailed))) }

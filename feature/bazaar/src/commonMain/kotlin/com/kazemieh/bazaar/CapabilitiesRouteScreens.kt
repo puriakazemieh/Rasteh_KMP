@@ -1,6 +1,8 @@
 package com.kazemieh.bazaar
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -17,6 +19,15 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.ExperimentalTime
+
+@OptIn(ExperimentalTime::class)
+private fun defaultTomorrowIsoUtc(): String {
+    val iso = (Clock.System.now() + 24.hours).toString()
+    return if ('.' in iso) iso.substringBefore('.') + "Z" else iso
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,6 +37,9 @@ private fun <T> CapabilityRouteShell(
     onRetry: () -> Unit,
     navigateBack: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    contextOptions: List<ContextOption> = emptyList(),
+    selectedContextId: Long = 0L,
+    onSelectContext: (ContextOption) -> Unit = {},
     content: @Composable (T) -> Unit,
 ) {
     Scaffold(
@@ -52,34 +66,51 @@ private fun <T> CapabilityRouteShell(
             )
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            when (state) {
-                CapabilityUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-                CapabilityUiState.Empty -> {
-                    Text(
-                        text = stringResource(Resources.String.CapCommonEmpty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                    )
-                }
-                is CapabilityUiState.Error -> {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(Resources.String.CapCommonError),
-                            color = MaterialTheme.colorScheme.error,
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (contextOptions.size > 1) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(contextOptions, key = { it.id }) { option ->
+                        FilterChip(
+                            selected = option.id == selectedContextId,
+                            onClick = { onSelectContext(option) },
+                            label = { Text(option.label, fontSize = FontSize.SMALL) },
                         )
-                        Button(onClick = onRetry, modifier = Modifier.minTouchTarget()) {
-                            Text(stringResource(Resources.String.CapCommonRetry), fontSize = FontSize.SMALL)
-                        }
                     }
                 }
-                is CapabilityUiState.Ready -> content(state.data)
+            }
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                when (state) {
+                    CapabilityUiState.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+                    CapabilityUiState.Empty -> {
+                        Text(
+                            text = stringResource(Resources.String.CapCommonEmpty),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                        )
+                    }
+                    is CapabilityUiState.Error -> {
+                        Column(
+                            modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Resources.String.CapCommonError),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Button(onClick = onRetry, modifier = Modifier.minTouchTarget()) {
+                                Text(stringResource(Resources.String.CapCommonRetry), fontSize = FontSize.SMALL)
+                            }
+                        }
+                    }
+                    is CapabilityUiState.Ready -> content(state.data)
+                }
             }
         }
     }
@@ -111,12 +142,17 @@ fun ShopDirectoryRoute(
     viewModel: ShopDirectoryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(shopId) { viewModel.load(shopId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13DTitle,
         state = state,
-        onRetry = { viewModel.load(shopId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: shopId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { (id, summary) ->
         ShopDirectoryScreen(directory = summary, onNavigateToShop = { navigateToShop(id) })
     }
@@ -124,17 +160,22 @@ fun ShopDirectoryRoute(
 
 @Composable
 fun BasketOptimizerRoute(
-    categoryId: Long = 1L,
+    categoryId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: BasketOptimizerViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(categoryId) { viewModel.load(categoryId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13KTitle,
         state = state,
-        onRetry = { viewModel.load(categoryId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: categoryId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { data ->
         BasketOptimizerScreen(specs = data.specs, result = data.result)
     }
@@ -142,17 +183,22 @@ fun BasketOptimizerRoute(
 
 @Composable
 fun VerifiedReviewsRoute(
-    shopLocationId: Long = 1L,
+    shopLocationId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: VerifiedReviewsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(shopLocationId) { viewModel.load(shopLocationId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13LTitle,
         state = state,
-        onRetry = { viewModel.load(shopLocationId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: shopLocationId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { data ->
         VerifiedReviewsAndQaScreen(overview = data.overview, qaThreads = data.qaThreads)
     }
@@ -160,33 +206,108 @@ fun VerifiedReviewsRoute(
 
 @Composable
 fun SafeMeetupSpotsRoute(
-    clusterId: Long = 1L,
+    clusterId: Long = 0L,
+    conversationId: Long = 0L,
+    sellerUserId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: SafeMeetupSpotsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
+    val handoverTargets by viewModel.handoverTargets.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
     val errorMsg = stringResource(Resources.String.CapCommonError)
-    LaunchedEffect(clusterId) { viewModel.load(clusterId) }
+
+    var pendingSpotId by remember { mutableStateOf<Long?>(null) }
+    var selectedTargetId by remember(conversationId, handoverTargets) {
+        mutableStateOf(
+            if (conversationId > 0L) conversationId
+            else handoverTargets.firstOrNull()?.id ?: 0L,
+        )
+    }
+    var scheduledAt by remember { mutableStateOf(defaultTomorrowIsoUtc()) }
+
+    LaunchedEffect(clusterId, conversationId, sellerUserId) {
+        viewModel.load(clusterId, conversationId, sellerUserId)
+    }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13MTitle,
         state = state,
-        onRetry = { viewModel.load(clusterId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: clusterId, conversationId, sellerUserId) },
         navigateBack = navigateBack,
         snackbarHostState = snackbarHostState,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id, conversationId, sellerUserId) },
     ) { spots ->
         SafeMeetupSpotsScreen(
             spots = spots,
             onSelectSpot = { spot ->
-                viewModel.proposeHandover(
-                    conversationId = 1L,
-                    spotId = spot.id,
-                    sellerUserId = 1L,
-                    scheduledAt = "2026-12-29T12:00:00Z",
-                ) { ok ->
-                    scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                scheduledAt = defaultTomorrowIsoUtc()
+                pendingSpotId = spot.id
+            },
+        )
+    }
+
+    pendingSpotId?.let { spotId ->
+        val activeTarget = handoverTargets.firstOrNull { it.id == selectedTargetId }
+        val resolvedConversationId = activeTarget?.id ?: conversationId
+        val resolvedSellerId = activeTarget?.secondaryId ?: sellerUserId
+        AlertDialog(
+            onDismissRequest = { pendingSpotId = null },
+            title = { Text(stringResource(Resources.String.CapMeetupDialogTitle), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (handoverTargets.isEmpty() && (conversationId <= 0L || sellerUserId <= 0L)) {
+                        Text(
+                            text = stringResource(Resources.String.CapMeetupNoConversations),
+                            fontSize = FontSize.SMALL,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else if (handoverTargets.isNotEmpty()) {
+                        Text(stringResource(Resources.String.CapMeetupConversationLabel), fontSize = FontSize.SMALL)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(handoverTargets, key = { it.id }) { target ->
+                                FilterChip(
+                                    selected = target.id == selectedTargetId,
+                                    onClick = { selectedTargetId = target.id },
+                                    label = { Text(target.label, fontSize = FontSize.SMALL) },
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = scheduledAt,
+                        onValueChange = { scheduledAt = it },
+                        label = { Text(stringResource(Resources.String.CapMeetupTimeLabel)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = resolvedConversationId > 0L && resolvedSellerId > 0L && scheduledAt.isNotBlank(),
+                    onClick = {
+                        val targetTime = scheduledAt.trim()
+                        pendingSpotId = null
+                        viewModel.proposeHandover(
+                            conversationId = resolvedConversationId,
+                            spotId = spotId,
+                            sellerUserId = resolvedSellerId,
+                            scheduledAt = targetTime,
+                        ) { ok ->
+                            scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
+                        }
+                    },
+                ) { Text(stringResource(Resources.String.CapMeetupConfirmCta)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingSpotId = null }) {
+                    Text(stringResource(Resources.String.LegacyCancel))
                 }
             },
         )
@@ -195,17 +316,22 @@ fun SafeMeetupSpotsRoute(
 
 @Composable
 fun SubstitutionProposalsRoute(
-    orderId: Long = 1L,
+    orderId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: SubstitutionProposalsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(orderId) { viewModel.load(orderId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13OTitle,
         state = state,
-        onRetry = { viewModel.load(orderId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: orderId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { proposals ->
         SubstitutionProposalsScreen(
             proposals = proposals,
@@ -246,17 +372,22 @@ fun SurplusBagsRoute(
 
 @Composable
 fun WholesaleB2bRoute(
-    offerId: Long = 1L,
+    offerId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: WholesaleB2bViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(offerId) { viewModel.load(offerId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13RTitle,
         state = state,
-        onRetry = { viewModel.load(offerId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: offerId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { data ->
         WholesaleB2bScreen(tiers = data.tiers, proformas = data.proformas)
     }
@@ -264,12 +395,15 @@ fun WholesaleB2bRoute(
 
 @Composable
 fun CommerceChatToolsRoute(
-    shopLocationId: Long = 1L,
-    conversationId: Long = 1L,
+    shopLocationId: Long = 0L,
+    conversationId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: CommerceChatToolsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedConversationId by viewModel.selectedConversationId.collectAsState()
+    val selectedShopId by viewModel.selectedShopId.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
@@ -278,15 +412,18 @@ fun CommerceChatToolsRoute(
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13TTitle,
         state = state,
-        onRetry = { viewModel.load(shopLocationId, conversationId) },
+        onRetry = { viewModel.load(selectedShopId, selectedConversationId) },
         navigateBack = navigateBack,
         snackbarHostState = snackbarHostState,
+        contextOptions = options,
+        selectedContextId = selectedConversationId,
+        onSelectContext = { viewModel.load(shopLocationId = it.secondaryId, conversationId = it.id) },
     ) { data ->
         CommerceChatToolsScreen(
             quickReplies = data.quickReplies,
             offerCards = data.offerCards,
             onAcceptOfferCard = { card ->
-                viewModel.acceptOfferCard(card.id, shopLocationId, conversationId) { ok ->
+                viewModel.acceptOfferCard(card.id) { ok ->
                     scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
                 }
             },
@@ -296,17 +433,22 @@ fun CommerceChatToolsRoute(
 
 @Composable
 fun DemandRadarRoute(
-    clusterId: Long = 1L,
+    clusterId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: DemandRadarViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     LaunchedEffect(clusterId) { viewModel.load(clusterId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13UTitle,
         state = state,
-        onRetry = { viewModel.load(clusterId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: clusterId) },
         navigateBack = navigateBack,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { data ->
         DemandRadarInsightsScreen(demandItems = data.demandItems, priceReport = data.priceReport)
     }
@@ -314,11 +456,13 @@ fun DemandRadarRoute(
 
 @Composable
 fun IndoorDirectoryRoute(
-    clusterId: Long = 1L,
+    clusterId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: IndoorDirectoryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
@@ -327,9 +471,12 @@ fun IndoorDirectoryRoute(
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13VTitle,
         state = state,
-        onRetry = { viewModel.load(clusterId) },
+        onRetry = { viewModel.load(selectedId.takeIf { it > 0L } ?: clusterId) },
         navigateBack = navigateBack,
         snackbarHostState = snackbarHostState,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { pack ->
         IndoorPassageDirectoryScreen(
             pack = pack,
@@ -344,24 +491,33 @@ fun IndoorDirectoryRoute(
 
 @Composable
 fun SellerTrustCardRoute(
-    shopLocationId: Long = 1L,
+    shopLocationId: Long = 0L,
     navigateBack: () -> Unit,
     viewModel: SellerTrustCardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val options by viewModel.contextOptions.collectAsState()
+    val selectedId by viewModel.selectedContextId.collectAsState()
+    val claimOrders by viewModel.claimOrders.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMsg = stringResource(Resources.String.CapCommonActionSaved)
     val errorMsg = stringResource(Resources.String.CapCommonError)
     var showClaimDialog by remember { mutableStateOf(false) }
     var claimReason by remember { mutableStateOf("") }
+    var selectedOrderId by remember { mutableStateOf(0L) }
+
+    val effectiveShopId = selectedId.takeIf { it > 0L } ?: shopLocationId
     LaunchedEffect(shopLocationId) { viewModel.load(shopLocationId) }
     CapabilityRouteShell(
         titleRes = Resources.String.CapTrustTitle,
         state = state,
-        onRetry = { viewModel.load(shopLocationId) },
+        onRetry = { viewModel.load(effectiveShopId) },
         navigateBack = navigateBack,
         snackbarHostState = snackbarHostState,
+        contextOptions = options,
+        selectedContextId = selectedId,
+        onSelectContext = { viewModel.load(it.id) },
     ) { card ->
         SellerTrustCardScreen(
             card = card,
@@ -373,20 +529,49 @@ fun SellerTrustCardRoute(
             onDismissRequest = { showClaimDialog = false },
             title = { Text(stringResource(Resources.String.CapTrustGuaranteeCta), fontWeight = FontWeight.Bold) },
             text = {
-                TextField(
-                    value = claimReason,
-                    onValueChange = { claimReason = it },
-                    placeholder = { Text(stringResource(Resources.String.LegacyReportReasonPlaceholder)) },
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (claimOrders.isNotEmpty()) {
+                        Text(stringResource(Resources.String.CapTrustOrderRefLabel), fontSize = FontSize.SMALL)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item {
+                                FilterChip(
+                                    selected = selectedOrderId == 0L,
+                                    onClick = { selectedOrderId = 0L },
+                                    label = { Text(stringResource(Resources.String.CapTrustNoOrderRef), fontSize = FontSize.SMALL) },
+                                )
+                            }
+                            items(claimOrders, key = { it.id }) { order ->
+                                FilterChip(
+                                    selected = selectedOrderId == order.id,
+                                    onClick = { selectedOrderId = order.id },
+                                    label = {
+                                        Text(
+                                            stringResource(Resources.String.CapOrderChipFormat, order.id, order.label),
+                                            fontSize = FontSize.SMALL,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    TextField(
+                        value = claimReason,
+                        onValueChange = { claimReason = it },
+                        placeholder = { Text(stringResource(Resources.String.LegacyReportReasonPlaceholder)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
-                    enabled = claimReason.isNotBlank(),
+                    enabled = claimReason.isNotBlank() && effectiveShopId > 0L,
                     onClick = {
                         val reason = claimReason.trim()
+                        val orderRef = selectedOrderId
                         showClaimDialog = false
                         claimReason = ""
-                        viewModel.openGuaranteeClaim(shopLocationId, reason) { ok ->
+                        selectedOrderId = 0L
+                        viewModel.openGuaranteeClaim(effectiveShopId, reason, orderRef) { ok ->
                             scope.launch { snackbarHostState.showSnackbar(if (ok) savedMsg else errorMsg) }
                         }
                     },
