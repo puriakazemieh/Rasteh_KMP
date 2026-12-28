@@ -1,0 +1,126 @@
+name: Visual Matrix (Phase 11)
+
+# Automated multi-locale / theme / viewport screenshot matrix:
+#   locales:   fa (RTL), en (LTR)
+#   themes:    light, dark
+#   viewports: compact (390x844), medium (768x1024), expanded (1280x800)
+# Captures key Rasteh screens and uploads the matrix as a workflow artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      server_ref:
+        description: 'Branch/ref of the server repo'
+        type: string
+        default: develop
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: rastehdb
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d rastehdb" --health-interval=10s
+          --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: puriakazemieh/Rasteh_Kotlin_Spring_Boot
+          ref: ${{ inputs.server_ref }}
+          path: server
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build server bootJar
+        run: |
+          cd server && chmod +x gradlew && ./gradlew --no-daemon bootJar
+          cp "$(find build/libs -name '*.jar' ! -name '*-plain.jar' | head -1)" "$GITHUB_WORKSPACE/app.jar"
+
+      - name: Build Compose-Web production bundle
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :composeApp:jsBrowserDistribution
+          mkdir -p web && cp -r composeApp/build/dist/js/productionExecutable/* web/
+
+      - name: Run 2x2x3 Playwright visual & keyboard-tab matrix
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/rastehdb
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          SERVER_PORT: '8080'
+          APP_CORS_ORIGINS: '*'
+          APP_SEED_ENABLED: 'true'
+          JWT_SECRET_KEY: 'ci-ephemeral-visual-matrix-secret-key-min-32-bytes'
+        run: |
+          mkdir -p matrix-shots
+          nohup java -jar app.jar > server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:8080/actuator/health/readiness >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          nohup python3 -m http.server 8090 --directory web > web.log 2>&1 &
+          sleep 2
+
+          npm init -y >/dev/null 2>&1
+          npm i -D playwright >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+
+          cat > matrix.mjs <<'JS'
+          import { chromium } from 'playwright';
+          const locales = ['fa-IR', 'en-US'];
+          const themes = ['light', 'dark'];
+          const viewports = [
+            { name: 'compact', width: 390, height: 844 },
+            { name: 'medium', width: 768, height: 1024 },
+            { name: 'expanded', width: 1280, height: 800 },
+          ];
+          const routes = [
+            { name: 'home', hash: '' },
+            { name: 'capabilities', hash: '#/capabilities' },
+            { name: 'rfq', hash: '#/rfq' },
+            { name: 'surplus', hash: '#/surplus-bags' },
+            { name: 'seller-trust', hash: '#/seller-trust?shopId=1' },
+          ];
+          const browser = await chromium.launch();
+          for (const locale of locales) {
+            for (const colorScheme of themes) {
+              for (const vp of viewports) {
+                const ctx = await browser.newContext({ locale, colorScheme, viewport: { width: vp.width, height: vp.height } });
+                const page = await ctx.newPage();
+                for (const r of routes) {
+                  await page.goto(`http://localhost:8090/${r.hash}`, { waitUntil: 'load', timeout: 60000 });
+                  await page.waitForTimeout(4000);
+                  await page.keyboard.press('Tab');
+                  const file = `matrix-shots/${r.name}_${locale}_${colorScheme}_${vp.name}.png`;
+                  await page.screenshot({ path: file, fullPage: false });
+                }
+                await ctx.close();
+              }
+            }
+          }
+          await browser.close();
+          JS
+          node matrix.mjs
+
+      - name: Upload visual matrix artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-11-visual-matrix
+          path: matrix-shots/
+          retention-days: 14
