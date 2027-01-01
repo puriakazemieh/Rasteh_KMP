@@ -32,6 +32,10 @@ class TrustRepositoryImpl(private val api: TrustApi) : TrustRepository {
         api.listSaved().map { SavedItem(it.id, SavedTargetType.valueOf(it.targetType), it.targetId, it.createdAt) }
     }
 
+    override suspend fun listFollows(): AppResult<List<ShopFollow>> = safeApiCall {
+        api.listFollows().map { ShopFollow(it.id, it.shopLocationId, it.notifyPriceDrop, it.notifyRestock, it.shopName) }
+    }
+
     override suspend fun followShop(shopLocationId: String, notifyPriceDrop: Boolean, notifyRestock: Boolean): AppResult<ShopFollow> = safeApiCall {
         val dto = api.followShop(FollowShopDto(shopLocationId, notifyPriceDrop, notifyRestock))
         ShopFollow(dto.id, dto.shopLocationId, dto.notifyPriceDrop, dto.notifyRestock)
@@ -62,7 +66,9 @@ class TrustRepositoryImpl(private val api: TrustApi) : TrustRepository {
         api.recordHighIntentEvent(HighIntentEventDto(eventType, shopLocationId))
     }
 
-    override suspend fun getActivity(page: Int, size: Int): AppResult<List<ActivityItem>> = safeApiCall {
-        api.getActivity(page, size).map { ActivityItem(it.id, it.kind, it.status, it.title, it.shopLocationId, it.createdAt) }
+    override suspend fun getActivity(page: Int, size: Int, kind: String?): AppResult<List<ActivityItem>> = safeApiCall {
+        api.getActivity(page, size, kind).map {
+            ActivityItem(it.id, it.kind, it.status, it.title, it.shopLocationId, it.createdAt, it.reviewText, it.merchantReply, it.shopName)
+        }
     }
 }

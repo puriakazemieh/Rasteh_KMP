@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +58,8 @@ fun GiftCardsScreen(
     viewModel: GiftCardsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    var amount by remember { mutableStateOf("") }
+    var issue by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     var code by remember { mutableStateOf("") }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it); viewModel.consumeMessage() } }
@@ -66,7 +69,7 @@ fun GiftCardsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.GcTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.GcTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -75,28 +78,30 @@ fun GiftCardsScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 Text(stringResource(Resources.String.GcIssueTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(200_000L, 500_000L, 1_000_000L).forEach { amount ->
-                        OutlinedButton(onClick = { viewModel.issue(amount.toDouble()) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) {
-                            Text("${amount.toFaPrice()}", fontSize = FontSize.SMALL)
-                        }
-                    }
+                val value = wholeAmount(amount)?.toLong()
+                TextField(amount, { if (it.all(Char::isDigit) && it.length <= 10) amount = it },
+                    Modifier.fillMaxWidth(), singleLine = true, enabled = !state.busy,
+                    label = { Text(stringResource(Resources.String.MarketIssueAmount)) })
+                ActionButton(onClick = { issue = true }, enabled = value != null && !state.busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Resources.String.GcIssueTitle))
                 }
+                if (issue && value != null) ExchangeConfirm(stringResource(Resources.String.GcIssueTitle) + "\n" + money(value),
+                    state.busy, { issue = false }) { issue = false; viewModel.issue(value.toDouble()) }
             }
             item {
                 Text(stringResource(Resources.String.GcRedeemTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.GcCodePlaceholder)) }, singleLine = true)
-                    Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.GcRedeemCta)) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextField(value = code, onValueChange = { code = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text(stringResource(Resources.String.GcCodePlaceholder)) }, singleLine = true)
+                    ActionButton(onClick = { viewModel.redeem(code) }, enabled = !state.busy && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(Resources.String.GcRedeemCta)) }
                 }
             }
             item {
@@ -105,7 +110,7 @@ fun GiftCardsScreen(
             }
             when (val c = state.cards) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.EscrowLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (c.data.isEmpty()) item { Text(stringResource(Resources.String.GcEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(c.data, key = { it.id }) { card ->

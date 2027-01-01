@@ -37,8 +37,11 @@ class OrderListViewModel(
         }
     }
 
+    private var ordersJob: kotlinx.coroutines.Job? = null
+
     private fun loadOrders() {
-        viewModelScope.launch {
+        ordersJob?.cancel()
+        ordersJob = viewModelScope.launch {
             getMyOrdersUseCase().collect { result ->
                 _state.update { it.copy(ordersState = result) }
             }

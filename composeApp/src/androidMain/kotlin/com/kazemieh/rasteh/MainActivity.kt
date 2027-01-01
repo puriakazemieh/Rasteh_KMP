@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import com.kazemieh.common.PaymentEventBus
 import com.kazemieh.common.PaymentResult
 
@@ -12,9 +13,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handleIntent(intent)
+        if (savedInstanceState == null) handleIntent(intent)
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
         setContent {
-            App()
+            App { lightBackground ->
+                bars.isAppearanceLightStatusBars = lightBackground
+                bars.isAppearanceLightNavigationBars = lightBackground
+            }
         }
     }
 

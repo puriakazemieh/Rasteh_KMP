@@ -16,6 +16,8 @@ val mainModule = module {
             observeAuthStateUseCase = get(),
             observeProfileUseCase = get(),
             getProfileUseCase = get(),
+            storeManagement = get(),
+            marketplace = get(),
             getCartUseCase = get()
         )
     }

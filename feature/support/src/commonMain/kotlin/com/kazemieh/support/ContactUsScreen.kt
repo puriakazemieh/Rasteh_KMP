@@ -1,6 +1,15 @@
 package com.kazemieh.support
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -33,6 +41,9 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactUsScreen(
+    onTracking: () -> Unit,
+    onReturns: () -> Unit,
+    onGuide: () -> Unit,
     onBackClick: () -> Unit
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -42,7 +53,7 @@ fun ContactUsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(Resources.String.ContactUs),
+                        text = stringResource(Resources.String.MoreSupport),
                         fontFamily = AppFont(),
                         fontSize = FontSize.LARGE,
                         color = MaterialTheme.colorScheme.onSurface
@@ -70,31 +81,61 @@ fun ContactUsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Image(
-                painter = painterResource(Resources.Image.AppLogo),
-                contentDescription = stringResource(Resources.String.AppLogoDesc),
-                modifier = Modifier.size(150.dp)
+            var query by rememberSaveable { mutableStateOf("") }
+            var expanded by rememberSaveable { mutableStateOf(-1) }
+            OutlinedTextField(
+                query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(stringResource(Resources.String.FaqSearchHint)) },
             )
-            Spacer(modifier = Modifier.height(32.dp))
+            val topics = listOf(
+                Resources.String.FeatTracking to onTracking,
+                Resources.String.RetNewTitle to onReturns,
+                Resources.String.FeatConcierge to onGuide,
+            )
+            val questions = listOf(
+                Resources.String.CapSafetyTitle to Resources.String.ChatSafetyHint,
+                Resources.String.ConcQ2 to Resources.String.ConcA2,
+                Resources.String.ConcQ4 to Resources.String.ConcA4,
+                Resources.String.ConcQ5 to Resources.String.ConcA5,
+            )
+            var found = false
+            topics.forEach { (text, open) ->
+                val title = stringResource(text)
+                if (title.contains(query.trim(), true)) {
+                    found = true
+                    OutlinedCard(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                        Text(title, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            questions.forEachIndexed { index, (question, answer) ->
+                val title = stringResource(question)
+                val details = stringResource(answer)
+                if (title.contains(query.trim(), true) || details.contains(query.trim(), true)) {
+                    found = true
+                    OutlinedCard(
+                        onClick = { expanded = if (expanded == index) -1 else index },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    ) {
+                        Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                        if (expanded == index) Text(details, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+                    }
+                }
+            }
+            if (!found) Text(stringResource(Resources.String.SearchNoResults))
+            Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(Resources.String.Address),
+                text = stringResource(Resources.String.OfficialContactPending),
                 fontFamily = AppFont(),
                 fontSize = FontSize.MEDIUM,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(Resources.String.PhoneNumber),
-                fontFamily = AppFont(),
-                fontSize = FontSize.MEDIUM,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+
         }
     }
 }

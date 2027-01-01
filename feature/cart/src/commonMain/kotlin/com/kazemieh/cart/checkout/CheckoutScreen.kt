@@ -27,6 +27,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,9 +68,22 @@ fun CheckoutScreen(
     navigateBack: () -> Unit,
     navigateToPaymentCompleted: (Boolean?, String?) -> Unit,
 ) {
-    val messageBarState = rememberMessageBarState()
     val viewModel = koinViewModel<CheckoutViewModel>()
     val state by viewModel.state.collectAsState()
+    CheckoutContent(totalAmount, navigateBack, navigateToPaymentCompleted, state, viewModel.effect, viewModel::handleIntent)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CheckoutContent(
+    totalAmount: Double,
+    navigateBack: () -> Unit,
+    navigateToPaymentCompleted: (Boolean?, String?) -> Unit,
+    state: CheckoutState,
+    effects: kotlinx.coroutines.flow.Flow<CheckoutEffect>,
+    onIntent: (CheckoutIntent) -> Unit,
+) {
+    val messageBarState = rememberMessageBarState()
     val colors = AppTheme.colors
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val uriHandler = LocalUriHandler.current
@@ -78,7 +93,7 @@ fun CheckoutScreen(
     val addressAddedSuccessMessage = stringResource(Resources.String.AddressAddedSuccessfully)
 
     LaunchedEffect(Unit) {
-        viewModel.effect.collectLatest { effect ->
+        effects.collectLatest { effect ->
             when (effect) {
                 is CheckoutEffect.AddressAdded -> {
                     showAddressBottomSheet = false
@@ -110,7 +125,7 @@ fun CheckoutScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 18.dp)
                         .padding(top = 16.dp, bottom = 24.dp)
                 ) {
                     // ---- هدر ----
@@ -150,7 +165,7 @@ fun CheckoutScreen(
                             AddressItem(
                                 address = address,
                                 isSelected = state.selectedAddressId == address.id,
-                                onClick = { viewModel.handleIntent(CheckoutIntent.SelectAddress(address.id)) }
+                                onClick = { onIntent(CheckoutIntent.SelectAddress(address.id)) }
                             )
                             Spacer(Modifier.height(10.dp))
                         }
@@ -209,7 +224,7 @@ fun CheckoutScreen(
                             }
                             Switch(
                                 checked = state.useWallet,
-                                onCheckedChange = { viewModel.handleIntent(CheckoutIntent.ToggleUseWallet(it)) }
+                                onCheckedChange = { onIntent(CheckoutIntent.ToggleUseWallet(it)) }
                             )
                         }
                         if (state.useWallet) {
@@ -241,6 +256,9 @@ fun CheckoutScreen(
 
                     Spacer(Modifier.height(22.dp))
 
+                    Text(stringResource(Resources.String.ExchangeCreditRoute), color = colors.onSurfaceVariant,
+                        fontSize = FontSize.SMALL, modifier = Modifier.padding(bottom = 16.dp))
+
                     // ---- خلاصه ----
                     Column(
                         modifier = Modifier
@@ -269,10 +287,10 @@ fun CheckoutScreen(
 
                     PrimaryButton(
                         text = stringResource(Resources.String.CoPayAndSubmit),
-                        enabled = state.isFormValid,
+                        enabled = state.isFormValid && !state.isLoading,
                         onClick = {
-                            if (selectedMethod == 0) viewModel.handleIntent(CheckoutIntent.PayWithZarinpal)
-                            else viewModel.handleIntent(CheckoutIntent.PayOnDelivery)
+                            if (selectedMethod == 0) onIntent(CheckoutIntent.PayWithZarinpal)
+                            else onIntent(CheckoutIntent.PayOnDelivery)
                         }
                     )
                 }
@@ -288,7 +306,7 @@ fun CheckoutScreen(
         AddressBottomSheet(
             onDismiss = { showAddressBottomSheet = false },
             onConfirm = { receiverName, receiverPhone, province, city, addressLine1, addressLine2, postalCode ->
-                viewModel.handleIntent(
+                onIntent(
                     CheckoutIntent.AddNewAddress(
                         receiverName = receiverName,
                         receiverPhone = receiverPhone,
@@ -340,11 +358,11 @@ private fun PaymentOption(label: String, selected: Boolean, onClick: () -> Unit)
                 color = if (selected) colors.primary else colors.line,
                 shape = RoundedCornerShape(Radius.button)
             )
-            .clickable { onClick() }
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(6.dp))
         Text(label, fontSize = FontSize.REGULAR, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
     }
@@ -367,11 +385,11 @@ fun AddressItem(
                 color = if (isSelected) colors.primary else colors.line,
                 shape = RoundedCornerShape(Radius.md)
             )
-            .clickable { onClick() }
+            .selectable(isSelected, role = Role.RadioButton, onClick = onClick)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = isSelected, onClick = onClick)
+        RadioButton(selected = isSelected, onClick = null)
         Spacer(modifier = Modifier.width(8.dp))
         Column {
             Text(

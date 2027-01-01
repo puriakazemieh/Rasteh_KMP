@@ -27,7 +27,8 @@ class RastehSearchViewModel(
     private var loaded = false
 
     fun load(locationId: Long, rastehId: Long?) {
-        if (loaded) return
+        if (loaded && _state.value.shops !is AppResult.Error && _state.value.products !is AppResult.Error) return
+        _state.update { it.copy(shops = AppResult.Loading, products = AppResult.Loading) }
         loaded = true
         viewModelScope.launch {
             _state.update { it.copy(shops = repository.getShopsByLocation(locationId, rastehId)) }

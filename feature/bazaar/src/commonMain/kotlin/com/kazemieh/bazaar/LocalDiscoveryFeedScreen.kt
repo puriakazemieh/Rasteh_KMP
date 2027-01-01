@@ -24,16 +24,16 @@ import org.jetbrains.compose.resources.stringResource
 /** Saved searches & local discovery feed screen (Task 13E, inspired by Divar & Ring). */
 @Composable
 fun LocalDiscoveryFeedScreen(
-    savedSearches: List<SavedSearch>,
+    savedSearches: List<SavedSearch> = emptyList(),
     feedItems: List<LocalFeedItem>,
-    onDeleteSavedSearch: (String) -> Unit,
+    onDeleteSavedSearch: ((String) -> Unit)? = null,
     onOpenOffer: (LocalFeedItem) -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "saved-title") {
+        if (savedSearches.isNotEmpty()) item(key = "saved-title") {
             Text(stringResource(Resources.String.CapDiscoverySavedTitle), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
         items(savedSearches, key = { "saved-${it.id}" }) { saved ->
@@ -43,13 +43,13 @@ fun LocalDiscoveryFeedScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(saved.queryRaw, fontWeight = FontWeight.SemiBold, fontSize = FontSize.REGULAR)
                         saved.maxPriceMinorUnits?.let {
                             Text(stringResource(Resources.String.CapDiscoveryMaxPriceFormat, RastehPriceFormatter.format(it)), fontSize = FontSize.SMALL)
                         }
                     }
-                    TextButton(onClick = { onDeleteSavedSearch(saved.id) }, modifier = Modifier.minTouchTarget()) {
+                    if (onDeleteSavedSearch != null) TextButton(onClick = { onDeleteSavedSearch(saved.id) }, modifier = Modifier.minTouchTarget()) {
                         Text(stringResource(Resources.String.CapDiscoveryDelete), fontSize = FontSize.SMALL)
                     }
                 }
@@ -62,7 +62,7 @@ fun LocalDiscoveryFeedScreen(
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), onClick = { onOpenOffer(item) }) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
+                        Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
                         RastehBadge(item.saleMode, BadgeStyle.Rating)
                     }
                     Text(item.shopName, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)

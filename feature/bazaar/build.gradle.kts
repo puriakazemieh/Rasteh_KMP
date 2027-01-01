@@ -44,6 +44,8 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.compose.runtime)
+                implementation("io.github.alexzhirkevich:qrose:1.0.1")
+                implementation(libs.image.loader)
                 implementation(libs.compose.foundation)
                 implementation(libs.compose.material3)
                 implementation(libs.compose.ui)
@@ -61,6 +63,24 @@ kotlin {
 
                 implementation(libs.compose.material.icons.extended)
             }
+        }
+
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
+
+        jvmTest.dependencies {
+            implementation(project(":feature:auth"))
+            implementation(project(":feature:cart"))
+            implementation(project(":feature:catalog"))
+            implementation(project(":feature:orders"))
+            implementation(project(":feature:profile"))
+            implementation(project(":feature:settings"))
+            implementation(project(":feature:support"))
+            implementation(project(":feature:main"))
+            implementation(project(":feature:admin:wallet"))
+            implementation(compose.desktop.currentOs)
+            implementation("com.google.zxing:core:3.5.3")
         }
 
         commonTest {

@@ -15,6 +15,7 @@ import org.jetbrains.compose.resources.getString
 data class EscrowState(
     val items: AppResult<List<Escrow>> = AppResult.Loading,
     val busy: Boolean = false,
+    val openedCount: Int = 0,
     val message: String? = null,
 )
 
@@ -28,15 +29,19 @@ class EscrowViewModel(
     init { load() }
 
     fun load() {
-        viewModelScope.launch { _state.update { it.copy(items = repository.getEscrows()) } }
+        _state.update { it.copy(items = AppResult.Loading) }
+        viewModelScope.launch {
+            val result = repository.getEscrows()
+            _state.update { it.copy(items = result) }
+        }
     }
 
     fun open(amount: Double, orderId: Long?) {
-        if (_state.value.busy || amount <= 0) return
+        if (_state.value.busy || !amount.isFinite() || amount <= 0) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.openEscrow(amount, orderId)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmEscrowOpened)) }; load() }
+                is AppResult.Success -> { _state.update { it.copy(busy = false, openedCount = it.openedCount + 1, message = getString(Resources.String.VmEscrowOpened)) }; load() }
                 else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmEscrowOpenFailed)) }
             }
         }

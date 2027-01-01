@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -61,23 +62,24 @@ fun NotificationsScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.EscrowLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) Center { Text(stringResource(Resources.String.NotifEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     else LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(s.data, key = { it.id }) { n ->
                             Column(
                                 modifier = Modifier.fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(if (n.read) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer)
-                                    .clickable { if (!n.read) viewModel.markRead(n.id) }
+                                    .clickable(enabled = !n.read) { viewModel.markRead(n.id) }
                                     .padding(14.dp),
                             ) {
                                 Text(n.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                n.createdAt?.let { Text(numericRun(it.take(16).replace('T', ' ')), style = MaterialTheme.typography.bodySmall) }
                                 n.body?.let {
                                     Spacer(Modifier.size(4.dp))
                                     Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)

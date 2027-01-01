@@ -51,6 +51,39 @@ class RemainingBenchmarkApisMockEngineTest {
     }
 
     @Test
+    fun accountFollowsAndSellerQuotesUseServerIdentifiers() = runTest {
+        val client = jsonClient { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/trust/follows" -> {
+                    assertEquals(HttpMethod.Get, request.method)
+                    respond("""[{"id":"f","shopLocationId":"location","notifyRestock":false,"userId":1}]""", HttpStatusCode.OK, jsonHeaders)
+                }
+                "/api/v1/rfqs/inbox" -> {
+                    assertEquals(HttpMethod.Get, request.method)
+                    assertEquals("cluster", request.url.parameters["clusterId"])
+                    respond("""[{"id":"request","title":"کفش","quantity":6}]""", HttpStatusCode.OK, jsonHeaders)
+                }
+                "/api/v1/rfqs/request/quotes" -> {
+                    assertEquals(HttpMethod.Post, request.method)
+                    respond("""{"id":"q","rfqId":"request","shopLocationId":"location","priceMinorUnits":20}""", HttpStatusCode.OK, jsonHeaders)
+                }
+                else -> error(request.url.toString())
+            }
+        }
+        try {
+            val follows = com.kazemieh.network.trust.TrustApiImpl(client).listFollows()
+            assertEquals(false, follows.single().notifyRestock)
+            val api = com.kazemieh.network.rfq.RfqApiImpl(client)
+            val request = api.clusterInbox("cluster").single()
+            assertEquals(6, request.quantity)
+            val body = com.kazemieh.network.rfq.SubmitQuoteDto("location", 20, null, 24)
+            assertEquals(20L, api.submitQuote(request.id, body).priceMinorUnits)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `basket optimizer decodes specs and evaluation and propagates 400 error`() = runTest {
         val paths = mutableListOf<String>()
         val client = jsonClient { req ->

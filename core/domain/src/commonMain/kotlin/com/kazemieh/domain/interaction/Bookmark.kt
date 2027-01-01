@@ -8,4 +8,6 @@ data class Bookmark(
     val productId: Long?,
     val productName: String?,
     val createdAt: String?,
+    val imageUrl: String? = null,
+    val productPrice: Long? = null,
 )

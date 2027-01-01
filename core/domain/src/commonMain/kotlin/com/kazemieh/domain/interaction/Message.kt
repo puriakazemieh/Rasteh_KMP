@@ -6,4 +6,6 @@ data class Message(
     val senderUserId: Long,
     val body: String,
     val createdAt: String?,
+    val hasPhoto: Boolean = false,
+    val safetyWarning: Boolean = false,
 )

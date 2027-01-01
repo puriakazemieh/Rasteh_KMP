@@ -25,6 +25,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
+import com.kazemieh.designsystem.SegmentedControl
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -88,39 +91,24 @@ fun RastehSearchScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // تب‌های فروشگاه/محصول
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                HomeTab.entries.forEach { tab ->
-                    val isSel = tab == state.tab
-                    Box(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
-                            .background(if (isSel) MaterialTheme.colorScheme.surface else Color.Transparent)
-                            .clickable { viewModel.onTab(tab) }.padding(vertical = 9.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(if (tab == HomeTab.SHOPS) Resources.String.HomeTabShops else Resources.String.HomeTabProducts),
-                            fontSize = FontSize.SMALL,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+            SegmentedControl(
+                options = HomeTab.entries,
+                selected = state.tab,
+                label = { stringResource(if (it == HomeTab.SHOPS) Resources.String.HomeTabShops else Resources.String.HomeTabProducts) },
+                onSelect = viewModel::onTab,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+            )
 
             Box(modifier = Modifier.fillMaxSize()) {
                 if (state.tab == HomeTab.SHOPS) {
                     when (val s = state.shops) {
                         is AppResult.Loading -> Center { CircularProgressIndicator() }
-                        is AppResult.Error -> Center { Text(stringResource(Resources.String.HomeShopsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                        is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.HomeShopsError)) { viewModel.load(locationId, rastehId.takeIf { it > 0 }) } }
                         is AppResult.Success -> {
                             if (s.data.isEmpty()) Center { Text(stringResource(Resources.String.RsEmptyShops), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                             else LazyColumn(
                                 modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
-                                contentPadding = PaddingValues(16.dp),
+                                contentPadding = PaddingValues(18.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 items(s.data, key = { it.id }) { shop -> ShopCard(shop = shop, onClick = { navigateToShop(shop.id) }) }
@@ -130,16 +118,21 @@ fun RastehSearchScreen(
                 } else {
                     when (val p = state.products) {
                         is AppResult.Loading -> Center { CircularProgressIndicator() }
-                        is AppResult.Error -> Center { Text(stringResource(Resources.String.HomeProductsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                        is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.HomeProductsError)) { viewModel.load(locationId, rastehId.takeIf { it > 0 }) } }
                         is AppResult.Success -> {
                             if (p.data.isEmpty()) Center { Text(stringResource(Resources.String.RsEmptyProducts), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                             else LazyColumn(
                                 modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
-                                contentPadding = PaddingValues(16.dp),
+                                contentPadding = PaddingValues(18.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                items(p.data, key = { it.id }) { product ->
-                                    ProductCard(product = product, onClick = { navigateToProduct(product.id) })
+                                items(p.data.chunked(2), key = { it.first().id }) { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        row.forEach { product ->
+                                            ProductCard(product, Modifier.weight(1f), onClick = { navigateToProduct(product.id) })
+                                        }
+                                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }

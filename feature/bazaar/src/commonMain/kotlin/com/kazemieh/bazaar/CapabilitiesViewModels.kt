@@ -92,26 +92,68 @@ private suspend fun loadRealOrders(marketplace: MarketplaceRepository): List<Con
 }
 
 // 13B — Multi-quote RFQ Comparison
+data class QuoteRequestDraft(
+    val title: String = "",
+    val quantity: String = "",
+    val details: String = "",
+    val sending: Boolean = false,
+    val failed: Boolean = false,
+    val createdId: String? = null,
+) {
+    val valid get() = title.trim().length in 1..180 && (quantity.toIntOrNull() ?: 0) > 0
+}
+
 class RfqComparisonViewModel(
     private val repository: RfqRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<CapabilityUiState<RfqWithQuotes>>(CapabilityUiState.Loading)
     val state = _state.asStateFlow()
-    private var currentRfqId: String = ""
+    var currentRfqId: String = ""
+        private set
+    private val requestList = MutableStateFlow<List<com.kazemieh.domain.rfq.RfqRequest>>(emptyList())
+    val requests = requestList.asStateFlow()
+    private val form = MutableStateFlow(QuoteRequestDraft())
+    val draft = form.asStateFlow()
+    private var submissionKey: String? = null
+    private var loading: kotlinx.coroutines.Job? = null
+
+    fun consumeCreated() { form.value = form.value.copy(createdId = null) }
+
+    fun edit(value: QuoteRequestDraft) {
+        if (form.value.sending) return
+        submissionKey = null
+        form.value = value.copy(createdId = null, failed = false)
+    }
+
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+    fun submit() {
+        val value = form.value
+        if (!value.valid || value.sending) return
+        val key = submissionKey ?: kotlin.uuid.Uuid.random().toString().also { submissionKey = it }
+        form.value = value.copy(sending = true, failed = false)
+        viewModelScope.launch {
+            val result = repository.createRfq(null, null, value.title.trim(), value.details.trim().ifBlank { null },
+                value.quantity.toInt(), key)
+            if (result is AppResult.Success) {
+                submissionKey = null
+                form.value = QuoteRequestDraft(createdId = result.data.id)
+                load(result.data.id)
+            } else form.value = value.copy(failed = true)
+        }
+    }
 
     fun load(rfqId: String = "") {
+        currentRfqId = rfqId
+        loading?.cancel()
         _state.value = CapabilityUiState.Loading
-        viewModelScope.launch {
-            val targetId = rfqId.ifBlank {
-                when (val mine = repository.listMyRfqs()) {
-                    is AppResult.Success -> mine.data.firstOrNull()?.id.orEmpty()
-                    is AppResult.Error -> {
-                        _state.value = CapabilityUiState.Error(mine.code)
-                        return@launch
-                    }
-                    AppResult.Loading -> ""
-                }
+        loading = viewModelScope.launch {
+            val mine = repository.listMyRfqs()
+            if (mine is AppResult.Success) requestList.value = mine.data
+            if (rfqId.isBlank() && mine is AppResult.Error) {
+                _state.value = CapabilityUiState.Error(mine.code)
+                return@launch
             }
+            val targetId = rfqId.ifBlank { requestList.value.firstOrNull()?.id.orEmpty() }
             if (targetId.isBlank()) {
                 _state.value = CapabilityUiState.Empty
                 return@launch
@@ -126,9 +168,18 @@ class RfqComparisonViewModel(
     }
 
     fun acceptQuote(quoteId: String) {
-        if (currentRfqId.isBlank()) return
+        val ready = _state.value as? CapabilityUiState.Ready ?: return
+        val id = currentRfqId
+        if (id.isBlank() || ready.data.rfq.id != id) return
+        if (!ready.data.canAcceptQuote(quoteId)) {
+            load(id)
+            return
+        }
+        if (!_state.compareAndSet(ready, CapabilityUiState.Loading)) return
         viewModelScope.launch {
-            when (val res = repository.acceptQuote(currentRfqId, quoteId)) {
+            val res = repository.acceptQuote(id, quoteId)
+            if (currentRfqId != id) return@launch
+            when (res) {
                 is AppResult.Success -> _state.value = CapabilityUiState.Ready(res.data)
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit
@@ -164,20 +215,14 @@ class ShopDirectoryViewModel(
             when (val res = repository.getShop(targetId)) {
                 is AppResult.Success -> {
                     val shop: Shop = res.data
-                    val amenities = buildList {
-                        if (shop.verified) add("✓")
-                        if (shop.hasChat) add("Chat")
-                        if (shop.acceptsOffers) add("Offers")
-                    }
-                    _state.value = CapabilityUiState.Ready(
-                        shop.id to ShopDirectorySummaryUi(
-                            shopName = shop.name,
-                            isOpenNow = shop.status.equals("APPROVED", ignoreCase = true),
-                            todayHoursLabel = shop.workingHoursJson?.takeIf { it.isNotBlank() } ?: "09:00 - 21:00",
-                            addressLabel = shop.address?.takeIf { it.isNotBlank() } ?: "-",
-                            amenities = amenities,
-                        ),
-                    )
+                    _state.value = CapabilityUiState.Ready(shop.id to ShopDirectorySummaryUi(
+                        shopName = shop.name,
+                        verified = shop.verified,
+                        hours = shop.workingHoursJson?.takeIf { it.isNotBlank() },
+                        addressLabel = shop.address?.takeIf { it.isNotBlank() },
+                        hasChat = shop.hasChat,
+                        acceptsOffers = shop.acceptsOffers,
+                    ))
                 }
                 is AppResult.Error -> _state.value = CapabilityUiState.Error(res.code)
                 AppResult.Loading -> Unit

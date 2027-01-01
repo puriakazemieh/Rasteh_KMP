@@ -25,6 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.TextField
+import com.kazemieh.common.PersianNormalizer
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,9 +60,15 @@ fun ChatListScreen(
     viewModel: ChatListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    var query by rememberSaveable { mutableStateOf("") }
     val isExpanded = windowSizeClass().isExpanded
     var selectedConversation by remember { mutableStateOf<Conversation?>(null) }
     val fallbackTitle = stringResource(Resources.String.ChatFallbackTitle)
+    val userId by viewModel.userId.collectAsState()
+    fun title(conversation: Conversation): String =
+        if (userId != null && conversation.customerUserId != null && conversation.customerUserId != userId) {
+            conversation.customerName?.takeIf { it.isNotBlank() } ?: fallbackTitle
+        } else conversation.shopName ?: fallbackTitle
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -79,17 +89,33 @@ fun ChatListScreen(
             listPane = {
                 when (val s = state) {
                     is AppResult.Loading -> Center { CircularProgressIndicator() }
-                    is AppResult.Error -> Center { Text(stringResource(Resources.String.ChatListLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                    is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.ChatListLoadError)) { viewModel.load() } }
                     is AppResult.Success -> {
                         if (s.data.isEmpty()) {
                             Center { Text(stringResource(Resources.String.ChatListEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                items(s.data, key = { it.id }) { convo ->
+                                item {
+                                    TextField(
+                                        value = query,
+                                        onValueChange = { query = it },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(15.dp),
+                                        placeholder = { Text(stringResource(Resources.String.SearchConversations)) },
+                                    )
+                                }
+                                val normalized = PersianNormalizer.normalize(query)
+                                val matches = s.data.filter { conversation ->
+                                    listOfNotNull(conversation.shopName, conversation.customerName, conversation.lastMessagePreview)
+                                        .any { normalized in PersianNormalizer.normalize(it) } || normalized.isEmpty()
+                                }
+                                if (matches.isEmpty()) item { StatusMessage(stringResource(Resources.String.SearchNoResults)) }
+                                items(matches, key = { it.id }) { convo ->
                                     val isSelected = isExpanded && selectedConversation?.id == convo.id
                                     Row(
                                         modifier = Modifier
@@ -100,7 +126,7 @@ fun ChatListScreen(
                                                 if (isExpanded) {
                                                     selectedConversation = convo
                                                 } else {
-                                                    navigateToChat(convo.id, convo.shopName ?: fallbackTitle)
+                                                    navigateToChat(convo.id, title(convo))
                                                 }
                                             }
                                             .padding(14.dp),
@@ -112,7 +138,7 @@ fun ChatListScreen(
                                         ) { Icon(painterResource(Resources.Icon.StorePin), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
                                         Spacer(Modifier.size(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(convo.shopName ?: stringResource(Resources.String.ApptShopFallback), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                            Text(title(convo), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                             convo.lastMessagePreview?.let {
                                                 Spacer(Modifier.size(2.dp))
                                                 Text(it, fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -139,7 +165,7 @@ fun ChatListScreen(
                     ChatThreadScreen(
                         conversationId = active.id,
                         shopId = active.shopId ?: 0L,
-                        title = active.shopName ?: fallbackTitle,
+                        title = title(active),
                         navigateBack = { selectedConversation = null },
                         navigateToSafeMeetup = navigateToSafeMeetup,
                         navigateToChatTools = navigateToChatTools,

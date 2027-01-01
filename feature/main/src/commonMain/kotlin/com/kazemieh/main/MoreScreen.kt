@@ -26,6 +26,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.bazaar.ExchangePage
+import com.kazemieh.bazaar.ExchangeSheet
+import com.kazemieh.bazaar.PersonalListingDraft
+import com.kazemieh.bazaar.PersonalListingSheet
+import com.kazemieh.designsystem.SegmentedControl
+import com.kazemieh.designsystem.SignOutConfirmation
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.kazemieh.common.util.toFaDigits
@@ -63,6 +69,8 @@ fun MoreScreen(
     isAdmin: Boolean = false,
     isVendor: Boolean = false,
     userName: String = "",
+    isSuperAdmin: Boolean = false,
+    accountId: Long? = null,
     userPhone: String = "",
     onLoginClick: () -> Unit,
     onLogout: () -> Unit = {},
@@ -81,7 +89,7 @@ fun MoreScreen(
     onWalletClick: () -> Unit = {},
     onReferralClick: () -> Unit = {},
     onFeaturesClick: () -> Unit = {},
-    onVendorPanelClick: () -> Unit = {},
+    onVendorPanelClick: (Int) -> Unit = {},
     onAddProductClick: () -> Unit = {},
     onAdminManageClick: () -> Unit = {},
     // بلااستفاده‌ها (سازگاریِ عقب‌رو با فراخوان‌کننده):
@@ -91,18 +99,22 @@ fun MoreScreen(
     onNotificationsClick: () -> Unit = {},
 ) {
     val colors = AppTheme.colors
-    var role by remember { mutableStateOf(ProfileRole.CUSTOMER) }
+    var confirmLogout by remember { mutableStateOf(false) }
+    if (confirmLogout) {
+        SignOutConfirmation(onDismiss = { confirmLogout = false }, onConfirm = { onLogout() })
+    }
+    var role by remember(isLoggedIn, isVendor, isAdmin, accountId, userPhone) { mutableStateOf(ProfileRole.CUSTOMER) }
     val dashVm: com.kazemieh.bazaar.ProfileDashboardViewModel = org.koin.compose.viewmodel.koinViewModel()
     val dash by dashVm.state.collectAsState()
-    androidx.compose.runtime.LaunchedEffect(isLoggedIn, isVendor, isAdmin) {
-        if (isLoggedIn) dashVm.load(isVendor = isVendor, isAdmin = isAdmin)
+    androidx.compose.runtime.LaunchedEffect(isLoggedIn, isVendor, isAdmin, accountId, userPhone) {
+        dashVm.load(isVendor = isLoggedIn && isVendor, isAdmin = isLoggedIn && isAdmin)
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 18.dp)
             .padding(top = 12.dp, bottom = 28.dp)
     ) {
         if (!isLoggedIn) {
@@ -119,6 +131,41 @@ fun MoreScreen(
             return@Column
         }
 
+        var accountSheet by remember(accountId, userPhone) { mutableStateOf<com.kazemieh.bazaar.AccountSection?>(null) }
+        accountSheet?.let { section ->
+            if (section != com.kazemieh.bazaar.AccountSection.Quotes || isVendor) {
+                com.kazemieh.bazaar.AccountHistorySheet(section, onDismiss = { accountSheet = null })
+            }
+        }
+        var showAccess by remember(accountId, userPhone, isAdmin, isVendor) { mutableStateOf(false) }
+        if (showAccess && (isAdmin || isVendor)) {
+            com.kazemieh.bazaar.StoreAccessSheet(admin = role == ProfileRole.ADMIN && isAdmin) { showAccess = false }
+        }
+        var perks by remember(accountId) { mutableStateOf(false) }
+        var editor by remember(accountId) { mutableStateOf(false) }
+        val drafts = remember(accountId, isVendor) { androidx.compose.runtime.mutableStateMapOf<Long, com.kazemieh.bazaar.UnsentShop>() }
+        if (perks) com.kazemieh.bazaar.AccountBenefits { perks = false }
+        if (editor && isVendor) com.kazemieh.bazaar.EditShopSheet(drafts) { editor = false }
+        var qrOpen by remember(accountId, userPhone) { mutableStateOf(false) }
+        if (qrOpen && isVendor) com.kazemieh.bazaar.StorefrontQrSheet { qrOpen = false }
+        var submittedListing by remember(accountId) { mutableStateOf<com.kazemieh.common.exchange.Listing?>(null) }
+        var exchange by remember(accountId, isAdmin, isVendor) { mutableStateOf<ExchangePage?>(null) }
+        exchange?.let { page ->
+            if ((page != ExchangePage.Grant || isSuperAdmin) && (page != ExchangePage.Payout || isVendor) && (page != ExchangePage.Review || isAdmin)) {
+                ExchangeSheet(page, initialListing = submittedListing) { exchange = null; submittedListing = null }
+            }
+        }
+        var listing by com.kazemieh.bazaar.rememberPersonalDraft(accountId)
+        var showListing by remember(accountId, userPhone) { mutableStateOf(false) }
+        if (showListing) {
+            PersonalListingSheet(listing, onChange = { listing = it }, dismiss = { showListing = false },
+                onSubmitted = {
+                    submittedListing = it
+                    listing = PersonalListingDraft()
+                    showListing = false
+                    exchange = ExchangePage.Mine
+                })
+        }
         UserHeader(name = userName, phone = userPhone, onClick = onEditProfileClick)
         Spacer(Modifier.height(16.dp))
 
@@ -129,20 +176,51 @@ fun MoreScreen(
             Spacer(Modifier.height(16.dp))
         }
 
+        if (role == ProfileRole.VENDOR && isVendor) {
+            MenuGroup {
+                MenuRow(Resources.Icon.Orders, stringResource(Resources.String.QuoteInbox)) {
+                    accountSheet = com.kazemieh.bazaar.AccountSection.Quotes
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        if (role != ProfileRole.CUSTOMER) {
+            val failed = if (role == ProfileRole.ADMIN) dash.adminFailed else dash.vendorFailed
+            if (failed) {
+                com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.UnknownError)) {
+                    dashVm.load(isVendor, isAdmin)
+                }
+            }
+            dash.message?.let { Text(it, color = colors.onSurface, modifier = Modifier.padding(vertical = 8.dp)) }
+        }
         when (role) {
             ProfileRole.CUSTOMER -> CustomerContent(
                 onMarketOrdersClick, onBookmarksClick, onActivityClick, onFeaturesClick,
                 onCustomerClubClick, onWalletClick, onReferralClick, onSettingsClick, onSupportClick,
-                onBecomeVendorClick, showBecomeVendor = !isVendor && !isAdmin, onLogout = onLogout,
+                onBecomeVendorClick, showBecomeVendor = !isVendor && !isAdmin, onLogout = { confirmLogout = true },
+                onPerks = { perks = true },
+                onExchange = { exchange = it },
+                onListing = { showListing = true },
+                onReviews = { accountSheet = com.kazemieh.bazaar.AccountSection.Reviews },
+                onFollowing = { accountSheet = com.kazemieh.bazaar.AccountSection.Following },
             )
             ProfileRole.VENDOR -> VendorContent(
                 dash = dash,
                 shopName = dash.vendorShop?.name ?: userName.ifBlank { stringResource(Resources.String.VmMyShopFallback) },
-                onOrders = onMarketOrdersClick, onPanel = onVendorPanelClick, onDeals = onDealsClick,
+                onOrders = { onVendorPanelClick(2) }, onPanel = { onVendorPanelClick(1) },
+                onAccess = { showAccess = true },
+                onEditShop = { editor = true },
+                onPayout = { exchange = ExchangePage.Payout },
+                onQr = { qrOpen = true },
+                onAnalytics = { onVendorPanelClick(4) }, onDeals = onDealsClick,
+                onWallet = onWalletClick,
                 onAddProduct = onAddProductClick,
             )
             ProfileRole.ADMIN -> AdminContent(
                 dash = dash,
+                onAccess = { showAccess = true },
+                onGrant = if (isSuperAdmin) ({ exchange = ExchangePage.Grant }) else null,
+                onModerate = { exchange = ExchangePage.Review },
                 onApprove = { dashVm.approve(it) }, onReject = { dashVm.reject(it) },
                 onApproveNav = onAdminShopsClick, onManage = onAdminManageClick, onPanel = onAdminPanelClick,
             )
@@ -155,7 +233,7 @@ fun MoreScreen(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun UserHeader(name: String, phone: String, onClick: () -> Unit) {
+fun UserHeader(name: String, phone: String, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val displayName = name.ifBlank { stringResource(Resources.String.MoreUserFallback) }
     val initial = displayName.trim().firstOrNull()?.toString() ?: "?"
@@ -189,23 +267,13 @@ private fun RoleSwitcher(role: ProfileRole, isVendor: Boolean, isAdmin: Boolean,
         if (isVendor) add(ProfileRole.VENDOR to stringResource(Resources.String.MoreRoleVendor))
         if (isAdmin) add(ProfileRole.ADMIN to stringResource(Resources.String.MoreRoleAdmin))
     }
-    Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant).padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        items.forEach { (r, label) ->
-            val sel = r == role
-            Box(
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (sel) colors.primary else Color.Transparent)
-                    .clickable { onRole(r) }.padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(label, fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold,
-                    color = if (sel) colors.onPrimary else colors.onSurfaceVariant)
-            }
-        }
-    }
+    SegmentedControl(
+        options = items.map { it.first },
+        selected = role,
+        label = { selected -> items.first { it.first == selected }.second },
+        onSelect = onRole,
+        filled = true,
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -213,23 +281,42 @@ private fun RoleSwitcher(role: ProfileRole, isVendor: Boolean, isAdmin: Boolean,
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun CustomerContent(
-    onOrders: () -> Unit, onFollowed: () -> Unit, onActivity: () -> Unit, onFeatures: () -> Unit,
-    onReviews: () -> Unit, onWallet: () -> Unit, onReferral: () -> Unit, onSettings: () -> Unit, onSupport: () -> Unit,
-    onBecomeVendor: () -> Unit, showBecomeVendor: Boolean, onLogout: () -> Unit,
+fun CustomerContent(
+    onOrders: () -> Unit, onSavedShops: () -> Unit, onActivity: () -> Unit, onFeatures: () -> Unit,
+    onClub: () -> Unit, onWallet: () -> Unit, onReferral: () -> Unit, onSettings: () -> Unit, onSupport: () -> Unit,
+    onBecomeVendor: () -> Unit, showBecomeVendor: Boolean, onLogout: () -> Unit, onListing: () -> Unit,
+    onExchange: (ExchangePage) -> Unit,
+    onPerks: () -> Unit,
+    onReviews: () -> Unit, onFollowing: () -> Unit,
 ) {
     MenuGroup {
         MenuRow(Resources.Icon.Orders, stringResource(Resources.String.MoreMyOrders), onOrders)
         MenuDivider()
-        MenuRow(Resources.Icon.StorePin, stringResource(Resources.String.MoreFollowedShops), onFollowed)
+        MenuRow(Resources.Icon.Categories, stringResource(Resources.String.ExchangeBrowse), { onExchange(ExchangePage.Browse) })
+        MenuDivider()
+        MenuRow(Resources.Icon.Orders, stringResource(Resources.String.ExchangeMyListings), { onExchange(ExchangePage.Mine) })
+        MenuDivider()
+        MenuRow(Resources.Icon.Person, stringResource(Resources.String.ExchangeChat), { onExchange(ExchangePage.Contacted) })
+        MenuDivider()
+        MenuRow(Resources.Icon.Plus, stringResource(Resources.String.ListingDraft), onListing)
+        MenuDivider()
+        MenuRow(Resources.Icon.StorePin, stringResource(Resources.String.MoreFollowedShops), onFollowing)
+        MenuDivider()
+        MenuRow(Resources.Icon.Checkmark, stringResource(Resources.String.MoreMyReviews), onReviews)
+        MenuDivider()
+        MenuRow(Resources.Icon.NavBookmark, stringResource(Resources.String.MainNavBookmarks), onSavedShops)
         MenuDivider()
         MenuRow(Resources.Icon.Clock, stringResource(Resources.String.MoreActivity), onActivity)
         MenuDivider()
         MenuRow(Resources.Icon.Categories, stringResource(Resources.String.MoreSpecialFeatures), onFeatures)
         MenuDivider()
-        MenuRow(Resources.Icon.Checkmark, stringResource(Resources.String.MoreMyReviews), onReviews)
+        MenuRow(Resources.Icon.Checkmark, stringResource(Resources.String.ClubTitle), onClub)
+        MenuDivider()
+        MenuRow(Resources.Icon.Dollar, stringResource(Resources.String.CustomerSavings), onPerks)
         MenuDivider()
         MenuRow(Resources.Icon.Dollar, stringResource(Resources.String.MoreWalletLoyalty), onWallet)
+        MenuDivider()
+        MenuRow(Resources.Icon.Clock, stringResource(Resources.String.ExchangePlans), { onExchange(ExchangePage.Plans) })
         MenuDivider()
         MenuRow(Resources.Icon.Person, stringResource(Resources.String.MoreReferral), onReferral)
         MenuDivider()

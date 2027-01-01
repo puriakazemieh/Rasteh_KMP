@@ -27,7 +27,7 @@ fun SellerTrustCardScreen(
     onOpenGuaranteeClaim: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "summary") {
@@ -48,7 +48,7 @@ fun SellerTrustCardScreen(
         }
         items(card.activeBadges, key = { it.badgeType }) { badge ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(badge.badgeType, fontWeight = FontWeight.SemiBold)
                     RastehBadge(stringResource(Resources.String.CapMeetupVerified), BadgeStyle.InStock)
                 }

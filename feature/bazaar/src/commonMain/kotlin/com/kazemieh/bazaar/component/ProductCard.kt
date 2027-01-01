@@ -19,6 +19,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material3.IconToggleButton
+import com.kazemieh.bazaar.availableForOrder
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import com.kazemieh.designsystem.AppTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,41 +49,38 @@ fun ProductCard(
     buying: Boolean = false,
     onClick: (() -> Unit)? = null,
     onBuy: (() -> Unit)? = null,
+    bookmarked: Boolean = false,
+    bookmarkBusy: Boolean = false,
+    onBookmark: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(Resources.Icon.Orders),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = product.name,
-                fontSize = FontSize.REGULAR,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(6.dp))
+        MarketImage(product.imageUrl, Modifier.fillMaxWidth().aspectRatio(1.16f))
+        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = product.name,
+                    modifier = Modifier.weight(1f),
+                    fontSize = FontSize.REGULAR,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (onBookmark != null) {
+                    IconToggleButton(checked = bookmarked, enabled = !bookmarkBusy, onCheckedChange = { onBookmark() }) {
+                        Icon(
+                            if (bookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                            contentDescription = stringResource(Resources.String.LegacyBookmark),
+                            modifier = Modifier.size(20.dp),
+                            tint = if (bookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             if (product.price > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column {
                     Text(
                         text = stringResource(Resources.String.VendorPriceTomanFormat, product.price.toLong().toFaPrice()),
                         fontSize = FontSize.SMALL,
@@ -100,16 +105,16 @@ fun ProductCard(
             }
         }
         if (product.purchasable && onBuy != null) {
-            Spacer(Modifier.size(8.dp))
             Button(
                 onClick = onBuy,
-                enabled = !buying,
-                shape = RoundedCornerShape(10.dp),
+                enabled = !buying && product.availableForOrder,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(15.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.palette.action, contentColor = AppTheme.colors.palette.onAction),
             ) {
                 if (buying) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary)
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), color = AppTheme.colors.palette.onAction)
                 } else {
                     Text(stringResource(Resources.String.PcBuy), fontSize = FontSize.SMALL)
                 }

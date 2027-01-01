@@ -29,6 +29,7 @@ data class SearchResultItemDto(
     val rankingReasons: List<String> = emptyList(),
     val sponsored: Boolean = false,
     val canonicalPath: String = "",
+    val legacyShopId: Long? = null,
 )
 
 @Serializable

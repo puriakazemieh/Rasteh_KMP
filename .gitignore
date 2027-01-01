@@ -21,3 +21,4 @@ kotlin-js-store
 .artifacts
 /.artifacts
 .gradle-user-home
+/design_handoff_rasteh/__pycache__/

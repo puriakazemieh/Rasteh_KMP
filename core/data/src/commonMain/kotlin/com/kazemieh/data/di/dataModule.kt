@@ -129,6 +129,10 @@ import org.koin.dsl.module
 
 
 val dataModule = module {
+    single<com.kazemieh.domain.marketplace.MarketPhotos> {
+        val photos = get<com.kazemieh.network.marketplace.MarketPhotoClient>()
+        com.kazemieh.domain.marketplace.MarketPhotos { url -> photos.photo(url) }
+    }
 
     single<WalletRepository> { WalletRepositoryImpl(get(), get()) }
 
@@ -333,6 +337,12 @@ val dataModule = module {
         PaymentDataSourceImpl(get())
     }
 
+    single<com.kazemieh.domain.exchange.ExchangeRepository> {
+        com.kazemieh.data.exchange.ExchangeRepositoryImpl(get())
+    }
+    single<com.kazemieh.domain.authorization.StoreManagementRepository> {
+        com.kazemieh.data.marketplace.repository.StoreManagementRepositoryImpl(get(), get())
+    }
     single<MarketplaceRepository> {
         MarketplaceRepositoryImpl(get())
     }

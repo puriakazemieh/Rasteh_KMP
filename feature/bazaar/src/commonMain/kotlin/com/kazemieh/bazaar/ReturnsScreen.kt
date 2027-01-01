@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,7 +66,7 @@ fun ReturnsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.RetTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.RetTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -74,7 +75,7 @@ fun ReturnsScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
@@ -98,10 +99,9 @@ fun ReturnsScreen(
                 )
             }
             item {
-                Button(
+                ActionButton(
                     onClick = { orderId.toLongOrNull()?.let { viewModel.submit(it, reason); reason = ""; orderId = "" } },
                     enabled = !state.busy && orderId.toLongOrNull() != null,
-                    shape = RoundedCornerShape(10.dp),
                 ) { Text(stringResource(Resources.String.RetNewTitle)) }
             }
             item {
@@ -110,7 +110,7 @@ fun ReturnsScreen(
             }
             when (val r = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.EscrowLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (r.data.isEmpty()) item { Text(stringResource(Resources.String.RetEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(r.data, key = { it.id }) { rr ->

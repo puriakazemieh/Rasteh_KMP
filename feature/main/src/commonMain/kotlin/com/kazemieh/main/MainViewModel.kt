@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.CartEventBus
 import com.kazemieh.domain.profile.GetProfileUseCase
+import com.kazemieh.domain.authorization.Capability
+import com.kazemieh.domain.authorization.CapabilitySnapshot
+import com.kazemieh.domain.authorization.StoreManagementRepository
+import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.auth.ObserveAuthStateUseCase
 import com.kazemieh.domain.profile.ObserveProfileUseCase
 import com.kazemieh.domain.auth.SignOutUseCase
@@ -18,6 +22,8 @@ class MainViewModel(
     private val signOutUseCase: SignOutUseCase,
     private val observeProfileUseCase: ObserveProfileUseCase,
     private val getProfileUseCase: GetProfileUseCase,
+    private val storeManagement: StoreManagementRepository,
+    private val marketplace: MarketplaceRepository,
     private val getCartUseCase: GetCartUseCase
 ) : ViewModel() {
 
@@ -29,19 +35,22 @@ class MainViewModel(
 
     init {
         observeAuthState()
-        observeProfile()
         observeCart()
     }
 
     private fun observeAuthState() {
         viewModelScope.launch {
-            observeAuthStateUseCase().collect { authState ->
+            observeAuthStateUseCase().collectLatest { authState ->
                 val isLoggedIn = authState is com.kazemieh.common.AuthState.Authenticated
-                _state.update { it.copy(isLoggedIn = isLoggedIn) }
                 if (isLoggedIn) {
-                    getProfileUseCase()
+                    _state.update { MainState(isLoggedIn = true, cartItemCount = it.cartItemCount) }
+                    val result = getProfileUseCase()
+                    if (result is AppResult.Success) updateProfile(result.data)
+                    observeProfileUseCase().collect { profile ->
+                        if (profile is AppResult.Success) updateProfile(profile.data)
+                    }
                 } else {
-                    _state.update { it.copy(isAdmin = false, isVendor = false) }
+                    _state.update { MainState(cartItemCount = it.cartItemCount) }
                 }
             }
         }
@@ -53,21 +62,25 @@ class MainViewModel(
         }
     }
 
-    private fun observeProfile() {
-        viewModelScope.launch {
-            observeProfileUseCase().collect { result ->
-                if (result is AppResult.Success) {
-                    val p = result.data
-                    _state.update {
-                        it.copy(
-                            isAdmin = p.role == "ADMIN",
-                            isVendor = p.role == "VENDOR" || p.role == "ADMIN",
-                            userName = "${p.firstName.orEmpty()} ${p.lastName.orEmpty()}".trim(),
-                            userPhone = p.phone ?: p.mobile ?: ""
-                        )
-                    }
-                }
-            }
+    private suspend fun updateProfile(profile: com.kazemieh.domain.profile.Profile) {
+        val changed = _state.value.accountId != profile.id
+        _state.update {
+            if (!it.isLoggedIn) it else it.copy(
+                accountId = profile.id,
+                isSuperAdmin = !changed && it.isSuperAdmin,
+                isAdmin = !changed && it.isAdmin,
+                isVendor = !changed && it.isVendor,
+                userName = listOfNotNull(profile.firstName, profile.lastName).joinToString(" ").trim(),
+                userPhone = profile.phone ?: profile.mobile.orEmpty()
+            )
+        }
+        val grants = (storeManagement.access() as? AppResult.Success)?.data
+        val owner = (marketplace.getMyShops() as? AppResult.Success)?.data.orEmpty()
+            .any { it.ownerUserId == profile.id && it.status == "APPROVED" }
+        _state.update { current ->
+            if (current.isLoggedIn && current.accountId == profile.id) {
+                current.withAccess(grants, owner || profile.role == "VENDOR")
+            } else current
         }
     }
 
@@ -88,7 +101,7 @@ class MainViewModel(
         viewModelScope.launch {
             when (val result = signOutUseCase()) {
                 is AppResult.Success -> {
-                    _state.update { it.copy(isLoggedIn = false, isAdmin = false, isVendor = false) }
+                    _state.update { MainState() }
                     _effect.send(MainEffect.NavigateToAuth)
                 }
 
@@ -103,6 +116,14 @@ class MainViewModel(
 }
 
 
+// Only the platform-level capability snapshot can expose administrative actions.
+internal fun MainState.withAccess(grants: CapabilitySnapshot?, vendor: Boolean): MainState {
+    val platform = grants?.takeIf { it.shopId == null }
+    val manager = platform?.allows(Capability.PLATFORM_ROLE_MANAGE) == true
+    val admin = manager || platform?.allows(Capability.SHOP_APPLICATION_REVIEW) == true
+    return copy(isSuperAdmin = manager, isAdmin = admin, isVendor = vendor || admin)
+}
+
 sealed interface MainIntent {
     data object SignOut : MainIntent
 }
@@ -110,8 +131,10 @@ sealed interface MainIntent {
 data class MainState(
     val isLoading: Boolean = false,
     val isLoggedIn: Boolean = false,
+    val isSuperAdmin: Boolean = false,
     val isAdmin: Boolean = false,
     val isVendor: Boolean = false,
+    val accountId: Long? = null,
     val userName: String = "",
     val userPhone: String = "",
     val cartItemCount: Int = 0,

@@ -89,7 +89,7 @@ fun MainGraphScreen(
     navigateToCommunity: () -> Unit,
     navigateToNotifications: () -> Unit,
     navigateToFeatures: () -> Unit,
-    navigateToVendorPanel: () -> Unit,
+    navigateToVendorPanel: (Int) -> Unit,
     navigateToAddProduct: () -> Unit,
     navigateToAdminManage: () -> Unit,
 ) {
@@ -111,7 +111,7 @@ fun MainGraphScreen(
         derivedStateOf {
             val route = currentRoute.value?.destination?.route.toString()
             when {
-                route.contains(BottomBarDestination.Search.screen.toString()) -> BottomBarDestination.Search
+                route.contains(BottomBarDestination.Cart.screen.toString()) -> BottomBarDestination.Cart
                 route.contains(BottomBarDestination.Messages.screen.toString()) -> BottomBarDestination.Messages
                 route.contains(BottomBarDestination.Bookmarks.screen.toString()) -> BottomBarDestination.Bookmarks
                 route.contains(BottomBarDestination.Profile.screen.toString()) -> BottomBarDestination.Profile
@@ -170,7 +170,7 @@ fun MainGraphScreen(
                     // خانهٔ «search-first» است؛ نوارِ جستجوی خودش را دارد و هدرِ سنگین ندارد.
                     BottomBarDestination.Home -> {}
                     // این صفحه‌ها Scaffold و هدرِ اختصاصیِ خودشان را دارند.
-                    BottomBarDestination.Search -> {}
+                    BottomBarDestination.Cart -> {}
                     BottomBarDestination.Messages -> {}
                     BottomBarDestination.Bookmarks -> {}
                     // پروفایل (More) هدرِ خودش را ندارد.
@@ -195,7 +195,11 @@ fun MainGraphScreen(
                         startDestination = Screen.ProductsOverview
                     ) {
                         composable<Screen.ProductsOverview> {
+                            val stories = com.kazemieh.catalog.rememberHomeStories(
+                                navigateToDetails, navigateToCategorySearch, navigateToBlogDetail,
+                            )
                             RastehHomeScreen(
+                                stories = stories,
                                 navigateToRastehSearch = navigateToRastehSearch,
                                 navigateToShop = navigateToShopDetail,
                                 navigateToProduct = navigateToProduct,
@@ -207,6 +211,7 @@ fun MainGraphScreen(
                         }
                         composable<Screen.Search> {
                             com.kazemieh.bazaar.SearchScreen(
+                                navigateToProduct = navigateToProduct,
                                 navigateToShop = navigateToShopDetail
                             )
                         }
@@ -225,12 +230,14 @@ fun MainGraphScreen(
                         }
                         composable<Screen.Bookmarks> {
                             com.kazemieh.bazaar.BookmarksScreen(
+                                navigateToPriceAlerts = navigateToPriceAlerts,
                                 navigateBack = {
                                     navController.navigate(Screen.ProductsOverview) {
                                         launchSingleTop = true
                                         popUpTo(Screen.ProductsOverview) { inclusive = false }
                                     }
                                 },
+                                navigateToProduct = navigateToProduct,
                                 navigateToShop = navigateToShopDetail,
                             )
                         }
@@ -256,6 +263,8 @@ fun MainGraphScreen(
                                 isAdmin = state.isAdmin,
                                 isVendor = state.isVendor,
                                 userName = state.userName,
+                                isSuperAdmin = state.isSuperAdmin,
+                                accountId = state.accountId,
                                 userPhone = state.userPhone,
                                 onLoginClick = navigateToAuth,
                                 onLogout = { viewModel.handleIntent(MainIntent.SignOut) },

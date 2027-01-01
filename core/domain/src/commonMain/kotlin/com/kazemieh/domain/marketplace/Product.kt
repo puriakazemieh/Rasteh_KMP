@@ -22,4 +22,11 @@ data class Product(
     val imageUrl: String?,
     val active: Boolean,
     val purchasable: Boolean,
+    val catalogVariantId: Long? = null,
+    val shopLogo: String? = null,
+    val shopLocation: String? = null,
+    val shopRating: Double? = null,
+    val shopReviews: Int = 0,
+    val hasChat: Boolean = true,
+    val acceptsOffers: Boolean = true,
 )

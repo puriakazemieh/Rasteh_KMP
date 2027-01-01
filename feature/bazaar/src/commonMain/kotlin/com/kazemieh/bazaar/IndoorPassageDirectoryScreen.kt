@@ -27,7 +27,7 @@ fun IndoorPassageDirectoryScreen(
     onDownloadOfflinePack: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
@@ -46,7 +46,7 @@ fun IndoorPassageDirectoryScreen(
         }
         items(pack.units, key = { it.shopLocationId }) { unit ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text(stringResource(Resources.String.CapIndoorUnitCorridorFormat, unit.unitNumber, unit.corridorNameFa), fontWeight = FontWeight.Bold)
                         if (unit.nearestEntranceFa.isNotBlank()) {

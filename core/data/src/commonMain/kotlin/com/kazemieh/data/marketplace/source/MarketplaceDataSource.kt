@@ -19,6 +19,8 @@ interface MarketplaceDataSource {
         type: String, phone: String?, address: String?, workingHoursJson: String?, about: String?,
         hasChat: Boolean, acceptsOffers: Boolean, emoji: String?, coverStyle: String?,
     ): AppResult<Shop>
+    suspend fun updateShopProfile(id: Long, expected: com.kazemieh.domain.marketplace.ShopProfile,
+        profile: com.kazemieh.domain.marketplace.ShopProfile): AppResult<Shop>
     suspend fun getMyShops(): AppResult<List<Shop>>
     suspend fun getShop(id: Long): AppResult<Shop>
     suspend fun getShopsByLocation(locationId: Long, rastehId: Long?): AppResult<List<Shop>>
@@ -30,6 +32,8 @@ interface MarketplaceDataSource {
     suspend fun createProduct(
         shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?,
         discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?,
+        photo: String? = null,
+        publicationId: String? = null,
     ): AppResult<Product>
     suspend fun updateProduct(
         id: Long, name: String?, description: String?, price: Double?, oldPrice: Double?,
@@ -51,6 +55,8 @@ interface MarketplaceDataSource {
     suspend fun getAdminReports(status: String?): AppResult<List<com.kazemieh.domain.marketplace.Report>>
     suspend fun resolveReport(id: Long, status: String): AppResult<com.kazemieh.domain.marketplace.Report>
     suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh>
+
+    suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh>
     suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int): AppResult<MarketplaceLocation>
     suspend fun adminMapLocation(rastehId: Long, locationId: Long): AppResult<Unit>
     suspend fun approveShop(id: Long): AppResult<Shop>

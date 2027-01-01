@@ -43,6 +43,21 @@ class InteractionApiImpl(
         }
     }
 
+    override suspend fun getConversation(id: Long): ConversationResponse = safeApiCallRaw {
+        client.get("/api/chat/conversations/$id")
+    }
+
+    override suspend fun getLatestMessages(id: Long, page: Int): List<MessageResponse> = safeApiCallRaw {
+        client.get("/api/chat/conversations/$id/messages?latest=true&page=$page")
+    }
+
+    override suspend fun getPhoto(conversationId: Long, messageId: Long): String {
+        val response = safeApiCallRaw<com.kazemieh.network.interaction.dto.request.ChatPhotoResponse> {
+            client.get("/api/chat/conversations/$conversationId/messages/$messageId/photo")
+        }
+        return response.photo
+    }
+
     override suspend fun createOffer(request: CreateOfferRequest): OfferResponse = safeApiCallRaw {
         client.post("/api/offers") {
             contentType(ContentType.Application.Json)

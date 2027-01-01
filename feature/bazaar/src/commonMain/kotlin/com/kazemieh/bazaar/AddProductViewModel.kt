@@ -13,6 +13,8 @@ import org.jetbrains.compose.resources.getString
 
 /** حالتِ فرمِ «افزودن محصول جدید» — مطابقِ بستهٔ طراحی. */
 data class AddProductState(
+    val shops: List<com.kazemieh.domain.marketplace.Shop> = emptyList(),
+    val photo: String? = null,
     val loadingShop: Boolean = true,
     val shopId: Long? = null,
     val shopName: String = "",
@@ -42,10 +44,12 @@ class AddProductViewModel(
         viewModelScope.launch {
             when (val res = repository.getMyShops()) {
                 is AppResult.Success -> {
-                    val shop = res.data.firstOrNull()
+                    val approved = res.data.filter { it.status == "APPROVED" }
+                    val shop = approved.firstOrNull()
                     _state.update {
                         it.copy(
                             loadingShop = false,
+                            shops = approved,
                             shopId = shop?.id,
                             shopName = shop?.name ?: getString(Resources.String.VmMyShopFallback),
                             shopBuyable = shop?.type == "ONLINE" || shop?.type == "BUYABLE",
@@ -59,22 +63,41 @@ class AddProductViewModel(
         }
     }
 
+    fun selectShop(id: Long) = _state.update { current ->
+        val shop = current.shops.firstOrNull { it.id == id }
+        if (shop == null || current.submitting) current else current.copy(
+            shopId = id, shopName = shop.name, shopBuyable = shop.type in listOf("BUYABLE", "ONLINE"), error = null,
+        )
+    }
+
+    fun photo(value: String?) = _state.update { if (it.submitting) it else it.copy(photo = value) }
+
     fun onTitle(v: String) = _state.update { it.copy(title = v) }
-    fun onPrice(v: String) = _state.update { it.copy(price = v.filter { c -> c.isDigit() }) }
+    fun onPrice(v: String) = _state.update { it.copy(price = v.mapNotNull { it.digitToIntOrNull() }.joinToString("")) }
     fun onCategory(v: String) = _state.update { it.copy(category = v) }
     fun onCondition(v: String) = _state.update { it.copy(condition = v) }
-    fun onStock(v: String) = _state.update { it.copy(stock = v.filter { c -> c.isDigit() }) }
-    fun onDiscount(v: String) = _state.update { it.copy(discount = v.filter { c -> c.isDigit() }) }
+    fun onStock(v: String) = _state.update { it.copy(stock = v.mapNotNull { it.digitToIntOrNull() }.joinToString("")) }
+    fun onDiscount(v: String) = _state.update { it.copy(discount = v.mapNotNull { it.digitToIntOrNull() }.joinToString("")) }
     fun onDescription(v: String) = _state.update { it.copy(description = v) }
 
     val canSubmit: Boolean
-        get() = state.value.let { it.shopId != null && it.title.isNotBlank() && it.price.isNotBlank() && !it.submitting }
+        get() = state.value.let { it.shopId != null && it.title.isNotBlank() && it.title.length <= 180 &&
+            it.category.length <= 120 && it.description.length <= 5000 &&
+            (wholeAmount(it.price, allowZero = true) ?: -1.0) in 0.0..999999999999999.0 &&
+            (it.stock.isBlank() || it.stock.toIntOrNull() != null) &&
+            (it.discount.isBlank() || it.discount.toIntOrNull() in 0..100) && !it.submitting && !it.added }
+
+    private var pending: Pair<AddProductState, String>? = null
 
     fun submit() {
+        if (!canSubmit) return
         val s = state.value
         val shopId = s.shopId ?: return
-        val priceValue = s.price.toDoubleOrNull() ?: return
+        val priceValue = wholeAmount(s.price, allowZero = true) ?: return
         if (s.title.isBlank()) return
+        val draft = s.copy(error = null, submitting = false)
+        val requestId = pending?.takeIf { it.first == draft }?.second ?: exchangeKey()
+        pending = draft to requestId
         _state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {
             val res = repository.createProduct(
@@ -89,6 +112,8 @@ class AddProductViewModel(
                 categoryName = s.category.takeIf { it.isNotBlank() },
                 emoji = null,
                 imageUrl = null,
+                photo = s.photo,
+                publicationId = requestId,
             )
             when (res) {
                 is AppResult.Success -> _state.update { it.copy(submitting = false, added = true) }
@@ -98,7 +123,10 @@ class AddProductViewModel(
         }
     }
 
-    fun reset() = _state.update {
-        AddProductState(loadingShop = false, shopId = it.shopId, shopName = it.shopName, shopBuyable = it.shopBuyable)
+    fun reset() {
+        pending = null
+        _state.update {
+            AddProductState(shops = it.shops, loadingShop = false, shopId = it.shopId, shopName = it.shopName, shopBuyable = it.shopBuyable)
+        }
     }
 }

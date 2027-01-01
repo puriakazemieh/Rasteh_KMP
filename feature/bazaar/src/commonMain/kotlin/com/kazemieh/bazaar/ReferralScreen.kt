@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,7 +61,7 @@ fun ReferralScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.RefTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.RefTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -102,7 +102,7 @@ fun ReferralScreen(
             Text(stringResource(Resources.String.RefHaveCode), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextField(value = code, onValueChange = { code = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.RefCodePlaceholder)) }, singleLine = true)
-                Button(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.LegacySubmit)) }
+                ActionButton(onClick = { viewModel.redeem(code); code = "" }, enabled = !state.busy) { Text(stringResource(Resources.String.LegacySubmit)) }
             }
         }
     }

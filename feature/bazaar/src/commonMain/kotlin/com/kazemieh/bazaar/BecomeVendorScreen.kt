@@ -81,7 +81,7 @@ fun BecomeVendorScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp),
         ) {
             Text(
                 text = stringResource(Resources.String.BvIntro),
@@ -90,88 +90,113 @@ fun BecomeVendorScreen(
             )
             Spacer(Modifier.height(16.dp))
 
-            CustomTextField(
-                value = state.name,
-                onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnName(it)) },
-                placeholder = stringResource(Resources.String.BvShopNameReq),
-            )
-            Spacer(Modifier.height(12.dp))
-
-            SelectField(
-                label = stringResource(Resources.String.BvRastehReq),
-                selected = state.selectedRasteh,
-                options = state.rastehs,
-                optionLabel = { it.label },
-                onSelect = { viewModel.handleIntent(BecomeVendorIntent.OnRasteh(it)) },
-            )
-            Spacer(Modifier.height(12.dp))
-
-            SelectField(
-                label = stringResource(if (state.isLocationsLoading) Resources.String.BvLocationsLoading else Resources.String.BvLocationReq),
-                selected = state.selectedLocation,
-                options = state.locations,
-                optionLabel = { it.name },
-                enabled = state.selectedRasteh != null && !state.isLocationsLoading,
-                onSelect = { viewModel.handleIntent(BecomeVendorIntent.OnLocation(it)) },
-            )
-            Spacer(Modifier.height(12.dp))
-
-            CustomTextField(
-                value = state.category,
-                onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnCategory(it)) },
-                placeholder = stringResource(Resources.String.BvCategoryOpt),
-            )
-            Spacer(Modifier.height(12.dp))
-
-            CustomTextField(
-                value = state.floor,
-                onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnFloor(it)) },
-                placeholder = stringResource(Resources.String.BvFloorOpt),
-            )
-            Spacer(Modifier.height(16.dp))
-
-            Text(text = stringResource(Resources.String.BvShopType), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilterChip(
-                    selected = state.type == "BUYABLE",
-                    onClick = { viewModel.handleIntent(BecomeVendorIntent.OnType("BUYABLE")) },
-                    label = { Text(stringResource(Resources.String.BvBuyable)) },
+            if (state.correctionId == null) {
+                CustomTextField(
+                    value = state.name,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnName(it)) },
+                    placeholder = stringResource(Resources.String.BvShopNameReq),
                 )
-                FilterChip(
-                    selected = state.type == "VISIT_ONLY",
-                    onClick = { viewModel.handleIntent(BecomeVendorIntent.OnType("VISIT_ONLY")) },
-                    label = { Text(stringResource(Resources.String.BvVisitOnly)) },
+                Spacer(Modifier.height(12.dp))
+
+                CustomTextField(
+                    value = state.address,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnAddress(it)) },
+                    placeholder = stringResource(Resources.String.StoreApplicationAddress),
+                )
+                Spacer(Modifier.height(12.dp))
+                SelectField(
+                    label = stringResource(Resources.String.BvRastehReq).removeSuffix("*").trim(),
+                    selected = state.selectedRasteh,
+                    options = state.rastehs,
+                    optionLabel = { it.label },
+                    onSelect = { viewModel.handleIntent(BecomeVendorIntent.OnRasteh(it)) },
+                )
+                Spacer(Modifier.height(12.dp))
+
+                SelectField(
+                    label = stringResource(if (state.isLocationsLoading) Resources.String.BvLocationsLoading else Resources.String.BvLocationReq).removeSuffix("*").trim(),
+                    selected = state.selectedLocation,
+                    options = state.locations,
+                    optionLabel = { it.name },
+                    enabled = state.selectedRasteh != null && !state.isLocationsLoading,
+                    onSelect = { viewModel.handleIntent(BecomeVendorIntent.OnLocation(it)) },
+                )
+                Spacer(Modifier.height(12.dp))
+
+                CustomTextField(
+                    value = state.category,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnCategory(it)) },
+                    placeholder = stringResource(Resources.String.BvCategoryOpt),
+                )
+                Spacer(Modifier.height(12.dp))
+
+                CustomTextField(
+                    value = state.floor,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnFloor(it)) },
+                    placeholder = stringResource(Resources.String.BvFloorOpt),
+                )
+                Spacer(Modifier.height(16.dp))
+
+                Text(text = stringResource(Resources.String.BvShopType), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilterChip(
+                        selected = state.type == "BUYABLE",
+                        onClick = { viewModel.handleIntent(BecomeVendorIntent.OnType("BUYABLE")) },
+                        label = { Text(stringResource(Resources.String.BvBuyable)) },
+                    )
+                    FilterChip(
+                        selected = state.type == "VISIT_ONLY",
+                        onClick = { viewModel.handleIntent(BecomeVendorIntent.OnType("VISIT_ONLY")) },
+                        label = { Text(stringResource(Resources.String.BvVisitOnly)) },
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+
+                CustomTextField(
+                    value = state.phone,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnPhone(it)) },
+                    placeholder = stringResource(Resources.String.BvPhoneOpt),
+                )
+                Spacer(Modifier.height(12.dp))
+
+                CustomTextField(
+                    value = state.about,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnAbout(it)) },
+                    placeholder = stringResource(Resources.String.BvAboutOpt),
+                    expanded = true,
+                )
+                Spacer(Modifier.height(16.dp))
+
+                ToggleRow(
+                    title = stringResource(Resources.String.BvInAppChat),
+                    checked = state.hasChat,
+                    onCheckedChange = { viewModel.handleIntent(BecomeVendorIntent.OnHasChat(it)) },
+                )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = stringResource(Resources.String.BvAcceptsOffers),
+                    checked = state.acceptsOffers,
+                    onCheckedChange = { viewModel.handleIntent(BecomeVendorIntent.OnAcceptsOffers(it)) },
+                )
+
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(Resources.String.ApplicationFields), style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(state.name, style = MaterialTheme.typography.titleMedium)
+                Text(state.address)
+            }
+            if (state.correctionId == null) {
+                ToggleRow(stringResource(Resources.String.StoreApplicationConsent), state.consent) {
+                    viewModel.handleIntent(BecomeVendorIntent.OnConsent(it))
+                }
+            } else {
+                CustomTextField(
+                    value = state.explanation,
+                    onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnExplanation(it)) },
+                    placeholder = stringResource(Resources.String.AppealBody), expanded = true,
                 )
             }
-            Spacer(Modifier.height(16.dp))
-
-            CustomTextField(
-                value = state.phone,
-                onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnPhone(it)) },
-                placeholder = stringResource(Resources.String.BvPhoneOpt),
-            )
-            Spacer(Modifier.height(12.dp))
-
-            CustomTextField(
-                value = state.about,
-                onValueChange = { viewModel.handleIntent(BecomeVendorIntent.OnAbout(it)) },
-                placeholder = stringResource(Resources.String.BvAboutOpt),
-                expanded = true,
-            )
-            Spacer(Modifier.height(16.dp))
-
-            ToggleRow(
-                title = stringResource(Resources.String.BvInAppChat),
-                checked = state.hasChat,
-                onCheckedChange = { viewModel.handleIntent(BecomeVendorIntent.OnHasChat(it)) },
-            )
-            Spacer(Modifier.height(8.dp))
-            ToggleRow(
-                title = stringResource(Resources.String.BvAcceptsOffers),
-                checked = state.acceptsOffers,
-                onCheckedChange = { viewModel.handleIntent(BecomeVendorIntent.OnAcceptsOffers(it)) },
-            )
 
             if (state.error != null) {
                 Spacer(Modifier.height(12.dp))
@@ -180,7 +205,7 @@ fun BecomeVendorScreen(
 
             Spacer(Modifier.height(20.dp))
             PrimaryButton(
-                text = stringResource(if (state.isSubmitting) Resources.String.BvSubmitting else Resources.String.BvSubmit),
+                text = stringResource(when { state.isSubmitting -> Resources.String.BvSubmitting; state.correctionId != null -> Resources.String.RequestReview; else -> Resources.String.BvSubmit }),
                 enabled = state.canSubmit,
                 onClick = { viewModel.handleIntent(BecomeVendorIntent.Submit) },
             )

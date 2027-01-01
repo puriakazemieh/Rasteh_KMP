@@ -72,6 +72,13 @@ fun ShopResponse.toDomain() = Shop(
 )
 
 fun ProductResponse.toDomain() = Product(
+    catalogVariantId = catalogVariantId,
+    shopLogo = shopLogo,
+    shopLocation = shopLocation,
+    shopRating = shopRating,
+    shopReviews = shopReviews,
+    hasChat = hasChat,
+    acceptsOffers = acceptsOffers,
     id = id,
     shopId = shopId,
     shopName = shopName,
@@ -86,7 +93,10 @@ fun ProductResponse.toDomain() = Product(
     stock = stock,
     categoryName = categoryName,
     emoji = emoji,
-    imageUrl = imageUrl,
+    imageUrl = imageUrl?.let {
+        if (it.startsWith("/api/v1/offers/marketplace/")) com.kazemieh.network.common.PlatformConfig.baseUrl.trimEnd('/') + it
+        else it
+    },
     active = active,
     purchasable = purchasable,
 )

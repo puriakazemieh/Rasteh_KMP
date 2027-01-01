@@ -3,10 +3,6 @@ package com.kazemieh.bazaar
 import com.kazemieh.domain.marketplace.MarketplaceLocation
 import com.kazemieh.domain.marketplace.Rasteh
 
-/**
- * وضعیتِ فرمِ «درخواستِ فروشندگی» (becomeVendor). با ثبتِ موفق، فروشگاه در وضعیتِ PENDING
- * ساخته می‌شود و منتظرِ تأییدِ ادمین می‌ماند.
- */
 data class BecomeVendorState(
     val rastehs: List<Rasteh> = emptyList(),
     val locations: List<MarketplaceLocation> = emptyList(),
@@ -23,12 +19,17 @@ data class BecomeVendorState(
     val hasChat: Boolean = true,
     val acceptsOffers: Boolean = false,
 
+    val address: String = "",
+    val consent: Boolean = false,
+    val correctionId: String? = null,
+    val explanation: String = "",
     val isSubmitting: Boolean = false,
     val submitted: Boolean = false,
     val error: String? = null,
 ) {
     val canSubmit: Boolean
-        get() = name.isNotBlank() && selectedRasteh != null && selectedLocation != null && !isSubmitting
+        get() = name.isNotBlank() && address.isNotBlank() && consent && !isSubmitting && !submitted &&
+            (correctionId == null || explanation.isNotBlank())
 }
 
 sealed interface BecomeVendorIntent {
@@ -42,5 +43,8 @@ sealed interface BecomeVendorIntent {
     data class OnAbout(val value: String) : BecomeVendorIntent
     data class OnHasChat(val value: Boolean) : BecomeVendorIntent
     data class OnAcceptsOffers(val value: Boolean) : BecomeVendorIntent
+    data class OnAddress(val value: String) : BecomeVendorIntent
+    data class OnConsent(val value: Boolean) : BecomeVendorIntent
+    data class OnExplanation(val value: String) : BecomeVendorIntent
     data object Submit : BecomeVendorIntent
 }

@@ -19,10 +19,11 @@ import org.jetbrains.compose.resources.stringResource
 
 data class ShopDirectorySummaryUi(
     val shopName: String,
-    val isOpenNow: Boolean,
-    val todayHoursLabel: String,
-    val addressLabel: String,
-    val amenities: List<String>,
+    val verified: Boolean,
+    val hours: String?,
+    val addressLabel: String?,
+    val hasChat: Boolean,
+    val acceptsOffers: Boolean,
 )
 
 /** Hyperlocal shop directory & live "open now" status screen (Task 13D, inspired by Behtarino). */
@@ -41,20 +42,29 @@ fun ShopDirectoryScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(directory.shopName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
-                RastehBadge(
-                    text = stringResource(if (directory.isOpenNow) Resources.String.CapDirOpenNow else Resources.String.CapDirClosedNow),
-                    style = if (directory.isOpenNow) BadgeStyle.InStock else BadgeStyle.LastStock,
+                Text(directory.shopName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).rastehHeading())
+                if (directory.verified) RastehBadge(
+                    text = stringResource(Resources.String.LegacyVerified),
+                    style = BadgeStyle.InStock,
                 )
             }
         }
         item(key = "details") {
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(Resources.String.CapDirTodayHoursFormat, directory.todayHoursLabel), fontSize = FontSize.REGULAR)
-                    Text(stringResource(Resources.String.CapDirAddressFormat, directory.addressLabel), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (directory.amenities.isNotEmpty()) {
-                        Text(stringResource(Resources.String.CapDirAmenitiesFormat, directory.amenities.joinToString(" • ")), fontSize = FontSize.SMALL)
+                    directory.hours?.let {
+                        Text(stringResource(Resources.String.LegacyWorkingHours) + " · " + it, fontSize = FontSize.REGULAR)
+                    }
+                    directory.addressLabel?.let {
+                        Text(stringResource(Resources.String.CapDirAddressFormat, it), fontSize = FontSize.SMALL,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    val amenities = listOfNotNull(
+                        if (directory.hasChat) stringResource(Resources.String.BvInAppChat) else null,
+                        if (directory.acceptsOffers) stringResource(Resources.String.BvAcceptsOffers) else null,
+                    )
+                    if (amenities.isNotEmpty()) {
+                        Text(stringResource(Resources.String.CapDirAmenitiesFormat, amenities.joinToString(" • ")), fontSize = FontSize.SMALL)
                     }
                     Button(onClick = onNavigateToShop, modifier = Modifier.fillMaxWidth().minTouchTarget()) {
                         Text(stringResource(Resources.String.CapDirNavigateCta), fontSize = FontSize.SMALL)

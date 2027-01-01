@@ -51,16 +51,23 @@ class AdminWithdrawalsViewModel(
     private fun loadWithdrawals() {
         viewModelScope.launch {
             _state.update { it.copy(withdrawalsState = AppResult.Loading) }
-            val result = listWithdrawalsUseCase("PENDING")
+            val result = listWithdrawalsUseCase(null)
             _state.update { it.copy(withdrawalsState = result) }
         }
     }
 
     private fun processWithdrawal(id: Long, status: String, adminNote: String?) {
+        val current = _state.value
+        if (current.isProcessing || status !in setOf("PAID", "REJECTED")) return
+        if (status == "REJECTED" && adminNote.isNullOrBlank()) return
+        val rows = (current.withdrawalsState as? AppResult.Success)?.data ?: return
+        if (rows.none { it.id == id && it.status.uppercase() in setOf("PENDING", "APPROVED") }) return
+        _state.update { it.copy(isProcessing = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isProcessing = true) }
             val result = processWithdrawalUseCase(id, status, adminNote)
-            _state.update { it.copy(isProcessing = false) }
+            _state.update {
+                it.copy(isProcessing = false, withdrawalsState = if (result is AppResult.Success) AppResult.Loading else it.withdrawalsState)
+            }
 
             when (result) {
                 is AppResult.Success -> {

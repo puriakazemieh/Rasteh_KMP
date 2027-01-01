@@ -1,7 +1,6 @@
 package com.kazemieh.bazaar
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,10 +21,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.ActionButton
+import com.kazemieh.designsystem.StatusMessage
+import com.kazemieh.bazaar.component.ProductCard
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import com.kazemieh.designsystem.component.PrimaryButton
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,9 +63,21 @@ private val CONCIERGE_QA = listOf(
 @Composable
 fun ConciergeScreen(
     navigateBack: () -> Unit,
+    navigateToProduct: (Long) -> Unit,
+    viewModel: SearchViewModel = koinViewModel(),
     navigateToSearch: () -> Unit,
 ) {
-    var openIndex by remember { mutableStateOf(-1) }
+    val state by viewModel.state.collectAsState()
+    var product by rememberSaveable { mutableStateOf(state.query) }
+    var budget by rememberSaveable { mutableStateOf(state.filters?.maximum?.toString().orEmpty()) }
+    val range = parsePriceRange("", budget, ProductSort.Cheapest)
+    val loading = state.filters != null && state.products is AppResult.Loading
+    var openIndex by rememberSaveable { mutableStateOf(-1) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val answers = CONCIERGE_QA.map { stringResource(it.q) to stringResource(it.a) }
+    val matches = answers.indices.filter { i ->
+        answers[i].first.contains(query.trim(), true) || answers[i].second.contains(query.trim(), true)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -72,32 +92,68 @@ fun ConciergeScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(product, { product = it.take(120) }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(stringResource(Resources.String.RfqProduct)) })
+                    OutlinedTextField(budget, { budget = it }, Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(stringResource(Resources.String.MaxProductPrice)) }, isError = range == null)
+                    if (range == null) Text(stringResource(Resources.String.PriceRangeError), color = MaterialTheme.colorScheme.error)
+                    ActionButton({
+                        viewModel.onQuery(product.trim())
+                        viewModel.applyFilters(range)
+                    }, Modifier.fillMaxWidth(), product.isNotBlank() && range != null && !loading) {
+                        Text(stringResource(Resources.String.SearchTab))
+                    }
+                }
+            }
+            if (state.filters != null) {
+                item { Text(stringResource(Resources.String.SearchForFormat, state.query), style = MaterialTheme.typography.titleMedium) }
+                when (val result = state.products) {
+                    AppResult.Loading -> item { androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.SearchError)) { viewModel.search() } }
+                    is AppResult.Success -> {
+                        if (result.data.isEmpty()) item { StatusMessage(stringResource(Resources.String.SearchNoResults)) }
+                        items(result.data.take(3), key = { "match-${it.id}" }) { match ->
+                            ProductCard(match, Modifier.fillMaxWidth(), onClick = { navigateToProduct(match.id) })
+                        }
+                    }
+                }
+            }
+            item {
                 Text(stringResource(Resources.String.ConcIntro), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            items(CONCIERGE_QA.size) { i ->
-                val qa = CONCIERGE_QA[i]
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it; openIndex = -1 },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(Resources.String.FaqSearchHint)) }
+                )
+            }
+            if (matches.isEmpty()) item { Text(stringResource(Resources.String.SearchNoResults)) }
+            items(matches, key = { it }) { i ->
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { openIndex = if (openIndex == i) -1 else i }
+                        .toggleable(openIndex == i) { openIndex = if (it) i else -1 }
+                        .heightIn(min = 48.dp)
                         .padding(14.dp),
                 ) {
-                    Text(stringResource(qa.q), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(answers[i].first, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     if (openIndex == i) {
                         Spacer(Modifier.height(6.dp))
-                        Text(stringResource(qa.a), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(answers[i].second, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             item {
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = navigateToSearch, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                    Text(stringResource(Resources.String.ConcSearchCta))
-                }
+                PrimaryButton(text = stringResource(Resources.String.ConcSearchCta), onClick = navigateToSearch)
             }
         }
     }

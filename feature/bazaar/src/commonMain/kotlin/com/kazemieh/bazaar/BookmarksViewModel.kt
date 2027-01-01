@@ -15,16 +15,35 @@ class BookmarksViewModel(
     private val _state = MutableStateFlow<AppResult<List<Bookmark>>>(AppResult.Loading)
     val state = _state.asStateFlow()
 
-    init { load() }
+    private var loading: kotlinx.coroutines.Job? = null
+    private val removing = mutableSetOf<Long>()
+
+    init {
+        viewModelScope.launch { interaction.bookmarkChanges.collect { load() } }
+        load()
+    }
 
     fun load() {
-        viewModelScope.launch { _state.value = interaction.getBookmarks() }
+        loading?.cancel()
+        if (_state.value !is AppResult.Success) _state.value = AppResult.Loading
+        loading = viewModelScope.launch { _state.value = interaction.getBookmarks() }
     }
 
     fun remove(id: Long) {
+        if (!removing.add(id)) return
         viewModelScope.launch {
-            interaction.removeBookmark(id)
-            load()
+            try {
+                when (val result = interaction.removeBookmark(id)) {
+                    is AppResult.Success -> {
+                        val current = _state.value as? AppResult.Success ?: return@launch
+                        _state.value = AppResult.Success(current.data.filterNot { it.id == id })
+                    }
+                    is AppResult.Error -> _state.value = result
+                    AppResult.Loading -> Unit
+                }
+            } finally {
+                removing.remove(id)
+            }
         }
     }
 }

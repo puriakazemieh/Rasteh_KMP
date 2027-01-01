@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.SegmentedControl
+import com.kazemieh.common.util.toFaDigits
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,14 +62,25 @@ import org.koin.compose.viewmodel.koinViewModel
 fun CartScreen(
     navigateToCheckout: (Double) -> Unit,
 ) {
-    val messageBarState = rememberMessageBarState()
     val viewModel = koinViewModel<CartViewModel>()
     val state by viewModel.state.collectAsState()
+    CartContent(navigateToCheckout, state, viewModel.effect, viewModel::handleIntent)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CartContent(
+    navigateToCheckout: (Double) -> Unit,
+    state: CartState,
+    effects: kotlinx.coroutines.flow.Flow<CartEffect>,
+    onIntent: (CartIntent) -> Unit,
+) {
+    val messageBarState = rememberMessageBarState()
     val colors = AppTheme.colors
     var discountCode by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        viewModel.effect.collectLatest { effect ->
+        effects.collectLatest { effect ->
             when (effect) {
                 is CartEffect.ShowError -> messageBarState.addError(effect.message)
             }
@@ -75,7 +88,7 @@ fun CartScreen(
     }
 
     ContentWithMessageBar(
-        contentBackgroundColor = colors.surface,
+        contentBackgroundColor = colors.background,
         messageBarState = messageBarState,
         errorContainerColor = colors.error,
         errorContentColor = colors.onError,
@@ -84,7 +97,7 @@ fun CartScreen(
     ) {
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
-            onRefresh = { viewModel.handleIntent(CartIntent.Refresh) },
+            onRefresh = { onIntent(CartIntent.Refresh) },
             modifier = Modifier.fillMaxSize()
         ) {
             when (val cartResult = state.cartState) {
@@ -109,7 +122,7 @@ fun CartScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp)
+                            .padding(horizontal = 18.dp)
                             .padding(top = 16.dp, bottom = 24.dp)
                     ) {
                         // عنوانِ صفحه از تاپ‌باری که MainGraphScreen می‌سازد می‌آید؛
@@ -132,13 +145,13 @@ fun CartScreen(
                                 cart.items.forEach { item ->
                                     CartItemCard(
                                         cartItem = item,
-                                        onPlusClick = { viewModel.handleIntent(CartIntent.AdjustQuantity(item.variantId, 1)) },
+                                        onPlusClick = { onIntent(CartIntent.AdjustQuantity(item.variantId, 1)) },
                                         onMinusClick = { newQty ->
-                                            if (newQty == 0) viewModel.handleIntent(CartIntent.DeleteItem(item.id))
-                                            else viewModel.handleIntent(CartIntent.AdjustQuantity(item.variantId, -1))
+                                            if (newQty == 0) onIntent(CartIntent.DeleteItem(item.id))
+                                            else onIntent(CartIntent.AdjustQuantity(item.variantId, -1))
                                         },
-                                        onDeleteClick = { viewModel.handleIntent(CartIntent.DeleteItem(item.id)) },
-                                        onMoveToSaveForLaterClick = { viewModel.handleIntent(CartIntent.MoveToSaveForLater(item.id)) }
+                                        onDeleteClick = { onIntent(CartIntent.DeleteItem(item.id)) },
+                                        onMoveToSaveForLaterClick = { onIntent(CartIntent.MoveToSaveForLater(item.id)) }
                                     )
                                     Spacer(Modifier.height(12.dp))
                                 }
@@ -156,8 +169,8 @@ fun CartScreen(
                                     discountCode = discountCode,
                                     onDiscountCodeChange = { discountCode = it },
                                     isApplyingDiscount = state.isApplyingDiscount,
-                                    onApply = { viewModel.handleIntent(CartIntent.ApplyDiscount(discountCode)) },
-                                    onRemove = { viewModel.handleIntent(CartIntent.RemoveDiscount) },
+                                    onApply = { onIntent(CartIntent.ApplyDiscount(discountCode)) },
+                                    onRemove = { onIntent(CartIntent.RemoveDiscount) },
                                     onCheckout = { navigateToCheckout(cart.total) }
                                 )
                             }
@@ -171,8 +184,8 @@ fun CartScreen(
                                         cartItem = item,
                                         onPlusClick = {},
                                         onMinusClick = {},
-                                        onDeleteClick = { viewModel.handleIntent(CartIntent.DeleteItem(item.id)) },
-                                        onMoveToCartClick = { viewModel.handleIntent(CartIntent.MoveToCart(item.id)) }
+                                        onDeleteClick = { onIntent(CartIntent.DeleteItem(item.id)) },
+                                        onMoveToCartClick = { onIntent(CartIntent.MoveToCart(item.id)) }
                                     )
                                     Spacer(Modifier.height(12.dp))
                                 }
@@ -193,59 +206,16 @@ private fun CartTabs(
     savedCount: Int,
     onSelect: (Int) -> Unit
 ) {
-    val colors = AppTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.button))
-            .background(colors.surfaceVariant)
-            .border(1.dp, colors.line, RoundedCornerShape(Radius.button))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        CartTab(
-            label = stringResource(Resources.String.CartCurrentTab),
-            count = currentCount,
-            selected = selected == 0,
-            modifier = Modifier.weight(1f),
-            onClick = { onSelect(0) }
-        )
-        CartTab(
-            label = stringResource(Resources.String.CartNextTab),
-            count = savedCount,
-            selected = selected == 1,
-            modifier = Modifier.weight(1f),
-            onClick = { onSelect(1) }
-        )
-    }
-}
-
-@Composable
-private fun CartTab(
-    label: String,
-    count: Int,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val colors = AppTheme.colors
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(Radius.sm))
-            .background(if (selected) colors.surface else androidx.compose.ui.graphics.Color.Transparent)
-            .clickable { onClick() }
-            .padding(vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = if (count > 0) "$label ($count)" else label,
-            fontSize = FontSize.SMALL,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (selected) colors.primary else colors.onSurfaceVariant,
-            maxLines = 1,
-            textAlign = TextAlign.Center
-        )
-    }
+    SegmentedControl(
+        options = listOf(0, 1),
+        selected = selected,
+        label = { index ->
+            val label = stringResource(if (index == 0) Resources.String.CartCurrentTab else Resources.String.CartNextTab)
+            val count = if (index == 0) currentCount else savedCount
+            if (count > 0) "$label (${count.toFaDigits()})" else label
+        },
+        onSelect = onSelect,
+    )
 }
 
 @Composable
@@ -329,10 +299,10 @@ private fun OrderSummaryCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.lg))
+            .clip(RoundedCornerShape(Radius.md))
             .background(colors.surface)
-            .border(1.dp, colors.line, RoundedCornerShape(Radius.lg))
-            .padding(20.dp)
+            .border(1.dp, colors.line, RoundedCornerShape(Radius.md))
+            .padding(14.dp)
     ) {
         Text(
             text = stringResource(Resources.String.OrderSummary),

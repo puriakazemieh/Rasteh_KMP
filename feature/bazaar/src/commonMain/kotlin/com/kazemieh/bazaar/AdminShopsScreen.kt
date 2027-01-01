@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,7 +91,7 @@ fun AdminShopsScreen(
             when (val shops = state.shops) {
                 is AppResult.Loading -> CenterBox { CircularProgressIndicator() }
                 is AppResult.Error -> CenterBox {
-                    Text(stringResource(Resources.String.AdminShopsLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR)
+                    StatusMessage(stringResource(Resources.String.AdminShopsLoadError)) { viewModel.handleIntent(AdminShopsIntent.Refresh) }
                 }
                 is AppResult.Success -> {
                     if (shops.data.isEmpty()) {
@@ -125,16 +127,16 @@ fun AdminShopsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().background(Color(0xFF1E1B2E)).padding(horizontal = 12.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = navigateBack) {
-                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack), tint = Color.White)
+                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack), tint = MaterialTheme.colorScheme.onBackground)
                 }
                 Spacer(Modifier.width(4.dp))
                 Column {
-                    Text(stringResource(Resources.String.AdminShopsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(stringResource(Resources.String.AdminShopsSubtitle), fontSize = FontSize.EXTRA_SMALL, color = Color.White.copy(alpha = 0.7f))
+                    Text(stringResource(Resources.String.AdminShopsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                    Text(stringResource(Resources.String.AdminShopsSubtitle), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
@@ -191,7 +193,7 @@ fun AdminShopsScreen(
 }
 
 @Composable
-private fun ShopReviewCard(
+internal fun ShopReviewCard(
     shop: Shop,
     selected: Boolean,
     showInlineActions: Boolean,
@@ -233,14 +235,14 @@ private fun ShopReviewCard(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     when (shop.status) {
                         "PENDING" -> {
-                            FilledActionButton(stringResource(Resources.String.AdminShopsApprove), Color(0xFF157A3A), Color.White, Modifier.weight(1f), onApprove)
+                            FilledActionButton(stringResource(Resources.String.AdminShopsApprove), com.kazemieh.designsystem.AppTheme.colors.palette.green, MaterialTheme.colorScheme.background, Modifier.weight(1f), onApprove)
                             OutlineActionButton(stringResource(Resources.String.AdminDismiss), MaterialTheme.colorScheme.error, Modifier.weight(1f), onReject)
                         }
                         "APPROVED" -> {
                             OutlineActionButton(stringResource(Resources.String.AdminShopsSuspend), MaterialTheme.colorScheme.error, Modifier.fillMaxWidth(), onSuspend)
                         }
                         "SUSPENDED", "REJECTED" -> {
-                            FilledActionButton(stringResource(Resources.String.AdminShopsReapprove), Color(0xFF157A3A), Color.White, Modifier.fillMaxWidth(), onApprove)
+                            FilledActionButton(stringResource(Resources.String.AdminShopsReapprove), com.kazemieh.designsystem.AppTheme.colors.palette.green, MaterialTheme.colorScheme.background, Modifier.fillMaxWidth(), onApprove)
                         }
                     }
                 }
@@ -252,7 +254,7 @@ private fun ShopReviewCard(
 @Composable
 private fun FilledActionButton(label: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 11.dp),
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(15.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 11.dp),
         contentAlignment = Alignment.Center,
     ) { Text(label, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = fg) }
 }
@@ -260,7 +262,7 @@ private fun FilledActionButton(label: String, bg: Color, fg: Color, modifier: Mo
 @Composable
 private fun OutlineActionButton(label: String, tint: Color, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, tint.copy(alpha = 0.6f), RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 11.dp),
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(15.dp)).border(1.dp, tint.copy(alpha = 0.6f), RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 11.dp),
         contentAlignment = Alignment.Center,
     ) { Text(label, fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = tint) }
 }

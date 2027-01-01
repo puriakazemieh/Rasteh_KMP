@@ -41,13 +41,16 @@ sealed class Screen {
     data object VendorPanel : Screen()
 
     @Serializable
+    data class VendorSection(val tab: Int) : Screen()
+
+    @Serializable
     data object AddProduct : Screen()
 
     @Serializable
     data object AdminManage : Screen()
 
     @Serializable
-    data class ShopDetail(val shopId: Long) : Screen()
+    data class ShopDetail(val shopId: Long, val reviews: Boolean = false) : Screen()
 
     @Serializable
     data class MarketProductDetail(val productId: Long) : Screen()
@@ -60,6 +63,7 @@ sealed class Screen {
         val conversationId: Long = 0,
         val shopId: Long = 0,
         val title: String = "",
+        val productId: Long? = null,
     ) : Screen()
 
     @Serializable

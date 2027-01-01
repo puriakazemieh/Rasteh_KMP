@@ -23,11 +23,13 @@ data class VendorPanelState(
     val shopId: Long? = null,
     val shopName: String = "",
     val tab: Int = 0,   // 0 داشبورد · 1 محصولات · 2 سفارش‌ها · 3 پیشنهادها
+    val analyticsFailed: Boolean = false,
     val analytics: VendorAnalytics? = null,
     val products: AppResult<List<Product>> = AppResult.Loading,
     val orders: AppResult<List<Order>> = AppResult.Loading,
     val offers: AppResult<List<Offer>> = AppResult.Loading,
     val busy: Boolean = false,
+    val published: Int = 0,
     val message: String? = null,
 )
 
@@ -42,7 +44,8 @@ class VendorPanelViewModel(
 
     init { loadShops() }
 
-    private fun loadShops() {
+    fun loadShops() {
+        _state.update { it.copy(shops = AppResult.Loading) }
         viewModelScope.launch {
             val res = repository.getMyShops()
             _state.update { it.copy(shops = res) }
@@ -53,52 +56,86 @@ class VendorPanelViewModel(
     }
 
     fun selectShop(shopId: Long, name: String) {
-        _state.update { it.copy(shopId = shopId, shopName = name) }
+        val own = (_state.value.shops as? AppResult.Success)?.data ?: return
+        if (own.none { it.id == shopId }) return
+        _state.update { it.copy(shopId = shopId, shopName = name, analytics = null, analyticsFailed = false,
+            products = AppResult.Loading, orders = AppResult.Loading, offers = AppResult.Loading) }
         loadShopData(shopId)
     }
 
     fun onTab(tab: Int) = _state.update { it.copy(tab = tab) }
 
+    fun reloadShop() {
+        val current = _state.value
+        current.shopId?.let { selectShop(it, current.shopName) }
+    }
+
     private fun loadShopData(shopId: Long) {
         viewModelScope.launch {
             val res = advanced.getVendorAnalytics(shopId)
-            if (res is AppResult.Success) _state.update { it.copy(analytics = res.data) }
-        }
-        viewModelScope.launch { _state.update { it.copy(products = repository.getMyShopProducts(shopId)) } }
-        viewModelScope.launch { _state.update { it.copy(orders = repository.getVendorOrders(shopId)) } }
-        viewModelScope.launch { _state.update { it.copy(offers = interaction.getShopOffers(shopId)) } }
-    }
-
-    fun createProduct(name: String, price: Double, stock: Int, condition: String) {
-        val shopId = _state.value.shopId ?: return
-        if (name.isBlank() || _state.value.busy) return
-        _state.update { it.copy(busy = true) }
-        viewModelScope.launch {
-            when (repository.createProduct(shopId, name.trim(), null, price, null, null, condition, stock, null, null, null)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmProductAdded)) }; _state.update { it.copy(products = repository.getMyShopProducts(shopId)) } }
-                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmProductAddFailed)) }
+            _state.update {
+                if (it.shopId != shopId) it else it.copy(
+                    analytics = (res as? AppResult.Success)?.data,
+                    analyticsFailed = res is AppResult.Error,
+                )
             }
         }
-    }
-
-    fun deleteProduct(id: Long) {
-        val shopId = _state.value.shopId ?: return
         viewModelScope.launch {
-            repository.deleteProduct(id)
-            _state.update { it.copy(products = repository.getMyShopProducts(shopId)) }
+            val result = repository.getMyShopProducts(shopId)
+            _state.update { if (it.shopId == shopId) it.copy(products = result) else it }
+        }
+        viewModelScope.launch {
+            val result = repository.getVendorOrders(shopId)
+            _state.update { if (it.shopId == shopId) it.copy(orders = result) else it }
+        }
+        viewModelScope.launch {
+            val result = interaction.getShopOffers(shopId)
+            _state.update { if (it.shopId == shopId) it.copy(offers = result) else it }
         }
     }
 
-    /** فعال/غیرفعال‌سازیِ محصول (دکمهٔ «توقفِ موقت»). */
-    fun toggleProductActive(id: Long, active: Boolean) {
+    private data class Draft(val shop: Long, val name: String, val price: Double, val stock: Int, val condition: String)
+    private var pending: Pair<Draft, String>? = null
+
+    fun createProduct(name: String, price: Double, stock: Int, condition: String) {
+        val shop = _state.value.shopId ?: return
+        if (name.isBlank() || !price.isFinite() || price < 0 || stock < 0 || _state.value.busy) return
+        val draft = Draft(shop, name.trim(), price, stock, condition)
+        val key = pending?.takeIf { it.first == draft }?.second ?: exchangeKey()
+        pending = draft to key
+        mutateProduct(publish = true) {
+            repository.createProduct(shop, draft.name, null, price, null, null, condition, stock, null, null, null, publicationId = key)
+        }
+    }
+
+    fun deleteProduct(id: Long) = mutateProduct { repository.deleteProduct(id) }
+
+    fun toggleProductActive(id: Long, active: Boolean) = mutateProduct {
+        repository.updateProduct(
+            id = id, name = null, description = null, price = null, oldPrice = null,
+            discountPercent = null, condition = null, stock = null, categoryName = null,
+            emoji = null, imageUrl = null, active = active,
+        )
+    }
+
+    private fun mutateProduct(publish: Boolean = false, action: suspend () -> AppResult<*>) {
         val shopId = _state.value.shopId ?: return
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            repository.updateProduct(
-                id = id, name = null, description = null, price = null, oldPrice = null,
-                discountPercent = null, condition = null, stock = null, categoryName = null,
-                emoji = null, imageUrl = null, active = active,
-            )
-            _state.update { it.copy(products = repository.getMyShopProducts(shopId)) }
+            val ok = action() is AppResult.Success
+            if (ok && publish) pending = null
+            val updated = if (ok) repository.getMyShopProducts(shopId) else null
+            val message = when {
+                !ok -> getString(if (publish) Resources.String.VmProductAddFailed else Resources.String.VendorError)
+                publish -> getString(Resources.String.VmProductAdded)
+                else -> null
+            }
+            _state.update {
+                if (it.shopId != shopId) it.copy(busy = false)
+                else it.copy(products = updated ?: it.products, busy = false, message = message,
+                    published = it.published + if (ok && publish) 1 else 0)
+            }
         }
     }
 
@@ -107,17 +144,33 @@ class VendorPanelViewModel(
 
     private fun actOffer(action: suspend () -> AppResult<*>) {
         val shopId = _state.value.shopId ?: return
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            action()
-            _state.update { it.copy(offers = interaction.getShopOffers(shopId)) }
+            val changed = action() is AppResult.Success
+            val result = interaction.getShopOffers(shopId)
+            val error = if (changed) null else getString(Resources.String.VendorError)
+            _state.update {
+                if (it.shopId != shopId) it.copy(busy = false)
+                else it.copy(offers = result, busy = false, message = error)
+            }
         }
     }
 
     fun updateOrderStatus(orderId: Long, status: String) {
+        val current = (_state.value.orders as? AppResult.Success)?.data?.singleOrNull { it.id == orderId } ?: return
+        if (current.shopId != _state.value.shopId || current.nextFulfillment() != status) return
         val shopId = _state.value.shopId ?: return
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            repository.updateOrderStatus(orderId, status)
-            _state.update { it.copy(orders = repository.getVendorOrders(shopId)) }
+            val changed = repository.updateOrderStatus(orderId, status) is AppResult.Success
+            val result = repository.getVendorOrders(shopId)
+            val error = if (changed) null else getString(Resources.String.VendorError)
+            _state.update {
+                if (it.shopId != shopId) it.copy(busy = false)
+                else it.copy(orders = result, busy = false, message = error)
+            }
         }
     }
 

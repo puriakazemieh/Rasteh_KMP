@@ -8,6 +8,10 @@ import androidx.compose.ui.unit.dp
 // =====================================================================================
 
 object Spacing {
+    val gutter = 18.dp
+    val panel = 14.dp
+    val actionHeight = 52.dp
+    val searchHeight = 50.dp
     val xs = 4.dp
     val sm = 8.dp
     val md = 12.dp

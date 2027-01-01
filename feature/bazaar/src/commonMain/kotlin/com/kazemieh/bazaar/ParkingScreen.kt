@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,7 +67,7 @@ fun ParkingScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.ParkTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.ParkTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -75,14 +76,14 @@ fun ParkingScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Text(stringResource(Resources.String.ParkCheckInTitle), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextField(value = spot, onValueChange = { spot = it }, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(Resources.String.ParkSpotPlaceholder)) }, singleLine = true)
-                    Button(onClick = { viewModel.checkin(spot); spot = "" }, enabled = !state.busy && spot.isNotBlank(), shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.ParkCheckInCta)) }
+                    ActionButton(onClick = { viewModel.checkin(spot); spot = "" }, enabled = !state.busy && spot.isNotBlank()) { Text(stringResource(Resources.String.ParkCheckInCta)) }
                 }
             }
             item {
@@ -91,7 +92,7 @@ fun ParkingScreen(
             }
             when (val p = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.EscrowLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (p.data.isEmpty()) item { Text(stringResource(Resources.String.ParkEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(p.data, key = { it.id }) { ps ->

@@ -1,6 +1,7 @@
 package com.kazemieh.designsystem
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +21,12 @@ actual fun appFontFamily(): FontFamily {
     var family by remember { mutableStateOf<FontFamily?>(null) }
     LaunchedEffect(Unit) {
         family = runCatching {
-            FontFamily(Font("typeface_fa", Res.readBytes("font/typeface_fa.ttf")))
+            FontFamily(
+                Font("vazirmatn_regular", Res.readBytes("font/vazirmatn_regular.ttf"), FontWeight.Normal),
+                Font("vazirmatn_medium", Res.readBytes("font/vazirmatn_medium.ttf"), FontWeight.Medium),
+                Font("vazirmatn_bold", Res.readBytes("font/vazirmatn_bold.ttf"), FontWeight.Bold),
+                Font("vazirmatn_extrabold", Res.readBytes("font/vazirmatn_extrabold.ttf"), FontWeight.ExtraBold),
+            )
         }.getOrNull()
     }
     return family ?: FontFamily.Default

@@ -12,4 +12,5 @@ data class ConversationResponse(
     val customerName: String?,
     val lastMessageAt: String?,
     val lastMessagePreview: String?,
+    val lastProductId: Long? = null,
 )

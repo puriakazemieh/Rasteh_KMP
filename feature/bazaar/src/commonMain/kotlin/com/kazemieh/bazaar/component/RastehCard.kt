@@ -1,8 +1,6 @@
 package com.kazemieh.bazaar.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,11 +25,6 @@ import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.domain.marketplace.Rasteh
 
-/**
- * کارتِ یک راسته در گریدِ خانه · دقیقاً مطابقِ بستهٔ طراحی:
- * مربعِ ۵۲×۵۲ با پس‌زمینهٔ خنثیِ روشن + بوردرِ ۱px، آیکونِ خطیِ (stroke) ۲۳px
- * با رنگِ اختصاصیِ راسته، و برچسبِ فارسیِ زیرِ آن.
- */
 @Composable
 fun RastehCard(
     rasteh: Rasteh,
@@ -39,35 +32,42 @@ fun RastehCard(
     modifier: Modifier = Modifier,
 ) {
     val visual = rastehVisual(rasteh.iconKey)
+    val palette = AppTheme.colors.palette
+    val (background, tint) = when (rasteh.iconKey) {
+        "bag", "sofa" -> palette.peach to palette.peachInk
+        "gold", "toy" -> palette.gold to palette.goldInk
+        "mobile", "appliances" -> palette.blue to palette.blueInk
+        "book" -> palette.mint to palette.green
+        else -> palette.light to palette.brand
+    }
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(BorderStroke(1.dp, AppTheme.colors.line), RoundedCornerShape(16.dp)),
+                .size(46.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(background),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(visual.icon),
-                contentDescription = rasteh.label,
-                tint = visual.color,
+                contentDescription = null,
+                tint = tint,
                 modifier = Modifier.size(23.dp),
             )
         }
         Text(
             text = rasteh.label,
             modifier = Modifier.fillMaxWidth(),
-            fontSize = FontSize.EXTRA_SMALL,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = FontSize.SMALL,
+            fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = palette.ink,
         )
     }
 }

@@ -41,6 +41,10 @@ interface RfqRepository {
         idempotencyKey: String,
     ): AppResult<RfqRequest>
 
+    suspend fun clusterInbox(clusterId: String): AppResult<List<RfqRequest>>
+    suspend fun submitQuote(
+        requestId: String, shopLocationId: String, priceMinorUnits: Long, note: String?, validHours: Int,
+    ): AppResult<RfqQuote>
     suspend fun listMyRfqs(): AppResult<List<RfqRequest>>
     suspend fun getRfqWithQuotes(rfqId: String): AppResult<RfqWithQuotes>
     suspend fun acceptQuote(rfqId: String, quoteId: String): AppResult<RfqWithQuotes>

@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,7 +45,7 @@ import com.kazemieh.domain.marketplace.Order
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun statusLabelRes(status: String) = when (status) {
+internal fun statusLabelRes(status: String) = when (status) {
     "PENDING" -> Resources.String.OrdersStatusPending
     "CONFIRMED" -> Resources.String.OrdersStatusConfirmed
     "PREPARING" -> Resources.String.OrdersStatusPreparing
@@ -82,14 +83,14 @@ fun MyOrdersScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text(stringResource(Resources.String.OrdersLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+                is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.OrdersLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (s.data.isEmpty()) {
                         Center { Text(stringResource(Resources.String.OrdersEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(18.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             items(s.data, key = { it.id }) { order ->
@@ -109,7 +110,7 @@ fun MyOrdersScreen(
 }
 
 @Composable
-private fun OrderCard(
+internal fun OrderCard(
     order: Order,
     onShopClick: () -> Unit,
     onSubstitutionsClick: () -> Unit,
@@ -177,7 +178,7 @@ private fun Center(content: @Composable () -> Unit) {
 
 /** تایم‌لاینِ رهگیریِ سفارش (tracking) · استنتاجِ کلاینت‌ساید از وضعیتِ فعلی. */
 @Composable
-private fun OrderStatusTimeline(status: String) {
+internal fun OrderStatusTimeline(status: String) {
     if (status == "CANCELLED") {
         Text(stringResource(Resources.String.OrdersCancelledNotice), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
         return

@@ -12,6 +12,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
+import com.kazemieh.designsystem.AppTheme
+import com.kazemieh.designsystem.Spacing
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,17 +44,17 @@ fun PrimaryButton(
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Button(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().heightIn(min = Spacing.actionHeight),
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(size = Radius.button),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (secondary) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
-            contentColor = if (secondary) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary,
+            containerColor = if (secondary) AppTheme.colors.palette.light else AppTheme.colors.palette.action,
+            contentColor = if (secondary) AppTheme.colors.palette.brand else AppTheme.colors.palette.onAction,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.DISABLED)
         ),
-        contentPadding = PaddingValues(all = 20.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
     ) {
         if (icon != null) {
             val shouldMirror = icon == Resources.Icon.BackArrow || icon == Resources.Icon.RightArrow
@@ -65,23 +68,22 @@ fun PrimaryButton(
                 painter = painterResource(icon),
                 contentDescription = stringResource(Resources.String.ButtonIconDesc),
                 tint = if (icon == Resources.Image.ZarinpalLogo) Color.Unspecified
-                else if (secondary) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onPrimary
+                else if (secondary) AppTheme.colors.palette.brand
+                else AppTheme.colors.palette.onAction
             )
         } else if (imageVector != null) {
             Icon(
                 modifier = Modifier.size(14.dp),
                 imageVector = imageVector,
                 contentDescription = stringResource(Resources.String.ButtonIconDesc),
-                tint = if (secondary) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onPrimary
+                tint = if (secondary) AppTheme.colors.palette.brand
+                else AppTheme.colors.palette.onAction
             )
         }
         Spacer(modifier = Modifier.width(if (icon != null || imageVector != null) 12.dp else 0.dp))
         Text(
             text = anyToString(text),
-            fontSize = FontSize.REGULAR,
-            fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }

@@ -38,7 +38,7 @@ import org.koin.dsl.KoinAppDeclaration
 
 @OptIn(InternalResourceApi::class)
 @Composable
-fun App() {
+fun App(onSystemBarAppearance: (lightBackground: Boolean) -> Unit = {}) {
     val observeLanguageUseCase = koinInject<ObserveLanguageUseCase>()
     val observeThemeModeUseCase = koinInject<ObserveThemeModeUseCase>()
     val authRepository = koinInject<AuthRepository>()
@@ -56,6 +56,8 @@ fun App() {
         themeMode = themeMode,
         language = language
     ) {
+        val lightBackground = AppTheme.colors.palette == com.kazemieh.designsystem.LightPalette
+        androidx.compose.runtime.SideEffect { onSystemBarAppearance(lightBackground) }
         ProvideBrand {
             ProvideWindowSizeClass {
                 AppNavHost()

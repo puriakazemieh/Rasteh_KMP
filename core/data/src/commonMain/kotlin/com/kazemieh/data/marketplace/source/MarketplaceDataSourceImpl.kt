@@ -1,6 +1,7 @@
 package com.kazemieh.data.marketplace.source
 
 import com.kazemieh.common.AppResult
+import com.kazemieh.domain.marketplace.ShopProfile
 import com.kazemieh.data.marketplace.mapper.toDomain
 import com.kazemieh.domain.marketplace.City
 import com.kazemieh.domain.marketplace.MarketplaceLocation
@@ -54,6 +55,15 @@ class MarketplaceDataSourceImpl(
         ).toDomain()
     }
 
+    override suspend fun updateShopProfile(id: Long, expected: ShopProfile, profile: ShopProfile): AppResult<Shop> = safeApiCall {
+        fun ShopProfile.fields() = com.kazemieh.network.marketplace.dto.request.ShopProfileFields(
+            name, category, address, hours, phone,
+        )
+        api.updateShopProfile(id, com.kazemieh.network.marketplace.dto.request.EditShopProfileRequest(
+            expected.fields(), profile.fields(),
+        )).toDomain()
+    }
+
     override suspend fun getMyShops(): AppResult<List<Shop>> = safeApiCall {
         api.getMyShops().map { it.toDomain() }
     }
@@ -98,6 +108,10 @@ class MarketplaceDataSourceImpl(
         api.adminCreateRasteh(com.kazemieh.network.marketplace.dto.request.CreateRastehRequest(label, colorOklch, iconKey, sortOrder)).toDomain()
     }
 
+    override suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh> = safeApiCall {
+        api.adminUpdateRasteh(id, com.kazemieh.network.marketplace.dto.request.CreateRastehRequest(label, colorOklch, iconKey, sortOrder)).toDomain()
+    }
+
     override suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int): AppResult<MarketplaceLocation> = safeApiCall {
         api.adminCreateLocation(com.kazemieh.network.marketplace.dto.request.CreateLocationRequest(cityId, name, kind, address, floorCount)).toDomain()
     }
@@ -113,13 +127,15 @@ class MarketplaceDataSourceImpl(
     override suspend fun createProduct(
         shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?,
         discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?,
+        photo: String?,
+        publicationId: String?,
     ): AppResult<Product> = safeApiCall {
         api.createProduct(
             CreateProductRequest(
                 shopId = shopId, name = name, description = description, price = price, oldPrice = oldPrice,
                 discountPercent = discountPercent, condition = condition, stock = stock,
-                categoryName = categoryName, emoji = emoji, imageUrl = imageUrl,
-            )
+                categoryName = categoryName, emoji = emoji, imageUrl = imageUrl, photo = photo,
+            ), publicationId,
         ).toDomain()
     }
 

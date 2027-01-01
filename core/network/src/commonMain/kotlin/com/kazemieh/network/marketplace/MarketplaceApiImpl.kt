@@ -15,6 +15,7 @@ import com.kazemieh.network.marketplace.dto.response.RastehResponse
 import com.kazemieh.network.marketplace.dto.response.ReviewResponse
 import com.kazemieh.network.marketplace.dto.response.ShopResponse
 import io.ktor.client.HttpClient
+import io.ktor.client.request.header
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -48,6 +49,15 @@ class MarketplaceApiImpl(
 
     override suspend fun registerShop(request: CreateShopRequest): ShopResponse = safeApiCallRaw {
         client.post("/api/shops") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
+    override suspend fun updateShopProfile(
+        id: Long, request: com.kazemieh.network.marketplace.dto.request.EditShopProfileRequest,
+    ): ShopResponse = safeApiCallRaw {
+        client.put("/api/shops/$id/profile") {
             contentType(ContentType.Application.Json)
             setBody(request)
         }
@@ -110,6 +120,13 @@ class MarketplaceApiImpl(
         }
     }
 
+    override suspend fun adminUpdateRasteh(id: Long, request: com.kazemieh.network.marketplace.dto.request.CreateRastehRequest): RastehResponse = safeApiCallRaw {
+        client.put("/api/admin/rastehs/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
     override suspend fun adminCreateLocation(request: com.kazemieh.network.marketplace.dto.request.CreateLocationRequest): LocationResponse = safeApiCallRaw {
         client.post("/api/admin/locations") {
             contentType(ContentType.Application.Json)
@@ -125,22 +142,24 @@ class MarketplaceApiImpl(
         client.get("/api/vendor/products/shop/$shopId")
     }
 
-    override suspend fun createProduct(request: CreateProductRequest): ProductResponse = safeApiCallRaw {
-        client.post("/api/vendor/products") {
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+    override suspend fun createProduct(request: CreateProductRequest, publicationId: String?): ProductResponse = safeApiCallRaw {
+        client.post("/api/v1/offers/marketplace") {
+            header("Idempotency-Key", publicationId ?: kotlin.uuid.Uuid.random().toString())
             contentType(ContentType.Application.Json)
             setBody(request)
         }
     }
 
     override suspend fun updateProduct(id: Long, request: UpdateProductRequest): ProductResponse = safeApiCallRaw {
-        client.put("/api/vendor/products/$id") {
+        client.put("/api/v1/offers/marketplace/$id") {
             contentType(ContentType.Application.Json)
             setBody(request)
         }
     }
 
     override suspend fun deleteProduct(id: Long) = safeApiCallRaw<Unit> {
-        client.delete("/api/vendor/products/$id")
+        client.delete("/api/v1/offers/marketplace/$id")
     }
 
     override suspend fun getReviews(shopId: Long): List<ReviewResponse> = safeApiCallRaw {

@@ -51,6 +51,17 @@ fun WalletScreen(
 ) {
     val viewModel = koinViewModel<WalletViewModel>()
     val state by viewModel.state.collectAsState()
+    WalletContent(onBackClick, state, viewModel.effect, viewModel::handleIntent)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WalletContent(
+    onBackClick: () -> Unit,
+    state: WalletState,
+    effects: kotlinx.coroutines.flow.Flow<WalletEffect>,
+    onIntent: (WalletIntent) -> Unit,
+) {
     val messageBarState = rememberMessageBarState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val uriHandler = LocalUriHandler.current
@@ -59,7 +70,7 @@ fun WalletScreen(
     var showWithdrawDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.effect.collect { effect ->
+        effects.collect { effect ->
             when (effect) {
                 is WalletEffect.ShowError -> messageBarState.addError(effect.message)
                 is WalletEffect.ShowSuccess -> messageBarState.addSuccess(effect.message)
@@ -90,7 +101,7 @@ fun WalletScreen(
             modifier = Modifier.padding(padding),
             messageBarState = messageBarState
         ) {
-            Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Column(modifier = Modifier.fillMaxSize().padding(18.dp)) {
                 BalanceCard(
                     balanceState = state.balanceState,
                     onTopUp = { showTopUpDialog = true },
@@ -109,7 +120,7 @@ fun WalletScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 
                 Box(modifier = Modifier.weight(1f)) {
-                    TransactionsList(state.transactionsState)
+                    TransactionsList(state.transactionsState) { onIntent(WalletIntent.LoadWallet) }
                 }
             }
         }
@@ -120,7 +131,7 @@ fun WalletScreen(
             isLoading = state.isTopUpLoading,
             onDismiss = { showTopUpDialog = false },
             onConfirm = { amount ->
-                viewModel.handleIntent(WalletIntent.TopUp(amount))
+                onIntent(WalletIntent.TopUp(amount))
                 showTopUpDialog = false
             }
         )
@@ -131,7 +142,7 @@ fun WalletScreen(
             isLoading = state.isWithdrawLoading,
             onDismiss = { showWithdrawDialog = false },
             onConfirm = { amount, iban ->
-                viewModel.handleIntent(WalletIntent.Withdraw(amount, iban))
+                onIntent(WalletIntent.Withdraw(amount, iban))
                 showWithdrawDialog = false
             }
         )
@@ -209,30 +220,30 @@ fun BalanceCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(colors.primary, colors.accent2)))
+            .background(colors.palette.action)
             .padding(24.dp)
     ) {
         Text(
             text = stringResource(Resources.String.WalletBalance),
             fontFamily = AppFont(),
             fontSize = FontSize.SMALL,
-            color = Color.White.copy(alpha = 0.9f)
+            color = colors.palette.onAction.copy(alpha = 0.9f)
         )
         Spacer(modifier = Modifier.height(8.dp))
         when (balanceState) {
-            is AppResult.Loading -> CircularProgressIndicator(color = Color.White)
+            is AppResult.Loading -> CircularProgressIndicator(color = colors.palette.onAction)
             is AppResult.Success -> {
                 Text(
                     text = stringResource(Resources.String.PriceFormat, balanceState.data.balance),
                     fontFamily = AppFont(),
                     fontSize = FontSize.EXTRA_LARGE,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White
+                    color = colors.palette.onAction
                 )
             }
             is AppResult.Error -> Text(
                 anyToString(balanceState.message),
-                color = Color.White,
+                color = colors.palette.onAction,
                 fontFamily = AppFont()
             )
         }
@@ -252,7 +263,7 @@ fun BalanceCard(
                     fontFamily = AppFont(),
                     fontWeight = FontWeight.Bold,
                     fontSize = FontSize.REGULAR,
-                    color = colors.primary,
+                    color = colors.palette.action,
                     textAlign = TextAlign.Center
                 )
             }
@@ -271,7 +282,7 @@ fun BalanceCard(
                     fontFamily = AppFont(),
                     fontWeight = FontWeight.Bold,
                     fontSize = FontSize.REGULAR,
-                    color = Color.White,
+                    color = colors.palette.onAction,
                     textAlign = TextAlign.Center
                 )
             }
@@ -280,14 +291,10 @@ fun BalanceCard(
 }
 
 @Composable
-fun TransactionsList(state: AppResult<com.kazemieh.domain.admin.AdminPage<WalletTransaction>>) {
+fun TransactionsList(state: AppResult<com.kazemieh.domain.admin.AdminPage<WalletTransaction>>, onRetry: () -> Unit) {
     when (state) {
         is AppResult.Loading -> LoadingCard(Modifier.fillMaxWidth().height(200.dp))
-        is AppResult.Error -> InfoCard(
-            title = stringResource(Resources.String.Oops),
-            subtitle = anyToString(state.message),
-            image = Resources.Image.Cat
-        )
+        is AppResult.Error -> com.kazemieh.designsystem.StatusMessage(anyToString(state.message), onRetry)
         is AppResult.Success -> {
             val transactions = state.data.items
             if (transactions.isEmpty()) {

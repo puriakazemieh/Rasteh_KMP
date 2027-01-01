@@ -1,6 +1,11 @@
 package com.kazemieh.bazaar
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kazemieh.designsystem.ActionButton
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -37,6 +42,7 @@ private fun <T> CapabilityRouteShell(
     onRetry: () -> Unit,
     navigateBack: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    header: @Composable () -> Unit = {},
     contextOptions: List<ContextOption> = emptyList(),
     selectedContextId: Long = 0L,
     onSelectContext: (ContextOption) -> Unit = {},
@@ -67,6 +73,7 @@ private fun <T> CapabilityRouteShell(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            header()
             if (contextOptions.size > 1) {
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -87,27 +94,11 @@ private fun <T> CapabilityRouteShell(
                     CapabilityUiState.Loading -> {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                     }
-                    CapabilityUiState.Empty -> {
-                        Text(
-                            text = stringResource(Resources.String.CapCommonEmpty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                        )
+                    CapabilityUiState.Empty -> Box(Modifier.align(Alignment.Center)) {
+                        StatusMessage(stringResource(Resources.String.CapCommonEmpty))
                     }
-                    is CapabilityUiState.Error -> {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                text = stringResource(Resources.String.CapCommonError),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Button(onClick = onRetry, modifier = Modifier.minTouchTarget()) {
-                                Text(stringResource(Resources.String.CapCommonRetry), fontSize = FontSize.SMALL)
-                            }
-                        }
+                    is CapabilityUiState.Error -> Box(Modifier.align(Alignment.Center)) {
+                        StatusMessage(stringResource(Resources.String.CapCommonError), onRetry)
                     }
                     is CapabilityUiState.Ready -> content(state.data)
                 }
@@ -116,6 +107,7 @@ private fun <T> CapabilityRouteShell(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RfqComparisonRoute(
     rfqId: String = "",
@@ -123,14 +115,42 @@ fun RfqComparisonRoute(
     viewModel: RfqComparisonViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val requests by viewModel.requests.collectAsState()
+    val draft by viewModel.draft.collectAsState()
+    var showForm by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(rfqId) { viewModel.load(rfqId) }
+    LaunchedEffect(draft.createdId) {
+        if (draft.createdId != null) {
+            showForm = false
+            viewModel.consumeCreated()
+        }
+    }
     CapabilityRouteShell(
         titleRes = Resources.String.CapHub13BTitle,
         state = state,
-        onRetry = { viewModel.load(rfqId) },
+        onRetry = { viewModel.load(viewModel.currentRfqId) },
         navigateBack = navigateBack,
+        header = {
+            LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    TextButton(onClick = { showForm = true }) { Text(stringResource(Resources.String.RfqNew)) }
+                }
+                items(requests, key = { it.id }) { request ->
+                    FilterChip(
+                        selected = (state as? CapabilityUiState.Ready)?.data?.rfq?.id == request.id,
+                        onClick = { viewModel.load(request.id) },
+                        label = { Text(request.title) },
+                    )
+                }
+            }
+        },
     ) { data ->
         RfqComparisonScreen(data = data, onAcceptQuote = viewModel::acceptQuote)
+    }
+    if (showForm) {
+        ModalBottomSheet(onDismissRequest = { showForm = false }) {
+            QuoteRequestForm(draft, viewModel::edit, viewModel::submit)
+        }
     }
 }
 
@@ -583,5 +603,26 @@ fun SellerTrustCardRoute(
                 }
             },
         )
+    }
+}
+
+
+@Composable
+internal fun QuoteRequestForm(draft: QuoteRequestDraft, edit: (QuoteRequestDraft) -> Unit, submit: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(Resources.String.RfqNew), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(draft.title, { edit(draft.copy(title = it)) }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(Resources.String.RfqProduct)) }, enabled = !draft.sending, singleLine = true)
+        OutlinedTextField(draft.quantity, { edit(draft.copy(quantity = it)) }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(Resources.String.RfqQuantity)) }, enabled = !draft.sending, singleLine = true)
+        OutlinedTextField(draft.details, { edit(draft.copy(details = it)) }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(Resources.String.RfqDetails)) }, enabled = !draft.sending)
+        if (draft.failed) Text(stringResource(Resources.String.CapCommonError), color = MaterialTheme.colorScheme.error)
+        ActionButton(submit, Modifier.fillMaxWidth(), draft.valid && !draft.sending) {
+            Text(stringResource(if (draft.failed) Resources.String.CapCommonRetry else Resources.String.LegacySubmit))
+        }
     }
 }

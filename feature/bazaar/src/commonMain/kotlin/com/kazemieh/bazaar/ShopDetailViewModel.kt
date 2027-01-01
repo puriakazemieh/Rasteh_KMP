@@ -20,6 +20,8 @@ import org.jetbrains.compose.resources.getString
 data class ShopDetailState(
     val shop: AppResult<Shop> = AppResult.Loading,
     val products: AppResult<List<Product>> = AppResult.Loading,
+    val productBookmarks: Map<Long, Long> = emptyMap(),
+    val productPending: Set<Long> = emptySet(),
     val bookmarkId: Long? = null,          // ≠ null یعنی نشان‌شده
     val bookmarkBusy: Boolean = false,
     val offerSubmitting: Boolean = false,
@@ -47,22 +49,65 @@ class ShopDetailViewModel(
     private var loaded = false
     private var shopId: Long = 0
 
+    init {
+        viewModelScope.launch {
+            interaction.bookmarkChanges.collect { if (shopId > 0) refreshBookmark() }
+        }
+    }
+
+    private suspend fun refreshBookmark() {
+        val result = interaction.getBookmarks()
+        if (result is AppResult.Success) {
+            val bookmark = result.data.firstOrNull { it.shopId == shopId && it.productId == null }
+            val ids = result.data.mapNotNull { entry -> entry.productId?.let { it to entry.id } }.toMap()
+            _state.update { it.copy(bookmarkId = bookmark?.id, productBookmarks = ids) }
+        }
+    }
+
+    fun toggleProduct(id: Long) {
+        if (id in state.value.productPending) return
+        val saved = state.value.productBookmarks[id]
+        _state.update { it.copy(productPending = it.productPending + id) }
+        viewModelScope.launch {
+            try {
+                val result = if (saved == null) interaction.addBookmark(shopId = null, productId = id) else interaction.removeBookmark(saved)
+                if (result is AppResult.Success) refreshBookmark()
+                else {
+                    val error = getString(Resources.String.VmBookmarkError)
+                    _state.update { it.copy(message = error) }
+                }
+            } finally {
+                _state.update { it.copy(productPending = it.productPending - id) }
+            }
+        }
+    }
+
+    fun retryTab(reviews: Boolean) {
+        val id = shopId
+        if (reviews) {
+            _state.update { it.copy(reviews = AppResult.Loading) }
+            viewModelScope.launch {
+                val result = repository.getReviews(id)
+                if (id == shopId) _state.update { it.copy(reviews = result) }
+            }
+        } else {
+            _state.update { it.copy(products = AppResult.Loading) }
+            viewModelScope.launch {
+                val result = repository.getProductsByShop(id)
+                if (id == shopId) _state.update { it.copy(products = result) }
+            }
+        }
+    }
+
     fun load(shopId: Long) {
-        if (loaded) return
+        if (loaded && _state.value.shop !is AppResult.Error) return
+        _state.update { it.copy(shop = AppResult.Loading) }
         loaded = true
         this.shopId = shopId
         viewModelScope.launch { _state.update { it.copy(shop = repository.getShop(shopId)) } }
         viewModelScope.launch { _state.update { it.copy(products = repository.getProductsByShop(shopId)) } }
         viewModelScope.launch { _state.update { it.copy(reviews = repository.getReviews(shopId)) } }
-        viewModelScope.launch {
-            when (val res = interaction.getBookmarks()) {
-                is AppResult.Success -> {
-                    val bm = res.data.firstOrNull { it.shopId == shopId }
-                    _state.update { it.copy(bookmarkId = bm?.id) }
-                }
-                else -> {}
-            }
-        }
+        viewModelScope.launch { refreshBookmark() }
     }
 
     fun toggleBookmark() {
@@ -71,8 +116,9 @@ class ShopDetailViewModel(
         viewModelScope.launch {
             val current = _state.value.bookmarkId
             if (current != null) {
-                interaction.removeBookmark(current)
-                _state.update { it.copy(bookmarkId = null, bookmarkBusy = false, message = getString(Resources.String.VmBookmarkRemoved)) }
+                val removed = interaction.removeBookmark(current) is AppResult.Success
+                val message = getString(if (removed) Resources.String.VmBookmarkRemoved else Resources.String.VmBookmarkError)
+                _state.update { it.copy(bookmarkId = if (removed) null else current, bookmarkBusy = false, message = message) }
             } else {
                 when (val res = interaction.addBookmark(shopId = shopId, productId = null)) {
                     is AppResult.Success -> _state.update { it.copy(bookmarkId = res.data.id, bookmarkBusy = false, message = getString(Resources.String.VmBookmarkAdded)) }
@@ -83,6 +129,7 @@ class ShopDetailViewModel(
     }
 
     fun submitOffer(amount: Double, message: String?) {
+        if (_state.value.offerSubmitting || !amount.isFinite() || amount <= 0) return
         _state.update { it.copy(offerSubmitting = true) }
         viewModelScope.launch {
             when (interaction.createOffer(shopId, null, amount, message)) {
@@ -118,7 +165,7 @@ class ShopDetailViewModel(
 
     /** خریدِ سریعِ یک کالا (تعداد ۱) · سفارشِ تک‌ونـدوری. */
     fun quickOrder(product: Product) {
-        if (_state.value.orderBusyProductId != null) return
+        if (!product.availableForOrder || product.shopId != shopId || _state.value.orderBusyProductId != null) return
         _state.update { it.copy(orderBusyProductId = product.id) }
         viewModelScope.launch {
             when (repository.createOrder(shopId, listOf(product.id to 1), null)) {

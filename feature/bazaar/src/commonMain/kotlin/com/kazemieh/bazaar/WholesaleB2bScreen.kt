@@ -28,7 +28,7 @@ fun WholesaleB2bScreen(
     proformas: List<ProformaInvoice>,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "tiers-title") {
@@ -36,7 +36,7 @@ fun WholesaleB2bScreen(
         }
         items(tiers, key = { "tier-${it.id}-${it.minQuantity}" }) { tier ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Resources.String.CapWholesaleMinQtyFormat, RastehNumberFormatter.toLocalizedDigits(tier.minQuantity.toString())), fontWeight = FontWeight.SemiBold)
                     Text(RastehPriceFormatter.format(tier.unitPriceMinorUnits), fontWeight = FontWeight.Bold)
                 }

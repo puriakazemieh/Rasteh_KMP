@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازبینی طرح راسته</title>
+<style>
+@font-face{font-family:v;src:url(../../core/designSystem/src/commonMain/composeResources/font/vazirmatn_regular.ttf)}
+@font-face{font-family:v;font-weight:500;src:url(../../core/designSystem/src/commonMain/composeResources/font/vazirmatn_medium.ttf)}
+@font-face{font-family:v;font-weight:700;src:url(../../core/designSystem/src/commonMain/composeResources/font/vazirmatn_bold.ttf)}
+@font-face{font-family:v;font-weight:800;src:url(../../core/designSystem/src/commonMain/composeResources/font/vazirmatn_extrabold.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;font:15px v;background:#191620;color:#fff}
+header,main,nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+header{position:sticky;top:0;padding:14px;background:#201c29;z-index:1}
+select,button{background:#392653;color:#fff;border:0;border-radius:12px;padding:10px;font:inherit;cursor:pointer}
+figure{margin:8px;max-width:100%;overflow:auto}
+figcaption,p{text-align:center;margin:8px auto;color:#eadbff}
+#pen{direction:ltr}
+#pen div{min-width:0;min-height:0;flex-shrink:0}
+i{display:inline-grid;place-items:center;font-size:10px;border:1px dotted currentColor;border-radius:6px}
+</style>
+<header><button id="prev">قبلی</button><select id="screen" aria-label="صفحه"></select><button id="next">بعدی</button>
+<select id="mode" aria-label="تم"><option value="LIGHT">روشن</option><option value="DARK">تاریک</option></select>
+<select id="size" aria-label="عرض"><option>390</option><option>320</option><option>600</option></select>
+<select id="scale" aria-label="متن"><option value="1.0">۱۰۰٪</option><option value="1.5">۱۵۰٪</option></select></header>
+<p id="note"></p>
+<main><figure><figcaption id="caption"></figcaption><div id="pen"></div></figure>
+<figure><figcaption>اجرای Compose با دادهٔ آزمون</figcaption><img id="actual" alt="خروجی آزمون"></figure></main>
+<script>
+const data=/*frames*/;
+const get=id=>document.getElementById(id), list=get('screen'), mode=get('mode');
+data.screens.forEach((x,i)=>list.add(new Option(x.name,i)));
+list.selectedIndex=Math.max(0,Math.min(111,(parseInt(location.hash.slice(1))||1)-1));
+function color(c){
+ if(typeof c!=='string')return '';
+ return c.startsWith('$')?data.colors[c.slice(1)].value.find(x=>x.theme.mode===mode.value.toLowerCase()).value:c;
+}
+function px(v){return typeof v==='number'?v+'px':''}
+function frame(node,parent='vertical'){
+ const n=node.type==='ref'?{...data.refs[node.ref],...node,type:data.refs[node.ref].type}:node;
+ const el=document.createElement(n.type==='icon'?'i':'div'), s=el.style;
+ const vert=n.layout==='vertical';
+ el.title=n.name||n.id;
+ if(n.width==='fill_container'){if(parent==='vertical')s.width='100%';else s.flex='1 1 0'}else s.width=px(n.width);
+ if(n.height==='fill_container'){if(parent==='vertical')s.flex='1 1 0';else s.height='100%'}else s.height=px(n.height);
+ if(n.type==='text'){
+  el.textContent=n.content;s.direction='rtl';s.textAlign=n.textAlign||'right';s.color=color(n.fill);
+  s.fontSize=px(n.fontSize);s.fontWeight=n.fontWeight;s.whiteSpace='pre-wrap';s.lineHeight='1.5';
+ }else if(n.type==='icon'){
+  el.textContent='◇';el.title=n.icon;s.color=color(n.fill);
+ }else{
+  s.display='flex';s.flexDirection=vert?'column':'row';s.gap=px(n.gap);
+  s.justifyContent=(n.justifyContent||'start').replace('_','-');s.alignItems=n.alignItems||'start';
+  s.padding=[n.padding].flat().map(px).join(' ');s.borderRadius=[n.cornerRadius].flat().map(px).join(' ');
+  if(n.clip)s.overflow='hidden';
+  if(n.stroke)s.boxShadow='inset 0 0 0 '+px(n.strokeWidth)+' '+color(n.stroke);
+  s.backgroundColor=color(n.fill);
+  if(n.fill?.type==='image'&&/^[\w-]+\.png$/.test(n.fill.url))s.background='center/cover url(../../'+n.fill.url+')';
+  for(const child of n.children||[])el.append(frame(child,vert?'vertical':'horizontal'));
+ }
+ return el;
+}
+function show(){
+ const screen=data.screens[list.selectedIndex],j=mode.selectedIndex,n=screen.frames[j],image=new Image();
+ get('actual').src=[screen.route,get('size').value,get('scale').value,mode.value].join('-')+'.png';
+ get('caption').textContent=n.id+' · '+(screen.exported[j]?'خروجی اصلی طرح':'چیدمان تقریبی از سند طراحی');
+ get('note').textContent=screen.role+' · '+(screen.exported[j]?'مرجع در عرض ۳۹۰ است.':'در پیش‌نمایش تقریبی، آیکون‌ها با لوزی مشخص شده‌اند. مرجع نهایی فایل pen است.');
+ if(screen.exported[j])image.src='../previews/'+n.id+'.png';
+ get('pen').replaceChildren(screen.exported[j]?image:frame(n));
+ location.hash=list.selectedIndex+1;
+}
+get('prev').onclick=()=>{list.selectedIndex=(list.selectedIndex+111)%112;show()};
+get('next').onclick=()=>{list.selectedIndex=(list.selectedIndex+1)%112;show()};
+document.querySelectorAll('select').forEach(el=>el.onchange=show);
+show()
+</script></html>

@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import com.kazemieh.common.util.toFaDigits
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -39,8 +45,24 @@ fun RfqComparisonScreen(
     data: RfqWithQuotes,
     onAcceptQuote: (String) -> Unit,
 ) {
+    var pending by remember(data) { mutableStateOf<RfqQuote?>(null) }
+    pending?.let { quote ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(Resources.String.RfqConfirm)) },
+            text = {
+                OrderQuoteReview(data, quote)
+            },
+            confirmButton = {
+                TextButton(onClick = { pending = null; onAcceptQuote(quote.id) }) {
+                    Text(stringResource(Resources.String.CapRfqAcceptQuote))
+                }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(Resources.String.Cancel)) } },
+        )
+    }
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "rfq-header") {
@@ -70,11 +92,11 @@ fun RfqComparisonScreen(
                 )
             }
         } else {
-            items(data.quotes, key = { it.id }) { quote ->
+            items(data.quotes.sortedBy { it.priceMinorUnits }, key = { it.id }) { quote ->
                 RfqQuoteCard(
                     quote = quote,
-                    canAccept = data.rfq.acceptedQuoteId == null && quote.status == RfqQuoteStatus.SUBMITTED,
-                    onAccept = { onAcceptQuote(quote.id) },
+                    canAccept = data.canAcceptQuote(quote.id),
+                    onAccept = { pending = quote },
                 )
             }
         }
@@ -93,6 +115,8 @@ private fun RfqQuoteCard(
                 Text(
                     text = RastehPriceFormatter.format(quote.priceMinorUnits, quote.currency),
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
                     fontSize = FontSize.REGULAR,
                 )
                 RastehBadge(
@@ -108,7 +132,7 @@ private fun RfqQuoteCard(
                 Text(it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (canAccept) {
-                Button(
+                ActionButton(
                     onClick = onAccept,
                     modifier = Modifier.fillMaxWidth().minTouchTarget(),
                 ) {
@@ -116,5 +140,17 @@ private fun RfqQuoteCard(
                 }
             }
         }
+    }
+}
+
+
+@Composable
+internal fun OrderQuoteReview(data: RfqWithQuotes, quote: RfqQuote) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(data.rfq.title)
+        Text(stringResource(Resources.String.RfqQuantity) + " " + data.rfq.quantity.toFaDigits())
+        Text(RastehPriceFormatter.format(quote.priceMinorUnits, quote.currency), color = MaterialTheme.colorScheme.primary)
+        quote.availabilityNote?.let { Text(it) }
+        if (quote.validUntil.isNotBlank()) Text(stringResource(Resources.String.RfqValidUntil) + " " + numericRun(quote.validUntil.take(16).replace('T', ' ')))
     }
 }

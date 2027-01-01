@@ -28,6 +28,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,7 +66,7 @@ fun DealsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.DealsTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.DealsTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack))
@@ -76,7 +77,7 @@ fun DealsScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.loyalty?.let { loyalty ->
@@ -95,7 +96,7 @@ fun DealsScreen(
             item { SectionTitle(stringResource(Resources.String.DealsFlashTitle)) }
             when (val f = state.flash) {
                 is AppResult.Loading -> item { Loading() }
-                is AppResult.Error -> item { ErrorText(stringResource(Resources.String.DealsFlashError)) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.DealsFlashError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (f.data.isEmpty()) item { EmptyText(stringResource(Resources.String.DealsFlashEmpty)) }
                     else items(f.data, key = { "f-${it.id}" }) { FlashCard(it) }
@@ -105,7 +106,7 @@ fun DealsScreen(
             item { SectionTitle(stringResource(Resources.String.DealsGroupBuyTitle)) }
             when (val g = state.groupBuys) {
                 is AppResult.Loading -> item { Loading() }
-                is AppResult.Error -> item { ErrorText(stringResource(Resources.String.DealsGroupBuyError)) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.DealsGroupBuyError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (g.data.isEmpty()) item { EmptyText(stringResource(Resources.String.DealsGroupBuyEmpty)) }
                     else items(g.data, key = { "g-${it.id}" }) { gb ->
@@ -128,7 +129,7 @@ private fun SectionTitle(text: String) =
     Text(text, fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
 
 @Composable
-private fun FlashCard(flash: FlashSale) {
+internal fun FlashCard(flash: FlashSale) {
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp),
     ) {
@@ -144,7 +145,7 @@ private fun FlashCard(flash: FlashSale) {
 }
 
 @Composable
-private fun GroupBuyCard(gb: GroupBuy, joining: Boolean, onJoin: () -> Unit) {
+internal fun GroupBuyCard(gb: GroupBuy, joining: Boolean, onJoin: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -22,6 +22,16 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kazemieh.common.PersianNormalizer
+import com.kazemieh.designsystem.StatusMessage
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +53,7 @@ import org.jetbrains.compose.resources.stringResource
 fun LocationPickerSheet(
     rastehLabel: String,
     locations: AppResult<List<MarketplaceLocation>>,
+    onRetry: () -> Unit,
     onDismiss: () -> Unit,
     onLocationClick: (MarketplaceLocation) -> Unit,
 ) {
@@ -64,65 +75,82 @@ fun LocationPickerSheet(
             )
         },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-        ) {
-            Text(
-                text = stringResource(Resources.String.LpRastehPrefixFormat, rastehLabel),
-                fontSize = FontSize.EXTRA_REGULAR,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(Resources.String.LpPickLocation),
-                fontSize = FontSize.SMALL,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        LocationPickerContent(rastehLabel, locations, onRetry, onLocationClick)
+    }
+}
 
-            when (locations) {
-                is AppResult.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(120.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
-                }
+@Composable
+internal fun LocationPickerContent(
+    rastehLabel: String,
+    locations: AppResult<List<MarketplaceLocation>>,
+    onRetry: () -> Unit,
+    onLocationClick: (MarketplaceLocation) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
+            .padding(bottom = 28.dp),
+    ) {
+        Text(
+            text = stringResource(Resources.String.LpRastehPrefixFormat, rastehLabel),
+            fontSize = FontSize.EXTRA_REGULAR,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = stringResource(Resources.String.LpPickLocation),
+            fontSize = FontSize.SMALL,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
-                is AppResult.Error -> {
+        when (locations) {
+            is AppResult.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(120.dp),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator() }
+            }
+
+            is AppResult.Error -> StatusMessage(stringResource(Resources.String.LpLoadError), onRetry)
+            is AppResult.Success -> {
+                if (locations.data.isEmpty()) {
                     Box(
                         modifier = Modifier.fillMaxWidth().height(120.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = stringResource(Resources.String.LpLoadError),
+                            text = stringResource(Resources.String.LpEmpty),
                             fontSize = FontSize.REGULAR,
-                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-
-                is AppResult.Success -> {
-                    if (locations.data.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(120.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(Resources.String.LpEmpty),
-                                fontSize = FontSize.REGULAR,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            locations.data.forEach { location ->
-                                LocationRow(location = location, onClick = { onLocationClick(location) })
+                } else {
+                    var query by rememberSaveable { mutableStateOf("") }
+                    var city by rememberSaveable { mutableStateOf<Long?>(null) }
+                    val cities = locations.data.filter { it.cityId != null && it.cityName != null }.distinctBy { it.cityId }
+                    val normalized = PersianNormalizer.normalize(query)
+                    val results = locations.data.filter { location ->
+                        (city == null || location.cityId == city) &&
+                            listOfNotNull(location.name, location.cityName, location.address)
+                                .any { normalized in PersianNormalizer.normalize(it) }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                            label = { Text(stringResource(Resources.String.SearchHere)) })
+                        if (cities.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(cities) { location ->
+                                FilterChip(city == location.cityId, onClick = {
+                                    city = if (city == location.cityId) null else location.cityId
+                                }, label = { Text(location.cityName.orEmpty()) })
                             }
+                        }
+                        if (results.isEmpty()) StatusMessage(stringResource(Resources.String.LpEmpty))
+                        results.forEach { location ->
+                            LocationRow(location = location, onClick = { onLocationClick(location) })
                         }
                     }
                 }

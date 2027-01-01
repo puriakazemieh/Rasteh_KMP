@@ -18,6 +18,7 @@ kotlin {
         namespace = "com.kazemieh.common"
         compileSdk = 36
         minSdk = 24
+        androidResources.enable = true
     }
 
     val xcfName = "core:commonKit"

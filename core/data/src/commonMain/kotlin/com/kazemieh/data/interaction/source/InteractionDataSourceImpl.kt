@@ -29,6 +29,21 @@ class InteractionDataSourceImpl(
     override suspend fun sendMessage(conversationId: Long, body: String): AppResult<Message> = safeApiCall {
         api.sendMessage(conversationId, SendMessageRequest(body)).toDomain()
     }
+    override suspend fun startProductConversation(shopId: Long, productId: Long): AppResult<Conversation> =
+        safeApiCall { api.startConversation(StartConversationRequest(shopId, productId)).toDomain() }
+
+    override suspend fun getConversation(id: Long): AppResult<Conversation> =
+        safeApiCall { api.getConversation(id).toDomain() }
+
+    override suspend fun getLatestMessages(id: Long, page: Int): AppResult<List<Message>> =
+        safeApiCall { api.getLatestMessages(id, page).map { it.toDomain() } }
+
+    override suspend fun getPhoto(id: Long, messageId: Long): AppResult<String> =
+        safeApiCall { api.getPhoto(id, messageId) }
+
+    override suspend fun sendPhoto(id: Long, body: String, photo: String, requestId: String): AppResult<Message> =
+        safeApiCall { api.sendMessage(id, SendMessageRequest(body, photo, requestId)).toDomain() }
+
     override suspend fun createOffer(shopId: Long, productId: Long?, amount: Double, message: String?): AppResult<Offer> = safeApiCall {
         api.createOffer(CreateOfferRequest(shopId, productId, amount, message)).toDomain()
     }

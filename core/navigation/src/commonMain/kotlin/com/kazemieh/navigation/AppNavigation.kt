@@ -23,6 +23,7 @@ import com.kazemieh.admin.blog.AdminBlogListScreen
 import com.kazemieh.admin.blog.ManageBlogScreen
 import com.kazemieh.blog.BlogListScreen
 import com.kazemieh.blog.BlogDetailScreen
+import androidx.compose.runtime.collectAsState
 import com.kazemieh.common.AuthState
 import com.kazemieh.common.PaymentEventBus
 import com.kazemieh.common.paymentReturnResolution
@@ -114,9 +115,10 @@ fun AppNavHost(
                 navController.navigate(
                     Screen.PaymentCompleted(
                         success = resolution.success,
-                        error = resolution.message
+                        error = null
                     )
                 ) {
+                    launchSingleTop = true
                     popUpTo<Screen.Checkout> { inclusive = true }
                 }
             }
@@ -248,8 +250,8 @@ fun AppNavHost(
                 navigateToFeatures = {
                     navController.navigate(Screen.CapabilitiesHub)
                 },
-                navigateToVendorPanel = {
-                    navController.navigate(Screen.VendorPanel)
+                navigateToVendorPanel = { tab ->
+                    navController.navigate(Screen.VendorSection(tab))
                 },
                 navigateToAddProduct = {
                     navController.navigate(Screen.AddProduct)
@@ -455,6 +457,7 @@ fun AppNavHost(
 
         composable<Screen.Concierge> {
             ConciergeScreen(
+                navigateToProduct = { navController.navigate(Screen.MarketProductDetail(it)) },
                 navigateBack = { navController.navigateBack() },
                 navigateToSearch = { navController.navigate(Screen.Search) },
             )
@@ -473,6 +476,7 @@ fun AppNavHost(
 
         composable<Screen.VisualSearch> {
             VisualSearchScreen(
+                navigateToProduct = { navController.navigate(Screen.MarketProductDetail(it)) },
                 navigateBack = { navController.navigateBack() },
                 navigateToSearch = { navController.navigate(Screen.Search) },
             )
@@ -524,6 +528,7 @@ fun AppNavHost(
         composable<Screen.ShopDetail> {
             val args = it.toRoute<Screen.ShopDetail>()
             ShopDetailScreen(
+                initialTab = if (args.reviews) 3 else 0,
                 shopId = args.shopId,
                 navigateBack = { navController.navigateBack() },
                 navigateToProduct = { productId -> navController.navigate(Screen.MarketProductDetail(productId)) },
@@ -542,9 +547,10 @@ fun AppNavHost(
                 productId = args.productId,
                 navigateBack = { navController.navigateBack() },
                 navigateToShop = { shopId -> navController.navigate(Screen.ShopDetail(shopId)) },
+                navigateToReviews = { navController.navigate(Screen.ShopDetail(it, reviews = true)) },
                 navigateToCompare = { productId -> navController.navigate(Screen.Compare(productId)) },
                 navigateToChat = { conversationId, title ->
-                    navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title))
+                    navController.navigate(Screen.ChatThread(conversationId = conversationId, title = title, productId = args.productId))
                 },
                 navigateToWholesale = { offerId -> navController.navigate(Screen.WholesaleB2b(offerId = offerId)) },
                 navigateToTrustCard = { shopId -> navController.navigate(Screen.SellerTrustCard(shopLocationId = shopId)) },
@@ -557,6 +563,14 @@ fun AppNavHost(
                 productId = args.productId,
                 navigateBack = { navController.navigateBack() },
                 navigateToShop = { shopId -> navController.navigate(Screen.ShopDetail(shopId)) },
+            )
+        }
+
+        composable<Screen.VendorSection> {
+            VendorPanelScreen(
+                navigateBack = { navController.navigateBack() },
+                navigateToBecomeVendor = { navController.navigate(Screen.BecomeVendor) },
+                initialTab = it.toRoute<Screen.VendorSection>().tab,
             )
         }
 
@@ -581,6 +595,8 @@ fun AppNavHost(
                 conversationId = args.conversationId,
                 shopId = args.shopId,
                 title = args.title,
+                productId = args.productId,
+                openProduct = { navController.navigate(Screen.MarketProductDetail(it)) },
                 navigateBack = { navController.navigateBack() },
                 navigateToSafeMeetup = { convId ->
                     navController.navigate(Screen.SafeMeetupSpots(conversationId = convId))
@@ -608,7 +624,9 @@ fun AppNavHost(
 
         composable<Screen.Bookmarks> {
             BookmarksScreen(
+                navigateToPriceAlerts = { navController.navigate(Screen.PriceAlerts) },
                 navigateBack = { navController.navigateBack() },
+                navigateToProduct = { navController.navigate(Screen.MarketProductDetail(it)) },
                 navigateToShop = { shopId -> navController.navigate(Screen.ShopDetail(shopId)) },
             )
         }
@@ -684,15 +702,35 @@ fun AppNavHost(
         }
 
         composable<Screen.Settings> {
-            SettingsScreen {
+            val auth = org.koin.compose.koinInject<com.kazemieh.domain.auth.ObserveAuthStateUseCase>()
+            val loggedIn = auth().collectAsState().value is AuthState.Authenticated
+            SettingsScreen(
+                loggedIn = loggedIn,
+                openAccount = { if (loggedIn) navController.navigate(Screen.Profile) else navController.navigate(Screen.AuthGraph) },
+                notifications = { navController.navigate(Screen.Notifications) },
+                support = { navController.navigate(Screen.ContactUs) },
+                signedOut = {
+                    navController.navigate(Screen.HomeGraph()) { popUpTo<Screen.HomeGraph> { inclusive = true } }
+                },
+            ) {
                 navController.navigateBack()
             }
         }
 
         composable<Screen.ContactUs> {
-            ContactUsScreen {
-                navController.navigateBack()
-            }
+            val auth = org.koin.compose.koinInject<com.kazemieh.domain.auth.ObserveAuthStateUseCase>()
+            ContactUsScreen(
+                onTracking = {
+                    if (auth().value is AuthState.Authenticated) navController.navigate(Screen.MarketOrders)
+                    else navController.navigate(Screen.AuthGraph)
+                },
+                onReturns = {
+                    if (auth().value is AuthState.Authenticated) navController.navigate(Screen.Returns)
+                    else navController.navigate(Screen.AuthGraph)
+                },
+                onGuide = { navController.navigate(Screen.Concierge) },
+                onBackClick = { navController.navigateBack() },
+            )
         }
 
         composable<Screen.AdminPanel> {
@@ -844,15 +882,8 @@ fun AppNavHost(
 
         composable<Screen.PaymentCompleted> {
             val args = it.toRoute<Screen.PaymentCompleted>()
-            
-            // If we came from a deep link, the args might be different or not populated correctly 
-            // because of naming mismatch between Screen.PaymentCompleted and the deep link params.
-            // But since we are using Type-Safe Navigation, it might be tricky.
-            
-            // Actually, if we use type-safe navigation, the deep link uri pattern should match the route structure.
-            // Screen.PaymentCompleted(success: Boolean, error: String?)
-
             PaymentCompleted(
+                navigateToOrders = { navController.navigate(Screen.MyOrders) { launchSingleTop = true } },
                 success = args.success,
                 error = args.error,
                 navigateBack = {

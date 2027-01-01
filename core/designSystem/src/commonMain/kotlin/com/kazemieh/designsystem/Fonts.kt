@@ -5,9 +5,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 
 /**
- * فونتِ فارسی (وزیرمتن/IRANYekan).
+ * فونتِ فارسی (وزیرمتن).
  *
- * روی وب، `Font(Res.font.typeface_fa)` به‌درستی رندر نمی‌شود؛ برای همین بارگذاریِ فونت را
+ * روی وب، `Font(Res.font.vazirmatn_regular)` به‌درستی رندر نمی‌شود؛ برای همین بارگذاریِ فونت را
  * per-platform انجام می‌دهیم: نسخهٔ غیرِوب از فونتِ منبع استفاده می‌کند و نسخهٔ وب فونت را از
  * روی بایت‌ها می‌سازد. جزئیات در `appFontFamily()` (expect/actual).
  */
@@ -24,6 +24,6 @@ object FontSize {
     val EXTRA_REGULAR = 16.sp
     val MEDIUM = 18.sp
     val EXTRA_MEDIUM = 20.sp
-    val LARGE = 30.sp
+    val LARGE = 24.sp
     val EXTRA_LARGE = 40.sp
 }

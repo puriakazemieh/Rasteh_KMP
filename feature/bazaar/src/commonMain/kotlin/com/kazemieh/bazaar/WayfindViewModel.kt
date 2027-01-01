@@ -26,7 +26,8 @@ class WayfindViewModel(
     private var loadedFor: Long? = null
 
     fun load(locationId: Long) {
-        if (loadedFor == locationId) return
+        if (loadedFor == locationId && _state.value.shops !is AppResult.Error) return
+        _state.update { it.copy(shops = AppResult.Loading) }
         loadedFor = locationId
         viewModelScope.launch {
             val loc = repository.getLocation(locationId)

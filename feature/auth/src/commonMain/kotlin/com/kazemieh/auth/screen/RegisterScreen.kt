@@ -21,6 +21,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,11 +56,22 @@ fun RegisterScreen(
     onNavigateBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    RegisterContent(onNavigateLogin, onNavigateBack, state, viewModel.effect, viewModel::handleIntent)
+}
+
+@Composable
+fun RegisterContent(
+    onNavigateLogin: () -> Unit,
+    onNavigateBack: () -> Unit,
+    state: AuthState,
+    effects: kotlinx.coroutines.flow.Flow<AuthEffect>,
+    onIntent: (AuthIntent) -> Unit,
+) {
     val messageBarState = rememberMessageBarState()
     var wantsToBeVendor by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.effect.collect { effect ->
+        effects.collect { effect ->
             when (effect) {
 
                 AuthEffect.NavigateBack -> {
@@ -94,7 +109,7 @@ fun RegisterScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(24.dp),
+                    .imePadding().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -107,17 +122,17 @@ fun RegisterScreen(
 
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
+                        .widthIn(max = 520.dp).fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, AppTheme.colors.line, RoundedCornerShape(22.dp))
-                        .padding(24.dp)
+                        .border(1.dp, AppTheme.colors.line, RoundedCornerShape(16.dp))
+                        .padding(14.dp)
                 ) {
                 AuthTextField(
                     value = if (state.isOtpMode) state.mobile else state.email,
                     onValueChange = {
-                        if (state.isOtpMode) viewModel.handleIntent(AuthIntent.OnMobileChange(it))
-                        else viewModel.handleIntent(AuthIntent.OnEmailChange(it))
+                        if (state.isOtpMode) onIntent(AuthIntent.OnMobileChange(it))
+                        else onIntent(AuthIntent.OnEmailChange(it))
                     },
                     hint = if (state.isOtpMode) stringResource(Resources.String.PhoneNumberPlaceholder)
                     else stringResource(Resources.String.EmailHint)
@@ -133,7 +148,7 @@ fun RegisterScreen(
                 AuthTextField(
                     value = state.password,
                     onValueChange = {
-                        viewModel.handleIntent(AuthIntent.OnPasswordChange(it))
+                        onIntent(AuthIntent.OnPasswordChange(it))
                     },
                     hint = stringResource(Resources.String.PasswordHint),
                     isPassword = true
@@ -165,13 +180,13 @@ fun RegisterScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                AuthButton(stringResource(Resources.String.CreateAccount)) {
-                    viewModel.handleIntent(AuthIntent.SubmitRegister)
+                AuthButton(stringResource(Resources.String.CreateAccount), enabled = !state.isLoading) {
+                    onIntent(AuthIntent.SubmitRegister)
                 }
 
                 Spacer(Modifier.height(16.dp))
 
-                TextButton(onClick = { viewModel.handleIntent(AuthIntent.ToggleAuthMode) }) {
+                TextButton(onClick = { onIntent(AuthIntent.ToggleAuthMode) }) {
                     Text(
                         if (state.isOtpMode) stringResource(Resources.String.LoginWithPassword)
                         else stringResource(Resources.String.LoginWithOtp)

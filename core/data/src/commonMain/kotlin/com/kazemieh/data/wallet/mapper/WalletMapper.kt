@@ -34,5 +34,6 @@ fun AdminWithdrawalResponse.toDomain() = AdminWithdrawal(
     iban = iban,
     status = status,
     adminNote = adminNote,
-    createdAt = createdAt
+    createdAt = createdAt,
+    settlementOrderIds = settlementOrderIds
 )

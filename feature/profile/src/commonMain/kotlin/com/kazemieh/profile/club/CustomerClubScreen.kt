@@ -56,6 +56,15 @@ fun CustomerClubScreen(
 ) {
     val viewModel = koinViewModel<CustomerClubViewModel>()
     val state by viewModel.state.collectAsState()
+    CustomerClubContent(navigateBack, state)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CustomerClubContent(
+    navigateBack: () -> Unit,
+    state: CustomerClubState,
+) {
     val colors = AppTheme.colors
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
@@ -104,7 +113,7 @@ fun CustomerClubScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(colors.primary, colors.accent2)))
+                    .background(colors.palette.action)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -112,7 +121,7 @@ fun CustomerClubScreen(
                     text = stringResource(Resources.String.ClubPointsLabel),
                     fontFamily = AppFont(),
                     fontSize = FontSize.REGULAR,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = colors.palette.onAction.copy(alpha = 0.9f)
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -120,7 +129,7 @@ fun CustomerClubScreen(
                     fontFamily = AppFont(),
                     fontSize = FontSize.EXTRA_LARGE,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White
+                    color = colors.palette.onAction
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -137,7 +146,7 @@ fun CustomerClubScreen(
                         fontFamily = AppFont(),
                         fontSize = FontSize.SMALL,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = colors.palette.onAction
                     )
                 }
                 state.tier.nextThreshold?.let { next ->
@@ -146,7 +155,7 @@ fun CustomerClubScreen(
                         text = stringResource(Resources.String.ClubNextTierFormat, (next - state.points).coerceAtLeast(0)),
                         fontFamily = AppFont(),
                         fontSize = FontSize.EXTRA_SMALL,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = colors.palette.onAction.copy(alpha = 0.9f)
                     )
                 }
             }
@@ -214,7 +223,7 @@ fun CustomerClubScreen(
                             color = if (tier == state.tier) colors.primary else colors.line,
                             shape = RoundedCornerShape(14.dp)
                         )
-                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                        .padding(horizontal = 18.dp, vertical = 13.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -16,6 +16,10 @@ interface InteractionApi {
     suspend fun getMessages(conversationId: Long): List<MessageResponse>
     suspend fun sendMessage(conversationId: Long, request: SendMessageRequest): MessageResponse
 
+    suspend fun getConversation(id: Long): ConversationResponse
+    suspend fun getLatestMessages(id: Long, page: Int = 0): List<MessageResponse>
+    suspend fun getPhoto(conversationId: Long, messageId: Long): String
+
     // offers
     suspend fun createOffer(request: CreateOfferRequest): OfferResponse
     suspend fun getMyOffers(): List<OfferResponse>

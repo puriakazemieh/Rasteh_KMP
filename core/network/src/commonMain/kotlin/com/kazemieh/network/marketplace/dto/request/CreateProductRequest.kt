@@ -14,5 +14,6 @@ data class CreateProductRequest(
     val stock: Int = 0,
     val categoryName: String? = null,
     val emoji: String? = null,
+    val photo: String? = null,
     val imageUrl: String? = null,
 )

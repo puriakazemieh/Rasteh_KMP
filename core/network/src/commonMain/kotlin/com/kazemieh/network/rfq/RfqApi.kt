@@ -3,6 +3,7 @@ package com.kazemieh.network.rfq
 import com.kazemieh.network.common.safeApiCallRaw
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -48,7 +49,17 @@ data class RfqWithQuotesDto(
     val quotes: List<RfqQuoteDto> = emptyList(),
 )
 
+@Serializable
+data class SubmitQuoteDto(
+    val shopLocationId: String,
+    val priceMinorUnits: Long,
+    val availabilityNote: String?,
+    val validHours: Int,
+)
+
 interface RfqApi {
+    suspend fun clusterInbox(clusterId: String): List<RfqRequestDto>
+    suspend fun submitQuote(requestId: String, body: SubmitQuoteDto): RfqQuoteDto
     suspend fun createRfq(body: CreateRfqDto): RfqRequestDto
     suspend fun listMyRfqs(): List<RfqRequestDto>
     suspend fun getRfqWithQuotes(rfqId: String): RfqWithQuotesDto
@@ -56,6 +67,15 @@ interface RfqApi {
 }
 
 class RfqApiImpl(private val client: HttpClient) : RfqApi {
+    override suspend fun clusterInbox(clusterId: String): List<RfqRequestDto> = safeApiCallRaw {
+        client.get("api/v1/rfqs/inbox") { parameter("clusterId", clusterId) }
+    }
+    override suspend fun submitQuote(requestId: String, body: SubmitQuoteDto): RfqQuoteDto = safeApiCallRaw {
+        client.post("api/v1/rfqs/$requestId/quotes") {
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+    }
     override suspend fun createRfq(body: CreateRfqDto): RfqRequestDto = safeApiCallRaw {
         client.post("api/v1/rfqs") { contentType(ContentType.Application.Json); setBody(body) }
     }

@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +60,10 @@ fun BottomBar(
             )
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .clickable { onSelect(destination) }
+                    .weight(1f).heightIn(min = 52.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (isSelected) colors.accentSoft else Color.Transparent)
+                    .selectable(isSelected, role = Role.Tab) { onSelect(destination) }
                     .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,

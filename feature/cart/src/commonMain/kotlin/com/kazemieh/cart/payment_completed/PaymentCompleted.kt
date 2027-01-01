@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,11 +27,24 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PaymentCompleted(
     success: Boolean,
     error: String?,
+    navigateToOrders: () -> Unit,
     navigateBack: () -> Unit,
 ) {
     val viewModel = koinViewModel<PaymentViewModel>()
+    PaymentCompletedContent(success, error, navigateToOrders, navigateBack, viewModel.effect, viewModel::handleIntent)
+}
+
+@Composable
+fun PaymentCompletedContent(
+    success: Boolean,
+    error: String?,
+    navigateToOrders: () -> Unit,
+    navigateBack: () -> Unit,
+    effects: kotlinx.coroutines.flow.Flow<PaymentEffect>,
+    onIntent: (PaymentIntent) -> Unit,
+) {
     LaunchedEffect(Unit) {
-        viewModel.effect.collect { effect ->
+        effects.collect { effect ->
             when (effect) {
                 is PaymentEffect.NavigateBack -> navigateBack()
             }
@@ -34,48 +52,26 @@ fun PaymentCompleted(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
-            .padding(all = 24.dp)
+            .padding(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (success) {
-                Column {
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        InfoCard(
-                            title = stringResource(Resources.String.Success),
-                            subtitle = stringResource(Resources.String.PurchaseOnTheWay),
-                            image = Resources.Image.Checkmark
-                        )
-                    }
-                    PrimaryButton(
-                        text = stringResource(Resources.String.GoBack),
-                        icon = Resources.Icon.RightArrow,
-                        onClick = { viewModel.handleIntent(PaymentIntent.OnBackClick) }
-                    )
-                }
-        } else {
-                Column {
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        InfoCard(
-                            title = stringResource(Resources.String.Oops),
-                            subtitle = error ?: stringResource(Resources.String.Oops),
-                            image = Resources.Image.Cat
-                        )
-                    }
-                    PrimaryButton(
-                        text = stringResource(Resources.String.GoBack),
-                        icon = Resources.Icon.RightArrow,
-                        onClick = { viewModel.handleIntent(PaymentIntent.OnBackClick) }
-                    )
-                }
+        Box(Modifier.weight(1f).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+            if (success) {
+                InfoCard(
+                    title = stringResource(Resources.String.Success),
+                    subtitle = stringResource(Resources.String.PurchaseOnTheWay),
+                    image = Resources.Image.Checkmark,
+                )
+            } else {
+                StatusMessage(error ?: stringResource(Resources.String.PendingPaymentCheck))
+            }
+        }
+        PrimaryButton(text = stringResource(Resources.String.MoreMyOrders), onClick = navigateToOrders)
+        TextButton(onClick = { onIntent(PaymentIntent.OnBackClick) }) {
+            Text(stringResource(Resources.String.GoBack))
         }
     }
 }

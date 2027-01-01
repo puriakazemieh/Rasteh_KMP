@@ -1,0 +1,24 @@
+gradle.projectsEvaluated {
+    def source = new File(System.getenv('EXCHANGE_PROBE'))
+    def output = new File(System.getenv('EXCHANGE_CLASSPATH'))
+    def data = rootProject.findProject(':core:data')
+    if (data != null) {
+        data.kotlin.sourceSets.jvmTest.kotlin.srcDir(new File(source,'client'))
+        data.tasks.register('exportExchangeProbe') {
+            dependsOn data.tasks.named('jvmTestClasses')
+            doLast {
+                def task = data.tasks.named('jvmTest').get()
+                output.text = task.javaLauncher.get().executablePath.asFile.absolutePath + '\n' + task.classpath.asPath
+            }
+        }
+    } else {
+        rootProject.kotlin.sourceSets.test.kotlin.srcDir(new File(source,'server'))
+        rootProject.tasks.named('test').configure {
+            environment 'EXCHANGE_CLASSPATH', output.absolutePath
+            reports.junitXml.outputLocation.set(rootProject.layout.buildDirectory.dir('test-results/exchangeProbe'))
+            reports.html.outputLocation.set(rootProject.layout.buildDirectory.dir('reports/tests/exchangeProbe'))
+            binaryResultsDirectory.set(rootProject.layout.buildDirectory.dir('test-results/exchangeProbe/binary'))
+            outputs.upToDateWhen { false }
+        }
+    }
+}

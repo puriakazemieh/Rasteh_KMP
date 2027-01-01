@@ -11,10 +11,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.getString
 
 /** خلاصهٔ داشبوردِ نقش‌ها برای تبِ پروفایل (فروشنده + ادمین). */
 data class ProfileDashboardState(
+    val vendorReady: Boolean = false,
+    val adminReady: Boolean = false,
+    val vendorFailed: Boolean = false,
+    val adminFailed: Boolean = false,
     // فروشنده
     val vendorShop: Shop? = null,
     val myProducts: List<Product> = emptyList(),
@@ -34,38 +40,48 @@ class ProfileDashboardViewModel(
     private val _state = MutableStateFlow(ProfileDashboardState())
     val state = _state.asStateFlow()
 
-    private var loaded = false
+    private var vendorJob: Job? = null
+    private var adminJob: Job? = null
+    private var actionJob: Job? = null
 
     fun load(isVendor: Boolean, isAdmin: Boolean) {
-        if (loaded) return
-        loaded = true
-        if (isVendor) loadVendor()
-        if (isAdmin) loadAdmin()
-    }
-
-    private fun loadVendor() {
-        viewModelScope.launch {
-            val shop = (repository.getMyShops() as? AppResult.Success)?.data?.firstOrNull() ?: return@launch
-            _state.update { it.copy(vendorShop = shop) }
-            (repository.getMyShopProducts(shop.id) as? AppResult.Success)?.let { r ->
-                _state.update { it.copy(myProducts = r.data) }
+        vendorJob?.cancel()
+        adminJob?.cancel()
+        actionJob?.cancel()
+        _state.value = ProfileDashboardState()
+        if (isVendor) vendorJob = viewModelScope.launch {
+            val shops = repository.getMyShops()
+            val shop = (shops as? AppResult.Success)?.data?.firstOrNull()
+            if (!isActive) return@launch
+            if (shop == null) {
+                _state.update { it.copy(vendorFailed = shops is AppResult.Error) }
+                return@launch
             }
-            (repository.getVendorOrders(shop.id) as? AppResult.Success)?.let { r ->
-                _state.update { it.copy(vendorOrderCount = r.data.size) }
+            val products = repository.getMyShopProducts(shop.id)
+            val orders = repository.getVendorOrders(shop.id)
+            if (!isActive) return@launch
+            val ready = products is AppResult.Success && orders is AppResult.Success
+            _state.update {
+                it.copy(
+                    vendorShop = shop, vendorReady = ready, vendorFailed = !ready,
+                    myProducts = (products as? AppResult.Success)?.data.orEmpty(),
+                    vendorOrderCount = (orders as? AppResult.Success)?.data.orEmpty().size,
+                )
             }
         }
-    }
-
-    private fun loadAdmin() {
-        viewModelScope.launch {
-            (repository.getAdminShops("PENDING") as? AppResult.Success)?.let { r ->
-                _state.update { it.copy(pendingShops = r.data) }
-            }
-            (repository.getAdminShops("APPROVED") as? AppResult.Success)?.let { r ->
-                _state.update { it.copy(activeShopCount = r.data.size) }
-            }
-            (repository.getAdminReports("OPEN") as? AppResult.Success)?.let { r ->
-                _state.update { it.copy(openReportCount = r.data.size) }
+        if (isAdmin) adminJob = viewModelScope.launch {
+            val pending = repository.getAdminShops("PENDING")
+            val approved = repository.getAdminShops("APPROVED")
+            val reports = repository.getAdminReports("OPEN")
+            if (!isActive) return@launch
+            val ready = pending is AppResult.Success && approved is AppResult.Success && reports is AppResult.Success
+            _state.update {
+                it.copy(
+                    adminReady = ready, adminFailed = !ready,
+                    pendingShops = (pending as? AppResult.Success)?.data.orEmpty(),
+                    activeShopCount = (approved as? AppResult.Success)?.data.orEmpty().size,
+                    openReportCount = (reports as? AppResult.Success)?.data.orEmpty().size,
+                )
             }
         }
     }
@@ -74,14 +90,20 @@ class ProfileDashboardViewModel(
     fun reject(id: Long) = act(id) { repository.rejectShop(id) }
 
     private fun act(id: Long, block: suspend () -> AppResult<Shop>) {
-        _state.update { it.copy(busyShopId = id) }
-        viewModelScope.launch {
-            when (block()) {
-                is AppResult.Success -> _state.update {
-                    it.copy(busyShopId = null, pendingShops = it.pendingShops.filterNot { s -> s.id == id }, message = getString(Resources.String.VmDone))
-                }
-                is AppResult.Error -> _state.update { it.copy(busyShopId = null, message = getString(Resources.String.VmActionFailed)) }
-                else -> _state.update { it.copy(busyShopId = null) }
+        if (_state.value.busyShopId != null || _state.value.pendingShops.none { it.id == id }) return
+        _state.update { it.copy(busyShopId = id, message = null) }
+        actionJob = viewModelScope.launch {
+            val result = block()
+            val message = getString(if (result is AppResult.Success) Resources.String.VmDone else Resources.String.VmActionFailed)
+            if (!isActive) return@launch
+            _state.update { state ->
+                if (result is AppResult.Success) {
+                    state.copy(
+                        busyShopId = null, pendingShops = state.pendingShops.filterNot { it.id == id },
+                        message = message,
+                        activeShopCount = state.activeShopCount + if (result.data.status == "APPROVED") 1 else 0,
+                    )
+                } else state.copy(busyShopId = null, message = message)
             }
         }
     }

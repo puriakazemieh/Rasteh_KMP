@@ -90,6 +90,7 @@ import com.kazemieh.network.wallet.WalletApiImpl
 import org.koin.dsl.module
 
 val networkModule = module {
+    single { com.kazemieh.network.marketplace.MarketPhotoClient() }
 
     // HttpClient
     single {
@@ -128,6 +129,9 @@ val networkModule = module {
         CanonicalSearchApiImpl(get())
     }
 
+    single<com.kazemieh.network.onboarding.OnboardingApi> { com.kazemieh.network.onboarding.OnboardingApiImpl(get()) }
+    single { com.kazemieh.network.exchange.ExchangeApi(get()) }
+    single { com.kazemieh.network.authorization.StoreAccessApi(get()) }
     single<TrustApi> {
         TrustApiImpl(get())
     }

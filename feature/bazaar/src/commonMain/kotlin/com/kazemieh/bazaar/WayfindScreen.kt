@@ -79,10 +79,21 @@ fun WayfindScreen(
         val unknownFloor = stringResource(Resources.String.WfUnknownFloor)
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.location?.let { loc ->
+                loc.mapImageUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                    item {
+                        androidx.compose.foundation.Image(
+                            painter = com.seiko.imageloader.rememberImagePainter(url),
+                            contentDescription = loc.name,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .background(com.kazemieh.designsystem.AppTheme.colors.palette.map),
+                            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+                        )
+                    }
+                }
                 item {
                     Column(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -101,7 +112,7 @@ fun WayfindScreen(
 
             when (val s = state.shops) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.HomeShopsError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.HomeShopsError)) { viewModel.load(locationId) } }
                 is AppResult.Success -> {
                     val byFloor = s.data.groupBy { it.floor?.takeIf { f -> f.isNotBlank() } ?: unknownFloor }
                     val floors = byFloor.keys.sortedWith(compareBy({ it == unknownFloor }, { it }))

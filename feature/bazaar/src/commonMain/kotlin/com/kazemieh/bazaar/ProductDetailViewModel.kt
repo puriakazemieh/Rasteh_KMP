@@ -20,6 +20,8 @@ data class ProductDetailState(
     val product: AppResult<Product> = AppResult.Loading,
     val otherSellers: List<Product> = emptyList(),
     val busy: Boolean = false,
+    val bookmarkId: Long? = null,
+    val bookmarkBusy: Boolean = false,
     val message: String? = null,
 )
 
@@ -30,6 +32,7 @@ sealed interface ProductDetailEffect {
 class ProductDetailViewModel(
     private val repository: MarketplaceRepository,
     private val interaction: InteractionRepository,
+    private val cart: com.kazemieh.domain.cart.CartRepository,
     private val recentlyViewed: RecentlyViewedMarketRepository,
 ) : ViewModel() {
 
@@ -43,8 +46,15 @@ class ProductDetailViewModel(
     private var shopId: Long = 0
 
     fun load(productId: Long) {
-        if (loaded) return
+        if (loaded && _state.value.product !is AppResult.Error) return
+        _state.update { it.copy(product = AppResult.Loading) }
+        if (!loaded) {
+            viewModelScope.launch {
+                interaction.bookmarkChanges.collect { refreshBookmark(productId) }
+            }
+        }
         loaded = true
+        viewModelScope.launch { refreshBookmark(productId) }
         viewModelScope.launch {
             val res = repository.getProduct(productId)
             if (res is AppResult.Success) {
@@ -61,8 +71,59 @@ class ProductDetailViewModel(
         }
     }
 
+    private suspend fun refreshBookmark(productId: Long) {
+        val result = interaction.getBookmarks()
+        if (result is AppResult.Success) {
+            val id = result.data.firstOrNull { it.productId == productId }?.id
+            _state.update { it.copy(bookmarkId = id) }
+        }
+    }
+
+    fun toggleBookmark() {
+        val product = (_state.value.product as? AppResult.Success)?.data ?: return
+        if (_state.value.bookmarkBusy) return
+        val current = _state.value.bookmarkId
+        _state.update { it.copy(bookmarkBusy = true) }
+        viewModelScope.launch {
+            val result = if (current == null) interaction.addBookmark(null, product.id)
+                else interaction.removeBookmark(current)
+            val message = getString(when {
+                result !is AppResult.Success -> Resources.String.VmBookmarkError
+                current == null -> Resources.String.VmBookmarkAdded
+                else -> Resources.String.VmBookmarkRemoved
+            })
+            _state.update { it.copy(bookmarkBusy = false, message = message) }
+        }
+    }
+
+    fun addToCart(product: Product) {
+        val variant = product.catalogVariantId ?: return
+        if (_state.value.busy || !product.availableForOrder) return
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            try {
+                val refreshed = repository.getProduct(product.id)
+                val fresh = (refreshed as? AppResult.Success)?.data
+                val message = if (!product.sameCartOffer(fresh)) {
+                    _state.update { it.copy(product = refreshed) }
+                    Resources.String.MarketCartChanged
+                } else {
+                    val added = cart.addItem(variantId = variant, qty = 1)
+                    if (added is AppResult.Success && added.data.items.any { it.variantId == variant && it.qty > 0 }) {
+                        com.kazemieh.common.CartEventBus.refresh()
+                        Resources.String.ProductAddedToCart
+                    } else Resources.String.MarketCartFailure
+                }
+                val text = getString(message)
+                _state.update { it.copy(message = text) }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
     fun buy(product: Product) {
-        if (_state.value.busy || product.shopId == null) return
+        if (_state.value.busy || !product.availableForOrder || product.shopId == null) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.createOrder(product.shopId!!, listOf(product.id to 1), null)) {
@@ -73,7 +134,7 @@ class ProductDetailViewModel(
     }
 
     fun submitOffer(amount: Double, message: String?, productId: Long) {
-        if (shopId <= 0) return
+        if (shopId <= 0 || _state.value.busy || !amount.isFinite() || amount <= 0) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (interaction.createOffer(shopId, productId, amount, message)) {
@@ -85,8 +146,9 @@ class ProductDetailViewModel(
 
     fun startChat(title: String) {
         if (shopId <= 0) return
+        val productId = (_state.value.product as? AppResult.Success)?.data?.id ?: return
         viewModelScope.launch {
-            when (val res = interaction.startConversation(shopId)) {
+            when (val res = interaction.startProductConversation(shopId, productId)) {
                 is AppResult.Success -> _effect.send(ProductDetailEffect.OpenChat(res.data.id, title))
                 else -> _state.update { it.copy(message = getString(Resources.String.VmChatStartFailed)) }
             }
@@ -104,3 +166,8 @@ class ProductDetailViewModel(
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 }
+
+internal fun Product.sameCartOffer(fresh: Product?): Boolean =
+    (catalogVariantId ?: 0) > 0 && fresh != null && fresh.availableForOrder &&
+        fresh.id == id && fresh.shopId == shopId && fresh.catalogVariantId == catalogVariantId &&
+        price > 0 && fresh.price == price

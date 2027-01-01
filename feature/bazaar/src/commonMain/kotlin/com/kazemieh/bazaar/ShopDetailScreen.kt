@@ -29,7 +29,7 @@ import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +45,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.SegmentedControl
+import com.kazemieh.designsystem.StatusMessage
+import com.kazemieh.bazaar.component.MarketImage
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -95,6 +99,7 @@ fun ShopDetailScreen(
     navigateToDirectory: (Long) -> Unit = {},
     navigateToTrustCard: (Long) -> Unit = {},
     navigateToVerifiedReviews: (Long) -> Unit = {},
+    initialTab: Int = 0,
     viewModel: ShopDetailViewModel = koinViewModel(),
 ) {
     LaunchedEffect(shopId) { viewModel.load(shopId) }
@@ -112,17 +117,24 @@ fun ShopDetailScreen(
         state.message?.let { snackbar.showSnackbar(it); viewModel.consumeMessage() }
     }
 
+    var order by remember(shopId) { mutableStateOf<Product?>(null) }
+    order?.let { selected ->
+        DirectOrderDialog(selected, onDismiss = { order = null }) {
+            order = null
+            viewModel.quickOrder(selected)
+        }
+    }
     var showOffer by remember { mutableStateOf(false) }
     var showReview by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable(shopId) { mutableStateOf(initialTab) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Resources.String.LegacyShopTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.LegacyShopTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -142,8 +154,10 @@ fun ShopDetailScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val shop = state.shop) {
                 is AppResult.Loading -> Center { CircularProgressIndicator() }
-                is AppResult.Error -> Center { Text(stringResource(Resources.String.LegacyShopLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
-                is AppResult.Success -> Content(
+                is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.LegacyShopLoadError)) { viewModel.load(shopId) } }
+                is AppResult.Success -> ShopContent(
+                    saved = state.productBookmarks.keys, pending = state.productPending,
+                    onBookmark = viewModel::toggleProduct, retry = viewModel::retryTab,
                     shop = shop.data,
                     products = state.products,
                     reviews = state.reviews,
@@ -152,7 +166,7 @@ fun ShopDetailScreen(
                     orderBusyProductId = state.orderBusyProductId,
                     onMessage = { viewModel.startChat(shop.data.name) },
                     onOffer = { showOffer = true },
-                    onBuy = { viewModel.quickOrder(it) },
+                    onBuy = { order = it },
                     onProduct = navigateToProduct,
                     onAddReview = { showReview = true },
                     onReport = { showReport = true },
@@ -182,7 +196,8 @@ fun ShopDetailScreen(
 }
 
 @Composable
-private fun Content(
+internal fun ShopContent(
+    saved: Set<Long>, pending: Set<Long>, onBookmark: (Long) -> Unit, retry: (Boolean) -> Unit,
     shop: Shop,
     products: AppResult<List<Product>>,
     reviews: AppResult<List<Review>>,
@@ -199,6 +214,7 @@ private fun Content(
     onOpenTrustCard: () -> Unit,
     onOpenVerifiedReviews: () -> Unit,
 ) {
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable(shop.id) { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().responsiveMaxWidth(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -207,18 +223,22 @@ private fun Content(
             ShopHeader(
                 shop = shop,
                 onMessage = onMessage,
-                onOffer = onOffer,
-                onOpenDirectory = onOpenDirectory,
-                onOpenTrustCard = onOpenTrustCard,
-                onOpenVerifiedReviews = onOpenVerifiedReviews,
+                compact = tab >= 3,
             )
         }
-        item { TabRow(tab = tab, onTab = onTab) }
+        item { ShopTabs(tab = tab, onTab = onTab) }
 
         when (tab) {
-            0 -> productItems(products, orderBusyProductId, onBuy, onProduct) { true }
-            1 -> productItems(products, orderBusyProductId, onBuy, onProduct) { p -> p.oldPrice?.let { it > p.price } ?: false }
-            2 -> productItems(products, orderBusyProductId, onBuy, onProduct) { !it.purchasable }
+            0 -> {
+                productItems(products, orderBusyProductId, onBuy, onProduct, saved, pending, onBookmark, retry, expanded) { true }
+                if (!expanded && products is AppResult.Success && products.data.isNotEmpty()) item {
+                    ActionButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+                        Text(stringResource(Resources.String.MarketAllProducts))
+                    }
+                }
+            }
+            1 -> productItems(products, orderBusyProductId, onBuy, onProduct, saved, pending, onBookmark, retry, true) { p -> p.oldPrice?.let { it > p.price } ?: false }
+            2 -> productItems(products, orderBusyProductId, onBuy, onProduct, saved, pending, onBookmark, retry, true) { !it.purchasable }
             3 -> {
                 item {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -226,9 +246,12 @@ private fun Content(
                         TextButton(onClick = onAddReview) { Text(stringResource(Resources.String.LegacyAddReview)) }
                     }
                 }
-                reviewItems(reviews)
+                reviewItems(reviews, retry)
             }
             else -> item { InfoTab(shop = shop, onReport = onReport) }
+        }
+        item {
+            ShopActions(shop, onOffer, onOpenDirectory, onOpenTrustCard, onOpenVerifiedReviews)
         }
     }
 }
@@ -238,27 +261,39 @@ private fun androidx.compose.foundation.lazy.LazyListScope.productItems(
     orderBusyProductId: Long?,
     onBuy: (Product) -> Unit,
     onProduct: (Long) -> Unit,
-    filter: (Product) -> Boolean,
+    saved: Set<Long>, pending: Set<Long>, onBookmark: (Long) -> Unit, retry: (Boolean) -> Unit,
+    expanded: Boolean, filter: (Product) -> Boolean,
 ) {
     when (products) {
         is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(80.dp), Alignment.Center) { CircularProgressIndicator() } }
-        is AppResult.Error -> item { PadText(stringResource(Resources.String.LegacyProductsLoadError)) }
+        is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.LegacyProductsLoadError)) { retry(false) } }
         is AppResult.Success -> {
-            val list = products.data.filter(filter)
+            val list = products.data.filter(filter).let { if (expanded) it else it.take(2) }
             if (list.isEmpty()) item { PadText(stringResource(Resources.String.LegacyNoItems)) }
-            else items(list, key = { it.id }) { product ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                    ProductCard(product = product, buying = orderBusyProductId == product.id, onClick = { onProduct(product.id) }, onBuy = { onBuy(product) })
+            else items(list.chunked(2), key = { it.first().id }) { row ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { product ->
+                        ProductCard(
+                            product = product,
+                            modifier = Modifier.weight(1f),
+                            buying = orderBusyProductId == product.id,
+                            onClick = { onProduct(product.id) },
+                            onBuy = if (expanded) ({ onBuy(product) }) else null,
+                            bookmarked = product.id in saved, bookmarkBusy = product.id in pending,
+                            onBookmark = { onBookmark(product.id) },
+                        )
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.reviewItems(reviews: AppResult<List<Review>>) {
+private fun androidx.compose.foundation.lazy.LazyListScope.reviewItems(reviews: AppResult<List<Review>>, retry: (Boolean) -> Unit) {
     when (reviews) {
         is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-        is AppResult.Error -> item { PadText(stringResource(Resources.String.LegacyReviewsLoadError)) }
+        is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.LegacyReviewsLoadError)) { retry(true) } }
         is AppResult.Success -> {
             if (reviews.data.isEmpty()) item { PadText(stringResource(Resources.String.LegacyNoReviews)) }
             else items(reviews.data, key = { "r-${it.id}" }) { review ->
@@ -280,26 +315,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.reviewItems(reviews: 
 }
 
 @Composable
-private fun ShopHeader(
+internal fun ShopHeader(
     shop: Shop,
     onMessage: () -> Unit,
-    onOffer: () -> Unit,
-    onOpenDirectory: () -> Unit,
-    onOpenTrustCard: () -> Unit,
-    onOpenVerifiedReviews: () -> Unit,
+    compact: Boolean = false,
 ) {
     var showPhone by remember { mutableStateOf(false) }
     val dial = com.kazemieh.bazaar.util.rememberPhoneDialer()
     Column {
-        // کاور رنگی
-        Box(modifier = Modifier.fillMaxWidth().height(110.dp).background(MaterialTheme.colorScheme.primaryContainer))
+        if (!compact) MarketImage(shop.coverUrl, Modifier.padding(horizontal = 18.dp).fillMaxWidth().aspectRatio(1.96f), store = true)
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(painterResource(Resources.Icon.StorePin), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(30.dp)) }
-                Spacer(Modifier.size(14.dp))
+                if (compact || !shop.logoUrl.isNullOrBlank()) {
+                    MarketImage(shop.logoUrl, Modifier.size(52.dp), store = true)
+                    Spacer(Modifier.size(10.dp))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(shop.name, fontSize = FontSize.MEDIUM, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -310,53 +340,36 @@ private fun ShopHeader(
                     }
                     val loc = listOfNotNull(shop.rastehLabel, shop.locationName, shop.floor).joinToString(" · ")
                     if (loc.isNotBlank()) { Spacer(Modifier.height(4.dp)); Text(loc, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    Spacer(Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Star, contentDescription = null, tint = AppTheme.colors.star, modifier = Modifier.size(13.dp))
-                        Spacer(Modifier.size(3.dp))
-                        Text(stringResource(Resources.String.LegacyRatingReviewsFormat, shop.rating.toString().toFaDigits(), shop.reviewsCount.toFaDigits()), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
                 }
+                if (shop.reviewsCount > 0) Text(shop.rating.toString().toFaDigits() + " ★",
+                    color = AppTheme.colors.palette.goldInk, style = MaterialTheme.typography.titleSmall)
             }
+            if (compact) return@Column
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val stack = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+            val actions: @Composable (Modifier) -> Unit = { actionModifier ->
                 if (shop.hasChat) {
-                    Button(onClick = onMessage, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) {
+                    ActionButton(onClick = onMessage, modifier = actionModifier) {
                         Icon(Icons.AutoMirrored.Filled.Message, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyMessageShop))
                     }
                 }
                 OutlinedButton(
+                    enabled = !shop.phone.isNullOrBlank(),
                     onClick = {
                         showPhone = true
                         shop.phone?.let { dial(it) }
                     },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(11.dp),
+                    modifier = actionModifier,
+                    shape = RoundedCornerShape(15.dp),
                 ) {
                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyCall))
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(onClick = onOpenDirectory, shape = RoundedCornerShape(11.dp)) {
-                    Text(stringResource(Resources.String.ShopDetailDirectoryChip), fontSize = FontSize.EXTRA_SMALL)
-                }
-                OutlinedButton(onClick = onOpenTrustCard, shape = RoundedCornerShape(11.dp)) {
-                    Text(stringResource(Resources.String.ShopDetailTrustCardChip), fontSize = FontSize.EXTRA_SMALL)
-                }
-                OutlinedButton(onClick = onOpenVerifiedReviews, shape = RoundedCornerShape(11.dp)) {
-                    Text(stringResource(Resources.String.ShopDetailVerifiedReviewsChip), fontSize = FontSize.EXTRA_SMALL)
-                }
-            }
-            if (shop.acceptsOffers) {
-                Spacer(Modifier.height(10.dp))
-                OutlinedButton(onClick = onOffer, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
-                    Icon(Icons.Default.Sell, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyMakeOffer))
-                }
+            if (stack) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { actions(Modifier.fillMaxWidth()) }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { actions(Modifier.weight(1f)) }
             }
             if (showPhone) {
                 Spacer(Modifier.height(10.dp))
@@ -367,37 +380,44 @@ private fun ShopHeader(
 }
 
 @Composable
-private fun TabRow(tab: Int, onTab: (Int) -> Unit) {
-    Column {
+private fun ShopActions(
+    shop: Shop, onOffer: () -> Unit, onOpenDirectory: () -> Unit,
+    onOpenTrustCard: () -> Unit, onOpenVerifiedReviews: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+        Spacer(Modifier.height(10.dp))
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SHOP_TAB_RES.forEachIndexed { i, titleRes ->
-                val sel = i == tab
-                Column(
-                    modifier = Modifier.clickable { onTab(i) }.padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        stringResource(titleRes),
-                        fontSize = FontSize.SMALL,
-                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                        color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .height(2.dp)
-                            .width(if (sel) 20.dp else 0.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(if (sel) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent),
-                    )
-                }
+            OutlinedButton(onClick = onOpenDirectory, shape = RoundedCornerShape(15.dp)) {
+                Text(stringResource(Resources.String.ShopDetailDirectoryChip), fontSize = FontSize.EXTRA_SMALL)
+            }
+            OutlinedButton(onClick = onOpenTrustCard, shape = RoundedCornerShape(15.dp)) {
+                Text(stringResource(Resources.String.ShopDetailTrustCardChip), fontSize = FontSize.EXTRA_SMALL)
+            }
+            OutlinedButton(onClick = onOpenVerifiedReviews, shape = RoundedCornerShape(15.dp)) {
+                Text(stringResource(Resources.String.ShopDetailVerifiedReviewsChip), fontSize = FontSize.EXTRA_SMALL)
             }
         }
-        HorizontalDivider(color = AppTheme.colors.line)
+        if (shop.acceptsOffers) {
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = onOffer, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
+                Icon(Icons.Default.Sell, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.size(8.dp)); Text(stringResource(Resources.String.LegacyMakeOffer))
+            }
+        }
     }
+}
+
+@Composable
+internal fun ShopTabs(tab: Int, onTab: (Int) -> Unit) {
+    SegmentedControl(
+        options = SHOP_TAB_RES.indices.toList(),
+        selected = tab,
+        label = { stringResource(SHOP_TAB_RES[it]) },
+        onSelect = onTab,
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
@@ -408,7 +428,7 @@ private fun InfoTab(shop: Shop, onReport: () -> Unit) {
         shop.address?.let { InfoRow(stringResource(Resources.String.LegacyAddress), it) }
         shop.phone?.let { InfoRow(stringResource(Resources.String.LegacyPhone), it.toFaDigits()) }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onReport, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp)) {
+        OutlinedButton(onClick = onReport, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
             Text(stringResource(Resources.String.LegacyReportViolation), color = MaterialTheme.colorScheme.error)
         }
     }
@@ -428,13 +448,13 @@ private fun InfoRow(label: String, value: String) {
 private fun OfferDialog(submitting: Boolean, onDismiss: () -> Unit, onSubmit: (Double, String?) -> Unit) {
     var amount by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
-    val amountValue = amount.toDoubleOrNull()
+    val amountValue = wholeAmount(amount)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Resources.String.LegacyMakeOffer), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                TextField(value = amount, onValueChange = { amount = it.filter { c -> c.isDigit() } }, placeholder = { Text(stringResource(Resources.String.LegacyOfferAmountPlaceholder)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextField(value = amount, onValueChange = { if (it.all { c -> c.isDigit() }) amount = it }, placeholder = { Text(stringResource(Resources.String.LegacyOfferAmountPlaceholder)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Spacer(Modifier.height(10.dp))
                 TextField(value = message, onValueChange = { message = it }, placeholder = { Text(stringResource(Resources.String.LegacyNoteOptional)) })
             }

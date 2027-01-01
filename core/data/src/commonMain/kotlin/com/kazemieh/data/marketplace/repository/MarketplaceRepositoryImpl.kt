@@ -1,6 +1,7 @@
 package com.kazemieh.data.marketplace.repository
 
 import com.kazemieh.common.AppResult
+import com.kazemieh.domain.marketplace.ShopProfile
 import com.kazemieh.data.marketplace.source.MarketplaceDataSource
 import com.kazemieh.domain.marketplace.City
 import com.kazemieh.domain.marketplace.MarketplaceLocation
@@ -30,6 +31,8 @@ class MarketplaceRepositoryImpl(
         workingHoursJson, about, hasChat, acceptsOffers, emoji, coverStyle,
     )
 
+    override suspend fun updateShopProfile(id: Long, expected: ShopProfile, profile: ShopProfile): AppResult<Shop> = dataSource.updateShopProfile(id, expected, profile)
+
     override suspend fun getMyShops(): AppResult<List<Shop>> = dataSource.getMyShops()
     override suspend fun getShop(id: Long): AppResult<Shop> = dataSource.getShop(id)
 
@@ -49,8 +52,10 @@ class MarketplaceRepositoryImpl(
     override suspend fun createProduct(
         shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?,
         discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?,
+        photo: String?,
+        publicationId: String?,
     ): AppResult<Product> = dataSource.createProduct(
-        shopId, name, description, price, oldPrice, discountPercent, condition, stock, categoryName, emoji, imageUrl,
+        shopId, name, description, price, oldPrice, discountPercent, condition, stock, categoryName, emoji, imageUrl, photo, publicationId,
     )
 
     override suspend fun updateProduct(
@@ -88,6 +93,9 @@ class MarketplaceRepositoryImpl(
     override suspend fun resolveReport(id: Long, status: String): AppResult<com.kazemieh.domain.marketplace.Report> = dataSource.resolveReport(id, status)
     override suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh> =
         dataSource.adminCreateRasteh(label, colorOklch, iconKey, sortOrder)
+
+    override suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh> =
+        dataSource.adminUpdateRasteh(id, label, colorOklch, iconKey, sortOrder)
     override suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int): AppResult<MarketplaceLocation> =
         dataSource.adminCreateLocation(cityId, name, kind, address, floorCount)
     override suspend fun adminMapLocation(rastehId: Long, locationId: Long): AppResult<Unit> = dataSource.adminMapLocation(rastehId, locationId)

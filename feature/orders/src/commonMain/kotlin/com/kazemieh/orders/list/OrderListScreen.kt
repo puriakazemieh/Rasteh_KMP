@@ -93,11 +93,9 @@ fun OrderListScreen(
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (val result = state.ordersState) {
                 is AppResult.Loading -> LoadingCard(Modifier.fillMaxSize())
-                is AppResult.Error -> InfoCard(
-                    title = stringResource(Resources.String.Oops),
-                    subtitle = result.message,
-                    image = Resources.Image.Cat
-                )
+                is AppResult.Error -> com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.OrdersLoadError)) {
+                    viewModel.handleIntent(OrderListIntent.LoadOrders)
+                }
                 is AppResult.Success -> {
                     val orders = result.data
                     if (orders.isEmpty()) {

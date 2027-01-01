@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.SignOutConfirmation
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,13 +95,23 @@ fun ProfileScreen(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val isExpanded = windowSizeClass().isExpanded
 
+    var confirmLogout by remember { mutableStateOf(false) }
+    if (confirmLogout) {
+        SignOutConfirmation(onDismiss = { confirmLogout = false }, onConfirm = { viewModel.handleIntent(ProfileIntent.SignOut) })
+    }
     var showAddressDialog by remember { mutableStateOf(false) }
     var addressToEdit by remember { mutableStateOf<Address?>(null) }
-    var showEditSheet by remember { mutableStateOf(false) }
+    var showEditSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var editError by remember { mutableStateOf<Any?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                ProfileEffect.ProfileSaved -> {
+                    showEditSheet = false
+                    messageBarState.addSuccess(Resources.String.Success)
+                }
+                is ProfileEffect.SaveFailed -> editError = effect.reason
                 is ProfileEffect.ShowSuccess -> {
                     messageBarState.addSuccess(effect.message)
                 }
@@ -168,7 +179,7 @@ fun ProfileScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { showEditSheet = true }
+                                .clickable { editError = null; showEditSheet = true }
                                 .padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -191,7 +202,7 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         InfoField(label = stringResource(Resources.String.ProfPhone), value = profile.phone)
                         Spacer(modifier = Modifier.height(20.dp))
-                        SignOutRow(onClick = { viewModel.handleIntent(ProfileIntent.SignOut) })
+                        SignOutRow(onClick = { confirmLogout = true })
                     }
 
                     // ---- آدرس‌ها ----
@@ -426,13 +437,11 @@ fun ProfileScreen(
                 email = profile.email ?: "",
                 initialPhone = profile.phone ?: "",
                 isSaving = state.isSaving,
+                saveError = editError,
                 onDismiss = { showEditSheet = false },
                 onConfirm = { firstName, lastName, phone ->
-                    viewModel.handleIntent(ProfileIntent.UpdateFirstName(firstName))
-                    viewModel.handleIntent(ProfileIntent.UpdateLastName(lastName))
-                    viewModel.handleIntent(ProfileIntent.UpdatePhoneNumber(phone))
-                    viewModel.handleIntent(ProfileIntent.SaveProfile)
-                    showEditSheet = false
+                    editError = null
+                    viewModel.handleIntent(ProfileIntent.SaveProfile(firstName, lastName, phone))
                 }
             )
         }

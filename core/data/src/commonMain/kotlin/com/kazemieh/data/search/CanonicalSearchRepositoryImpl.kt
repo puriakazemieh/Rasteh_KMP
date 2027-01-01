@@ -53,6 +53,7 @@ class CanonicalSearchRepositoryImpl(
                     },
                     sponsored = item.sponsored,
                     canonicalPath = item.canonicalPath,
+                    legacyShopId = item.legacyShopId,
                 )
             },
             page = response.page,

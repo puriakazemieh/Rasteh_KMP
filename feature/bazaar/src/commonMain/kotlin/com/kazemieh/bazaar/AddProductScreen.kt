@@ -76,12 +76,12 @@ fun AddProductScreen(
                     val enabled = viewModel.canSubmit
                     Box(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                            .background(if (enabled) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.4f))
+                            .background(if (enabled) colors.palette.action else colors.onSurfaceVariant.copy(alpha = 0.4f))
                             .clickable(enabled = enabled) { viewModel.submit() }.padding(vertical = 13.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (state.submitting) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White)
-                        else Text(stringResource(Resources.String.ApSubmit), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = Color.White)
+                        if (state.submitting) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.palette.onAction)
+                        else Text(stringResource(Resources.String.ApSubmit), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.palette.onAction)
                     }
                 }
             }
@@ -95,26 +95,13 @@ fun AddProductScreen(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ردیفِ عکس‌ها (نمایشی — آپلود در فازِ بعد)
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Column(
-                    modifier = Modifier.weight(1f).height(100.dp).clip(RoundedCornerShape(12.dp))
-                        .background(colors.accentSoft)
-                        .border(BorderStroke(1.5.dp, colors.primary.copy(alpha = 0.5f)), RoundedCornerShape(12.dp)),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(Resources.String.ApMainPhoto), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.primary)
-                }
-                repeat(2) {
-                    Box(
-                        modifier = Modifier.width(70.dp).height(100.dp).clip(RoundedCornerShape(12.dp))
-                            .border(BorderStroke(1.5.dp, colors.line), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Default.Add, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
-                }
+            if (state.shops.isNotEmpty()) {
+                com.kazemieh.bazaar.component.SelectField(
+                    stringResource(Resources.String.ChooseOwnShop), state.shops.firstOrNull { it.id == state.shopId },
+                    state.shops, { it.name }, { viewModel.selectShop(it.id) },
+                )
             }
+            ListingPicker(state.photo, viewModel::photo)
 
             FieldLabel(stringResource(Resources.String.VendorProductName))
             FormField(state.title, viewModel::onTitle, stringResource(Resources.String.ApNamePlaceholder))
@@ -223,7 +210,7 @@ private fun SuccessView(modifier: Modifier, onList: () -> Unit) {
         Text(stringResource(Resources.String.ApSuccessBody), fontSize = FontSize.SMALL, color = colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(18.dp))
         Box(
-            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.primary).clickable(onClick = onList).padding(horizontal = 22.dp, vertical = 11.dp),
-        ) { Text(stringResource(Resources.String.ApViewList), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = Color.White) }
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.palette.action).clickable(onClick = onList).padding(horizontal = 22.dp, vertical = 11.dp),
+        ) { Text(stringResource(Resources.String.ApViewList), fontSize = FontSize.SMALL, fontWeight = FontWeight.Bold, color = colors.palette.onAction) }
     }
 }

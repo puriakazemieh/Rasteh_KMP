@@ -21,6 +21,10 @@ interface MarketplaceApi {
     suspend fun getCities(query: String?): List<CityResponse>
 
     suspend fun registerShop(request: CreateShopRequest): ShopResponse
+    suspend fun updateShopProfile(
+        id: Long, request: com.kazemieh.network.marketplace.dto.request.EditShopProfileRequest,
+    ): ShopResponse
+
     suspend fun getMyShops(): List<ShopResponse>
     suspend fun getShop(id: Long): ShopResponse
 
@@ -35,7 +39,7 @@ interface MarketplaceApi {
 
     // مدیریتِ کالا (ونـدور)
     suspend fun getMyShopProducts(shopId: Long): List<ProductResponse>
-    suspend fun createProduct(request: CreateProductRequest): ProductResponse
+    suspend fun createProduct(request: CreateProductRequest, publicationId: String? = null): ProductResponse
     suspend fun updateProduct(id: Long, request: UpdateProductRequest): ProductResponse
     suspend fun deleteProduct(id: Long)
 
@@ -64,6 +68,8 @@ interface MarketplaceApi {
     suspend fun getAdminReports(status: String?): List<com.kazemieh.network.marketplace.dto.response.ReportResponse>
     suspend fun resolveReport(id: Long, status: String): com.kazemieh.network.marketplace.dto.response.ReportResponse
     suspend fun adminCreateRasteh(request: com.kazemieh.network.marketplace.dto.request.CreateRastehRequest): RastehResponse
+
+    suspend fun adminUpdateRasteh(id: Long, request: com.kazemieh.network.marketplace.dto.request.CreateRastehRequest): RastehResponse
     suspend fun adminCreateLocation(request: com.kazemieh.network.marketplace.dto.request.CreateLocationRequest): LocationResponse
     suspend fun adminMapLocation(rastehId: Long, locationId: Long)
     suspend fun approveShop(id: Long): ShopResponse

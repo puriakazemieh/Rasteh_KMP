@@ -26,7 +26,7 @@ fun SafeMeetupSpotsScreen(
     onSelectSpot: (SafeMeetupSpot) -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {

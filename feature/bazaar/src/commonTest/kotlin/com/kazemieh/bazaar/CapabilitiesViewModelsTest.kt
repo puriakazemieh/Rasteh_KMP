@@ -181,6 +181,8 @@ class CapabilitiesViewModelsTest {
         private val orders: List<Order> = emptyList(),
         private val products: List<Product> = emptyList(),
     ) : MarketplaceRepository {
+        override suspend fun updateShopProfile(id: Long, expected: com.kazemieh.domain.marketplace.ShopProfile,
+            profile: com.kazemieh.domain.marketplace.ShopProfile): AppResult<Shop> = error("unused")
         override suspend fun getRastehs() = AppResult.Success(rastehs)
         override suspend fun getLocationsByRasteh(rastehId: Long) = AppResult.Success(locations[rastehId].orEmpty())
         override suspend fun getLocation(id: Long) = error("unused")
@@ -195,7 +197,7 @@ class CapabilitiesViewModelsTest {
         override suspend fun getProduct(id: Long) = error("unused")
         override suspend fun getOtherSellers(id: Long) = error("unused")
         override suspend fun getMyShopProducts(shopId: Long) = error("unused")
-        override suspend fun createProduct(shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?, discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?) = error("unused")
+        override suspend fun createProduct(shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?, discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?, photo: String?, publicationId: String?) = error("unused")
         override suspend fun updateProduct(id: Long, name: String?, description: String?, price: Double?, oldPrice: Double?, discountPercent: Int?, condition: String?, stock: Int?, categoryName: String?, emoji: String?, imageUrl: String?, active: Boolean?) = error("unused")
         override suspend fun deleteProduct(id: Long) = error("unused")
         override suspend fun getReviews(shopId: Long) = error("unused")
@@ -211,6 +213,7 @@ class CapabilitiesViewModelsTest {
         override suspend fun getAdminShops(status: String) = error("unused")
         override suspend fun getAdminReports(status: String?) = error("unused")
         override suspend fun resolveReport(id: Long, status: String) = error("unused")
+        override suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int) = error("unused")
         override suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int) = error("unused")
         override suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int) = error("unused")
         override suspend fun adminMapLocation(rastehId: Long, locationId: Long) = error("unused")
@@ -225,6 +228,11 @@ class CapabilitiesViewModelsTest {
         override suspend fun startConversation(shopId: Long): AppResult<Conversation> = error("unused")
         override suspend fun getConversations(): AppResult<List<Conversation>> = AppResult.Success(conversations)
         override suspend fun getMessages(conversationId: Long): AppResult<List<Message>> = error("unused")
+        override suspend fun startProductConversation(shopId: Long, productId: Long): AppResult<Conversation> = error("unused")
+        override suspend fun getConversation(id: Long): AppResult<Conversation> = error("unused")
+        override suspend fun getLatestMessages(id: Long, page: Int): AppResult<List<Message>> = error("unused")
+        override suspend fun getPhoto(id: Long, messageId: Long): AppResult<String> = error("unused")
+        override suspend fun sendPhoto(id: Long, body: String, photo: String, requestId: String): AppResult<Message> = error("unused")
         override suspend fun sendMessage(conversationId: Long, body: String): AppResult<Message> = error("unused")
         override suspend fun createOffer(shopId: Long, productId: Long?, amount: Double, message: String?): AppResult<Offer> = error("unused")
         override suspend fun getMyOffers(): AppResult<List<Offer>> = error("unused")

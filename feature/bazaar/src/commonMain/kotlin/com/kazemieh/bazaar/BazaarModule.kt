@@ -4,15 +4,24 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val bazaarModule = module {
+    viewModel { VisualSearchViewModel(get(), get()) }
+    viewModel { ExchangeViewModel(get()) }
+    viewModel { AccountBenefitsViewModel(get(), get(), get()) }
+    viewModel { StorefrontQrViewModel(get()) }
+    viewModel { CityCatalogViewModel(get()) }
+    viewModel { AccountHistoryViewModel(get(), get(), get()) }
+    viewModel { ListingOptionsViewModel(get()) }
+    viewModel { PriceHistoryViewModel(get(), get()) }
     viewModel { RastehHomeViewModel(repository = get(), interaction = get(), recentlyViewed = get()) }
-    viewModel { BecomeVendorViewModel(repository = get()) }
+    viewModel { BecomeVendorViewModel(repository = get(), management = get()) }
+    viewModel { StoreAccessViewModel(get(), get()) }
     viewModel { AdminShopsViewModel(repository = get()) }
     viewModel { RastehSearchViewModel(repository = get()) }
     viewModel { ShopDetailViewModel(repository = get(), interaction = get()) }
-    viewModel { ChatThreadViewModel(interaction = get(), profileRepository = get()) }
-    viewModel { ChatListViewModel(interaction = get()) }
+    viewModel { ChatThreadViewModel(market = get(), interaction = get(), profileRepository = get(), safety = get(), trust = get()) }
+    viewModel { ChatListViewModel(interaction = get(), profile = get()) }
     viewModel { BookmarksViewModel(interaction = get()) }
-    viewModel { SearchViewModel(repository = get(), canonicalSearchRepository = get()) }
+    viewModel { SearchViewModel(repository = get(), canonicalSearchRepository = get(), discovery = get()) }
     viewModel { TrustActivityViewModel(trustRepository = get()) }
     viewModel { VendorWorkspaceViewModel(workspaceRepository = get()) }
     viewModel { MyOrdersViewModel(repository = get()) }
@@ -32,8 +41,8 @@ val bazaarModule = module {
     viewModel { ParkingViewModel(repository = get()) }
     viewModel { LiveViewModel(repository = get()) }
     viewModel { EscrowViewModel(repository = get()) }
-    viewModel { ProductDetailViewModel(repository = get(), interaction = get(), recentlyViewed = get()) }
-    viewModel { CompareViewModel(repository = get()) }
+    viewModel { ProductDetailViewModel(cart = get(), repository = get(), interaction = get(), recentlyViewed = get()) }
+    viewModel { CompareViewModel(repository = get(), features = get()) }
     viewModel { VendorPanelViewModel(repository = get(), interaction = get(), advanced = get()) }
     viewModel { AdminManageViewModel(repository = get()) }
     viewModel { AddProductViewModel(repository = get()) }

@@ -19,6 +19,8 @@ data class AdminManageState(
     val rastehs: AppResult<List<Rasteh>> = AppResult.Loading,
     val cities: List<City> = emptyList(),
     val reports: AppResult<List<Report>> = AppResult.Loading,
+    val marketSaved: Int = 0,
+    val locationSaved: Int = 0,
     val busy: Boolean = false,
     val message: String? = null,
 )
@@ -33,8 +35,11 @@ class AdminManageViewModel(
 
     fun onTab(tab: Int) = _state.update { it.copy(tab = tab) }
 
-    private fun loadRefs() {
-        viewModelScope.launch { _state.update { it.copy(rastehs = repository.getRastehs()) } }
+    fun loadRefs() {
+        viewModelScope.launch {
+            val result = repository.getRastehs()
+            _state.update { it.copy(rastehs = result) }
+        }
         viewModelScope.launch {
             when (val c = repository.getCities(null)) {
                 is AppResult.Success -> _state.update { it.copy(cities = c.data) }
@@ -43,36 +48,51 @@ class AdminManageViewModel(
         }
     }
 
-    private fun loadReports() {
-        viewModelScope.launch { _state.update { it.copy(reports = repository.getAdminReports(null)) } }
+    fun loadReports() {
+        viewModelScope.launch {
+            val result = repository.getAdminReports(null)
+            _state.update { it.copy(reports = result) }
+        }
     }
 
-    fun createRasteh(label: String) {
+    fun saveMarket(id: Long?, label: String) {
         if (label.isBlank() || _state.value.busy) return
+        val current = (state.value.rastehs as? AppResult.Success)?.data?.find { it.id == id }
+        if (id != null && current == null) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            when (repository.adminCreateRasteh(label.trim(), null, null, 0)) {
-                is AppResult.Success -> { _state.update { it.copy(busy = false, message = getString(Resources.String.VmRastehAdded)) }; _state.update { it.copy(rastehs = repository.getRastehs()) } }
-                else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmRastehAddFailed)) }
-            }
+            val result = if (current == null) repository.adminCreateRasteh(label.trim(), null, null, 0)
+                else repository.adminUpdateRasteh(current.id, label.trim(), current.colorOklch, current.iconKey, current.sortOrder)
+            val success = result is AppResult.Success
+            val message = getString(when {
+                !success -> Resources.String.MarketSaveFailed
+                current == null -> Resources.String.VmRastehAdded
+                else -> Resources.String.MarketUpdated
+            })
+            _state.update { it.copy(busy = false, message = message, marketSaved = it.marketSaved + if (success) 1 else 0) }
+            if (success) loadRefs()
         }
     }
 
     fun createLocation(cityId: Long, name: String, kind: String) {
-        if (name.isBlank() || _state.value.busy) return
+        if (_state.value.cities.none { it.id == cityId } || name.isBlank() || _state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (repository.adminCreateLocation(cityId, name.trim(), kind, null, 1)) {
-                is AppResult.Success -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmLocationAdded)) }
+                is AppResult.Success -> _state.update { it.copy(busy = false, locationSaved = it.locationSaved + 1, message = getString(Resources.String.VmLocationAdded)) }
                 else -> _state.update { it.copy(busy = false, message = getString(Resources.String.VmLocationAddFailed)) }
             }
         }
     }
 
     fun resolveReport(id: Long, status: String) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            repository.resolveReport(id, status)
-            loadReports()
+            val result = repository.resolveReport(id, status)
+            val error = if (result is AppResult.Error) getString(Resources.String.VendorError) else null
+            _state.update { it.copy(busy = false, message = error) }
+            if (result is AppResult.Success) loadReports()
         }
     }
 

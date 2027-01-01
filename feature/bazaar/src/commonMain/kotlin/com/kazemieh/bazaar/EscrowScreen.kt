@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.kazemieh.designsystem.ActionButton
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +30,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,7 +62,31 @@ fun EscrowScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable(state.openedCount) { mutableStateOf("") }
+    var releaseId by remember { mutableStateOf<Long?>(null) }
+    var confirmingHold by remember { mutableStateOf(false) }
+    val held = (state.items as? AppResult.Success)?.data?.firstOrNull { it.id == releaseId && it.status == "HELD" }
+    val pendingAmount = if (confirmingHold) wholeAmount(amount) else held?.amount
+    if (pendingAmount != null) {
+        val dismiss = { confirmingHold = false; releaseId = null }
+        AlertDialog(
+            onDismissRequest = dismiss,
+            title = { Text(stringResource(if (confirmingHold) Resources.String.EscrowHoldCta else Resources.String.EscrowReleaseCta)) },
+            text = {
+                Column {
+                    Text(stringResource(Resources.String.VendorPriceTomanFormat, pendingAmount.toLong().toFaPrice()))
+                    held?.orderId?.let { Text(stringResource(Resources.String.VendorOrderIdFormat, it.toFaDigits())) }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !state.busy, onClick = {
+                    if (confirmingHold) viewModel.open(pendingAmount, null) else held?.let { viewModel.release(it.id) }
+                    dismiss()
+                }) { Text(stringResource(Resources.String.Confirm)) }
+            },
+            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(Resources.String.Cancel)) } },
+        )
+    }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it); viewModel.consumeMessage() } }
 
     Scaffold(
@@ -66,7 +94,7 @@ fun EscrowScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Resources.String.EscrowTitle), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Resources.String.EscrowTitle), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Resources.String.LegacyBack)) }
                 },
@@ -75,25 +103,26 @@ fun EscrowScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 Text(stringResource(Resources.String.EscrowIntro), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextField(
                         value = amount,
-                        onValueChange = { v -> amount = v.filter { it.isDigit() } },
-                        modifier = Modifier.weight(1f),
+                        onValueChange = { v -> if (v.all { it.isDigit() }) amount = v },
+                        enabled = !state.busy,
+                        modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(stringResource(Resources.String.EscrowAmountPlaceholder)) },
                         singleLine = true,
                     )
-                    Button(
-                        onClick = { amount.toDoubleOrNull()?.let { viewModel.open(it, null); amount = "" } },
-                        enabled = !state.busy && amount.toDoubleOrNull() != null,
-                        shape = RoundedCornerShape(10.dp),
+                    ActionButton(
+                        onClick = { confirmingHold = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.busy && wholeAmount(amount) != null,
                     ) { Text(stringResource(Resources.String.EscrowHoldCta)) }
                 }
             }
@@ -103,7 +132,7 @@ fun EscrowScreen(
             }
             when (val e = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(60.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.EscrowLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.EscrowLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (e.data.isEmpty()) item { Text(stringResource(Resources.String.EscrowEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
                     else items(e.data, key = { it.id }) { es ->
@@ -121,7 +150,7 @@ fun EscrowScreen(
                             }
                             if (es.status == "HELD") {
                                 Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { viewModel.release(es.id) }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.EscrowReleaseCta)) }
+                                OutlinedButton(onClick = { releaseId = es.id }, enabled = !state.busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(Resources.String.EscrowReleaseCta)) }
                             }
                         }
                     }

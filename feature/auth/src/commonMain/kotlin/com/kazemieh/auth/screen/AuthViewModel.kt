@@ -82,6 +82,7 @@ class AuthViewModel(
             }
 
             AuthIntent.ResendOtp -> {
+                if (_state.value.resendTimer > 0) return
                 submitSendLoginOtp()
             }
 
@@ -131,8 +132,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = sendLoginOtpUseCase(s.mobile)
 
@@ -154,8 +156,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = loginWithOtpUseCase(s.mobile, s.otp)
 
@@ -184,8 +187,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = loginUseCase(s.email, s.password)
 
@@ -219,8 +223,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = registerUseCase(
                 email = if (s.isOtpMode) null else s.email,
@@ -253,8 +258,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = forgotPasswordUseCase(
                 email = if (s.isOtpMode) null else s.email,
@@ -292,8 +298,9 @@ class AuthViewModel(
             return
         }
 
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
 
             val result = if (s.isOtpMode) {
                 resetPasswordWithOtpUseCase(s.mobile, s.otp, s.newPassword)

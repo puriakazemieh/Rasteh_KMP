@@ -34,17 +34,22 @@ class AdminShopsViewModel(
     }
 
     private fun load() {
+        val status = _state.value.status
+        _state.update { it.copy(shops = AppResult.Loading) }
         viewModelScope.launch {
-            _state.update { it.copy(shops = repository.getAdminShops(_state.value.status)) }
+            val shops = repository.getAdminShops(status)
+            _state.update { if (it.status == status) it.copy(shops = shops) else it }
         }
     }
 
     private fun act(id: Long, action: suspend (Long) -> AppResult<*>) {
+        if (_state.value.actingId != null) return
         _state.update { it.copy(actingId = id) }
         viewModelScope.launch {
-            action(id)
+            val result = action(id)
             _state.update { it.copy(actingId = null) }
-            load()
+            if (result is AppResult.Error) _state.update { it.copy(shops = result) }
+            else load()
         }
     }
 }

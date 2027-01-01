@@ -92,7 +92,7 @@ fun TrustActivityScreen(
 }
 
 @Composable
-private fun ActivityRow(item: ActivityItem) {
+internal fun ActivityRow(item: ActivityItem) {
     val badgeStyle = when (item.kind) {
         "RESERVATION" -> BadgeStyle.InStock
         "REVIEW" -> BadgeStyle.Rating
@@ -102,8 +102,16 @@ private fun ActivityRow(item: ActivityItem) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = FontSize.REGULAR)
+                Column(Modifier.weight(1f)) {
+                    item.shopName?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+                    Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = FontSize.REGULAR)
+                }
                 RastehBadge(text = item.status, style = badgeStyle)
+            }
+            item.reviewText?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            item.merchantReply?.takeIf { it.isNotBlank() }?.let {
+                Text(stringResource(Resources.String.ActivitySellerReply), style = MaterialTheme.typography.labelMedium)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             item.createdAt?.let {
                 Text(text = it, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)

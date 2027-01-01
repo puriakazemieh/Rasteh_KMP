@@ -41,9 +41,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun VendorContent(
+fun VendorContent(
     dash: com.kazemieh.bazaar.ProfileDashboardState,
     shopName: String,
+    onAccess: () -> Unit,
+    onEditShop: () -> Unit,
+    onPayout: () -> Unit,
+    onQr: () -> Unit, onAnalytics: () -> Unit, onWallet: () -> Unit,
     onOrders: () -> Unit, onPanel: () -> Unit, onDeals: () -> Unit, onAddProduct: () -> Unit,
 ) {
     val colors = AppTheme.colors
@@ -63,7 +67,7 @@ internal fun VendorContent(
             val place = listOfNotNull(dash.vendorShop?.floor, dash.vendorShop?.locationName).joinToString(" · ")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (rating > 0) {
-                    Icon(Icons.Filled.Star, null, tint = Color(0xFFF2A100), modifier = Modifier.size(13.dp))
+                    Icon(Icons.Filled.Star, null, tint = colors.palette.rating, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(3.dp))
                     Text(rating.toString().toFaDigits(), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
                     if (place.isNotBlank()) Text(" · ", fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
@@ -76,7 +80,7 @@ internal fun VendorContent(
         }
     }
     Spacer(Modifier.height(12.dp))
-    StatRow(
+    if (dash.vendorReady) StatRow(
         StatData(dash.vendorOrderCount, stringResource(Resources.String.VendorTabOrders)),
         StatData(dash.myProducts.size, stringResource(Resources.String.MoreMyProducts)),
         StatData(dash.myProducts.count { !it.active }, stringResource(Resources.String.MoreInactive)),
@@ -87,9 +91,12 @@ internal fun VendorContent(
         ActionTileData(Resources.Icon.Categories, stringResource(Resources.String.MoreManageProducts), onPanel),
         ActionTileData(Resources.Icon.Plus, stringResource(Resources.String.VendorAddProduct), onAddProduct),
         ActionTileData(Resources.Icon.Dollar, stringResource(Resources.String.MoreFollowerDiscount), onDeals),
-        ActionTileData(Resources.Icon.Clock, stringResource(Resources.String.MoreStatsPerf), onPanel),
-        ActionTileData(Resources.Icon.Edit, stringResource(Resources.String.MoreEditShop), onPanel),
-        ActionTileData(Resources.Icon.MapPin, stringResource(Resources.String.MoreShopQr), onPanel),
+        ActionTileData(Resources.Icon.Clock, stringResource(Resources.String.MoreStatsPerf), onAnalytics),
+        ActionTileData(Resources.Icon.Dollar, stringResource(Resources.String.MoreWalletLoyalty), onWallet),
+        ActionTileData(Resources.Icon.Person, stringResource(Resources.String.ShopMembers), onAccess),
+        ActionTileData(Resources.Icon.Edit, stringResource(Resources.String.MoreEditShop), onEditShop),
+        ActionTileData(Resources.Icon.Dollar, stringResource(Resources.String.ExchangePayout), onPayout),
+        ActionTileData(Resources.Icon.MapPin, stringResource(Resources.String.MoreShopQr), onQr),
         columns = 3,
         centered = true,
     )
@@ -114,8 +121,11 @@ internal fun VendorContent(
 }
 
 @Composable
-internal fun AdminContent(
+fun AdminContent(
     dash: com.kazemieh.bazaar.ProfileDashboardState,
+    onAccess: () -> Unit,
+    onGrant: (() -> Unit)?,
+    onModerate: () -> Unit,
     onApprove: (Long) -> Unit, onReject: (Long) -> Unit,
     onApproveNav: () -> Unit, onManage: () -> Unit, onPanel: () -> Unit,
 ) {
@@ -129,11 +139,11 @@ internal fun AdminContent(
             Text(stringResource(Resources.String.MoreAdminWelcome), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, color = colors.onSurfaceVariant)
         }
         Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.onSurface).padding(horizontal = 10.dp, vertical = 5.dp)) {
-            Text(stringResource(Resources.String.MoreAdminSuperBadge), fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = colors.surface)
+            Text(stringResource(Resources.String.AdminPanel), fontFamily = AppFont(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = colors.surface)
         }
     }
     Spacer(Modifier.height(12.dp))
-    StatRow(
+    if (dash.adminReady) StatRow(
         StatData(dash.activeShopCount, stringResource(Resources.String.MoreAdminActiveShops)),
         StatData(dash.openReportCount, stringResource(Resources.String.MoreAdminOpenReports)),
         StatData(dash.pendingShops.size, stringResource(Resources.String.MoreAdminPendingApproval)),
@@ -151,10 +161,14 @@ internal fun AdminContent(
             subtitleColor = colors.sale,
         ),
         ActionTileData(Resources.Icon.Plus, stringResource(Resources.String.MoreAdminQuickAddShop), onManage),
-        ActionTileData(Resources.Icon.Person, stringResource(Resources.String.MoreAdminSupervisors), onManage),
+        ActionTileData(Resources.Icon.Checkmark, stringResource(Resources.String.ExchangeModeration), onModerate),
+        ActionTileData(Resources.Icon.Person, stringResource(Resources.String.ShopAccess), onAccess),
         columns = 2,
         centered = false,
     )
+    if (onGrant != null) MenuGroup {
+        MenuRow(Resources.Icon.Dollar, stringResource(Resources.String.ExchangeManageLimit), onGrant)
+    }
     if (dash.pendingShops.isNotEmpty()) {
         Spacer(Modifier.height(16.dp))
         Text(stringResource(Resources.String.MoreAdminPendingApproval), fontFamily = AppFont(), fontSize = FontSize.EXTRA_REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
@@ -232,7 +246,9 @@ internal fun MenuRow(icon: DrawableResource, title: String, onClick: () -> Unit)
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), null, tint = colors.primary, modifier = Modifier.size(21.dp))
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(colors.accentSoft), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, tint = colors.primary, modifier = Modifier.size(21.dp))
+        }
         Spacer(Modifier.width(14.dp))
         Text(title, modifier = Modifier.weight(1f), fontFamily = AppFont(), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Medium, color = colors.onSurface)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -242,7 +258,7 @@ internal fun MenuRow(icon: DrawableResource, title: String, onClick: () -> Unit)
 internal data class ActionTileData(
     val icon: DrawableResource,
     val label: String,
-    val onClick: () -> Unit,
+    val onClick: (() -> Unit)?,
     val subtitle: String? = null,
     val subtitleColor: Color? = null,
 )
@@ -264,7 +280,7 @@ internal fun ActionTile(t: ActionTileData, centered: Boolean) {
     val colors = AppTheme.colors
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surface)
-            .border(1.dp, colors.line, RoundedCornerShape(14.dp)).clickable(onClick = t.onClick).padding(14.dp),
+            .border(1.dp, colors.line, RoundedCornerShape(14.dp)).clickable(enabled = t.onClick != null) { t.onClick?.invoke() }.padding(14.dp),
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -272,7 +288,7 @@ internal fun ActionTile(t: ActionTileData, centered: Boolean) {
             Icon(painterResource(t.icon), null, tint = colors.primary, modifier = Modifier.size(19.dp))
         }
         Text(
-            t.label, fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Medium, color = colors.onSurface,
+            t.label, fontFamily = AppFont(), fontSize = FontSize.SMALL, fontWeight = FontWeight.Medium, color = if (t.onClick == null) colors.onSurfaceVariant else colors.onSurface,
             textAlign = if (centered) TextAlign.Center else TextAlign.Start, maxLines = 2,
         )
         if (t.subtitle != null) {

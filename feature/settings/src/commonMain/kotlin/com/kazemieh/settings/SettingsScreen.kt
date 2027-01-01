@@ -1,5 +1,26 @@
 package com.kazemieh.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.kazemieh.common.AppResult
+import com.kazemieh.designsystem.AppTheme
+import com.kazemieh.designsystem.ActionButton
+import com.kazemieh.designsystem.SignOutConfirmation
+import org.jetbrains.compose.resources.DrawableResource
+import org.koin.compose.koinInject
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -23,6 +44,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.widthIn
+import com.kazemieh.designsystem.SegmentedControl
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,14 +70,70 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    loggedIn: Boolean,
+    openAccount: () -> Unit,
+    notifications: () -> Unit,
+    support: () -> Unit,
+    signedOut: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
     navigateBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val profile = koinInject<com.kazemieh.domain.profile.GetProfileUseCase>()
+    val signOut = koinInject<com.kazemieh.domain.auth.SignOutUseCase>()
+    val scope = rememberCoroutineScope()
+    var account by remember(loggedIn) { mutableStateOf(SettingsAccount(loggedIn)) }
+    LaunchedEffect(loggedIn) {
+        if (loggedIn) (profile() as? AppResult.Success)?.data?.let { p ->
+            val name = p.fullName?.takeIf { it.isNotBlank() } ?: listOfNotNull(p.firstName, p.lastName).joinToString(" ")
+            account = account.copy(name = name, phone = p.mobile ?: p.phone.orEmpty())
+        }
+    }
+    SettingsContent(navigateBack, state, viewModel::handleIntent, account, openAccount, notifications, support) {
+        if (!account.busy && loggedIn) {
+            account = account.copy(busy = true, failed = false)
+            scope.launch {
+                if (signOut() is AppResult.Success) signedOut()
+                else account = account.copy(busy = false, failed = true)
+            }
+        }
+    }
+}
+
+data class SettingsAccount(
+    val loggedIn: Boolean, val name: String = "", val phone: String = "",
+    val busy: Boolean = false, val failed: Boolean = false,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsContent(
+    navigateBack: () -> Unit,
+    state: SettingsState,
+    onIntent: (SettingsIntent) -> Unit,
+    account: SettingsAccount,
+    openAccount: () -> Unit,
+    notifications: () -> Unit,
+    support: () -> Unit,
+    signOut: () -> Unit,
+) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
+    var confirm by remember(account.loggedIn) { mutableStateOf(false) }
+    if (confirm) SignOutConfirmation({ confirm = false }, signOut)
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (account.loggedIn) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (account.failed) Text(stringResource(Resources.String.UnknownError), color = MaterialTheme.colorScheme.error)
+                    ActionButton({ confirm = true }, Modifier.widthIn(max = 564.dp).fillMaxWidth(), !account.busy) {
+                        Text(stringResource(Resources.String.MoreLogout))
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -60,7 +141,7 @@ fun SettingsScreen(
                         text = stringResource(Resources.String.Settings),
                         fontFamily = AppFont(),
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = FontSize.LARGE
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
@@ -83,73 +164,64 @@ fun SettingsScreen(
     ) { padding ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
+                .widthIn(max = 600.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 12.dp)
         ) {
-            Text(
-                text = stringResource(Resources.String.Language),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = AppFont(),
-                color = MaterialTheme.colorScheme.onSurface
+            SettingsLink(account.name.ifBlank {
+                stringResource(if (account.loggedIn) Resources.String.MyProfile else Resources.String.Login)
+            }, Resources.Icon.Person, openAccount, account.phone, highlighted = true)
+            Spacer(Modifier.height(8.dp))
+            SegmentedControl(
+                options = AppThemeMode.entries,
+                selected = state.themeMode,
+                label = { stringResource(it.toResource()) },
+                onSelect = { onIntent(SettingsIntent.SelectThemeMode(it)) },
+                filled = true,
             )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(Radius.md)
-            ) {
-                Column {
-                    AppLanguage.entries.forEachIndexed { index, language ->
-                        SettingsItem(
-                            label = language.label,
-                            isSelected = state.language == language,
-                            onSelect = { viewModel.handleIntent(SettingsIntent.SelectLanguage(language)) }
-                        )
-                        if (index < AppLanguage.entries.size - 1) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(Resources.String.MoreAccountSettings), style = MaterialTheme.typography.titleMedium)
+            if (account.loggedIn) {
+                SettingsLink(stringResource(Resources.String.ProfTabInfo), Resources.Icon.Person, openAccount,
+                    stringResource(Resources.String.UpdateProfile))
+                SettingsLink(stringResource(Resources.String.NotifTitle), null, notifications,
+                    vector = Icons.Outlined.Notifications)
+            }
+            var languageOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            SettingsLink(stringResource(Resources.String.Language), null, { languageOpen = !languageOpen },
+                state.language.label, vector = Icons.Outlined.Language)
+            if (languageOpen) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(Radius.md)
+                ) {
+                    Column {
+                        AppLanguage.entries.forEachIndexed { index, language ->
+                            SettingsItem(
+                                label = language.label,
+                                isSelected = state.language == language,
+                                onSelect = {
+                                    languageOpen = false
+                                    onIntent(SettingsIntent.SelectLanguage(language))
+                                }
                             )
+                            if (index < AppLanguage.entries.size - 1) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                )
+                            }
                         }
                     }
                 }
+
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(Resources.String.Theme),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = AppFont(),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(Radius.md)
-            ) {
-                Column {
-                    AppThemeMode.entries.forEachIndexed { index, mode ->
-                        SettingsItem(
-                            label = stringResource(mode.toResource()),
-                            isSelected = state.themeMode == mode,
-                            onSelect = { viewModel.handleIntent(SettingsIntent.SelectThemeMode(mode)) }
-                        )
-                        if (index < AppThemeMode.entries.size - 1) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                            )
-                        }
-                    }
-                }
-            }
+            SettingsLink(stringResource(Resources.String.MoreSupport), null, support,
+                installedVersion()?.let { "Rasteh · $it" }.orEmpty(), vector = Icons.Outlined.HelpOutline)
         }
     }
 }
@@ -187,3 +259,26 @@ fun SettingsItem(
         )
     }
 }
+
+
+@Composable
+private fun SettingsLink(title: String, icon: DrawableResource?, open: () -> Unit, subtitle: String = "", highlighted: Boolean = false, vector: ImageVector? = null) {
+    val isRtlDirection = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val palette = AppTheme.colors.palette
+    Row(Modifier.fillMaxWidth().background(if (highlighted) palette.light else palette.canvas, RoundedCornerShape(16.dp))
+        .clickable(onClick = open).padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val badge = Modifier.size(44.dp).background(palette.light, RoundedCornerShape(14.dp)).padding(11.dp)
+        if (vector != null) Icon(vector, null, badge, tint = palette.brand)
+        else Icon(painterResource(requireNotNull(icon)), null, badge, tint = palette.brand)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (subtitle.isNotBlank()) Text("\u2066$subtitle\u2069", style = MaterialTheme.typography.bodySmall, color = palette.muted)
+        }
+        if (!highlighted) Icon(painterResource(Resources.Icon.BackArrow), null,
+            Modifier.size(16.dp).graphicsLayer { rotationY = if (isRtlDirection) 0f else 180f }, tint = palette.muted)
+    }
+}
+
+@Composable
+internal expect fun installedVersion(): String?

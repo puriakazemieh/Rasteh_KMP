@@ -101,7 +101,7 @@ class ProfileViewModel(
             is ProfileIntent.UpdatePostalCode -> updatePostalCode(intent.value)
             is ProfileIntent.UpdateAddress -> {} // This was for profile address, now we have a list
             is ProfileIntent.UpdatePhoneNumber -> updatePhoneNumber(intent.value)
-            is ProfileIntent.SaveProfile -> saveProfile()
+            is ProfileIntent.SaveProfile -> saveProfile(intent)
             
             is ProfileIntent.LoadAddresses -> loadAddresses()
             is ProfileIntent.AddAddress -> addAddress(intent)
@@ -408,25 +408,29 @@ class ProfileViewModel(
         }
     }
 
-    private fun saveProfile() {
-        val profile = _state.value.profile ?: return
+    private fun saveProfile(intent: ProfileIntent.SaveProfile) {
+        val current = _state.value
+        if (current.isSaving) return
+        val draft = current.profile?.copy(
+            firstName = intent.firstName,
+            lastName = intent.lastName,
+            phone = intent.phone,
+        ) ?: return
 
+        _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
-
-            when (val result = updateProfileUseCase(profile)) {
-                is AppResult.Success -> {
-                    _effect.send(ProfileEffect.ShowSuccess(Resources.String.Success))
+            try {
+                when (val result = updateProfileUseCase(draft)) {
+                    is AppResult.Success -> {
+                        _state.update { it.copy(profile = result.data, isFormValid = validateProfileUseCase(result.data)) }
+                        _effect.send(ProfileEffect.ProfileSaved)
+                    }
+                    is AppResult.Error -> _effect.send(ProfileEffect.SaveFailed(result.message))
+                    AppResult.Loading -> _effect.send(ProfileEffect.SaveFailed(Resources.String.UnknownError))
                 }
-
-                is AppResult.Error -> {
-                    _effect.send(ProfileEffect.ShowError(result.message))
-                }
-
-                is AppResult.Loading -> {}
+            } finally {
+                _state.update { it.copy(isSaving = false) }
             }
-
-            _state.update { it.copy(isSaving = false) }
         }
     }
 }
@@ -441,7 +445,7 @@ sealed interface ProfileIntent {
     data class UpdatePostalCode(val value: Int?) : ProfileIntent
     data class UpdateAddress(val value: String) : ProfileIntent
     data class UpdatePhoneNumber(val value: String) : ProfileIntent
-    data object SaveProfile : ProfileIntent
+    data class SaveProfile(val firstName: String, val lastName: String, val phone: String) : ProfileIntent
 
     data object LoadAddresses : ProfileIntent
     data class AddAddress(
@@ -490,6 +494,8 @@ data class ProfileState(
 )
 
 sealed class ProfileEffect {
+    data object ProfileSaved : ProfileEffect()
+    data class SaveFailed(val reason: Any) : ProfileEffect()
     data class ShowError(val message: Any) : ProfileEffect()
     data class ShowSuccess(val message: Any) : ProfileEffect()
     data object SignedOut : ProfileEffect()

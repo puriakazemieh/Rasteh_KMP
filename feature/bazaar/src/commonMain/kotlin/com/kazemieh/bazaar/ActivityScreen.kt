@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -63,12 +64,12 @@ fun ActivityScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (val a = state.items) {
                 is AppResult.Loading -> item { Box(Modifier.fillMaxWidth().height(120.dp), Alignment.Center) { CircularProgressIndicator() } }
-                is AppResult.Error -> item { Text(stringResource(Resources.String.ActLoadError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.SMALL) }
+                is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.ActLoadError)) { viewModel.load() } }
                 is AppResult.Success -> {
                     if (a.data.isEmpty()) {
                         item { Text(stringResource(Resources.String.ActEmpty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.SMALL) }
@@ -87,10 +88,10 @@ fun ActivityScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(act.title, fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 act.subtitle?.takeIf { it.isNotBlank() }?.let {
-                                    Text(stringResource(Resources.String.ActSubtitleTomanFormat, it.toFaDigits()), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(if (it.toLongOrNull() != null && act.type == "ORDER") money(it.toLong()) else it.toFaDigits(), fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 act.createdAt?.takeIf { it.isNotBlank() }?.let {
-                                    Text(it.take(10).toFaDigits(), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(numericRun(it.take(10)), fontSize = FontSize.EXTRA_SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }

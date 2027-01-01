@@ -18,6 +18,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,6 +51,18 @@ fun LoginScreen(
     onNavigateBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    LoginContent(onNavigateRegister, onNavigateForgot, onNavigateBack, state, viewModel.effect, viewModel::handleIntent)
+}
+
+@Composable
+fun LoginContent(
+    onNavigateRegister: () -> Unit,
+    onNavigateForgot: () -> Unit,
+    onNavigateBack: () -> Unit,
+    state: AuthState,
+    effects: kotlinx.coroutines.flow.Flow<AuthEffect>,
+    onIntent: (AuthIntent) -> Unit,
+) {
     val messageBarState = rememberMessageBarState()
     
     val emailHint = stringResource(Resources.String.EmailHint)
@@ -54,7 +70,7 @@ fun LoginScreen(
     val otpHint = stringResource(Resources.String.EnterOtpCode)
 
     LaunchedEffect(Unit) {
-        viewModel.effect.collectLatest { effect ->
+        effects.collectLatest { effect ->
             when (effect) {
                 is AuthEffect.NavigateBack -> onNavigateBack()
                 is AuthEffect.NavigateToHome -> {} // Handle if needed
@@ -85,7 +101,7 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(24.dp),
+                .imePadding().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -95,11 +111,11 @@ fun LoginScreen(
 
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
+                    .widthIn(max = 520.dp).fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, AppTheme.colors.line, RoundedCornerShape(22.dp))
-                    .padding(24.dp)
+                    .border(1.dp, AppTheme.colors.line, RoundedCornerShape(16.dp))
+                    .padding(14.dp)
             ) {
 
             if (state.isOtpMode) {
@@ -107,7 +123,7 @@ fun LoginScreen(
                     AuthTextField(
                         value = state.mobile,
                         onValueChange = {
-                            viewModel.handleIntent(AuthIntent.OnMobileChange(it))
+                            onIntent(AuthIntent.OnMobileChange(it))
                         },
                         hint = mobileHint
                     )
@@ -124,7 +140,7 @@ fun LoginScreen(
                     AuthTextField(
                         value = state.otp,
                         onValueChange = {
-                            viewModel.handleIntent(AuthIntent.OnOtpChange(it))
+                            onIntent(AuthIntent.OnOtpChange(it))
                         },
                         hint = otpHint
                     )
@@ -139,7 +155,7 @@ fun LoginScreen(
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     } else {
-                        TextButton(onClick = { viewModel.handleIntent(AuthIntent.ResendOtp) }) {
+                        TextButton(enabled = !state.isLoading, onClick = { onIntent(AuthIntent.ResendOtp) }) {
                             Text(stringResource(Resources.String.ResendOtp))
                         }
                     }
@@ -148,7 +164,7 @@ fun LoginScreen(
                 AuthTextField(
                     value = state.email,
                     onValueChange = {
-                        viewModel.handleIntent(AuthIntent.OnEmailChange(it))
+                        onIntent(AuthIntent.OnEmailChange(it))
                     },
                     hint = emailHint
                 )
@@ -162,7 +178,7 @@ fun LoginScreen(
                 AuthTextField(
                     value = state.password,
                     onValueChange = {
-                        viewModel.handleIntent(AuthIntent.OnPasswordChange(it))
+                        onIntent(AuthIntent.OnPasswordChange(it))
                     },
                     hint = stringResource(Resources.String.PasswordHint),
                     isPassword = true
@@ -176,15 +192,16 @@ fun LoginScreen(
             Spacer(Modifier.height(24.dp))
 
             AuthButton(
-                if (state.isOtpMode && !state.otpSent) stringResource(Resources.String.SendResetLink)
-                else stringResource(Resources.String.Login)
+                if (state.isOtpMode && !state.otpSent) stringResource(Resources.String.SendLoginCode)
+                else stringResource(Resources.String.Login),
+                enabled = !state.isLoading,
             ) {
-                viewModel.handleIntent(AuthIntent.SubmitLogin)
+                onIntent(AuthIntent.SubmitLogin)
             }
 
             Spacer(Modifier.height(16.dp))
 
-            TextButton(onClick = { viewModel.handleIntent(AuthIntent.ToggleAuthMode) }) {
+            TextButton(onClick = { onIntent(AuthIntent.ToggleAuthMode) }) {
                 Text(
                     if (state.isOtpMode) stringResource(Resources.String.LoginWithPassword)
                     else stringResource(Resources.String.LoginWithOtp)
@@ -218,12 +235,12 @@ private fun AuthBrandHeader() {
             modifier = Modifier
                 .size(64.dp)
                 .clip(RoundedCornerShape(19.dp))
-                .background(colors.primary),
+                .background(colors.palette.action),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(Resources.String.MainBrandMonogram),
-                color = Color.White,
+                color = colors.palette.onAction,
                 fontSize = FontSize.LARGE,
                 fontWeight = FontWeight.ExtraBold
             )

@@ -39,10 +39,21 @@ fun OrderTrackingScreen(
 ) {
     val viewModel = koinViewModel<OrderTrackingViewModel>()
     val state by viewModel.state.collectAsState()
+    OrderTrackingContent(orderId, navigateBack, state, viewModel::handleIntent)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OrderTrackingContent(
+    orderId: Long,
+    navigateBack: () -> Unit,
+    state: OrderTrackingState,
+    onIntent: (OrderTrackingIntent) -> Unit,
+) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     LaunchedEffect(orderId) {
-        viewModel.handleIntent(OrderTrackingIntent.LoadTracking(orderId))
+        onIntent(OrderTrackingIntent.LoadTracking(orderId))
     }
 
     Scaffold(
@@ -78,11 +89,9 @@ fun OrderTrackingScreen(
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (val result = state.trackingState) {
                 is AppResult.Loading -> LoadingCard(Modifier.fillMaxSize())
-                is AppResult.Error -> InfoCard(
-                    title = stringResource(Resources.String.Oops),
-                    subtitle = result.message,
-                    image = Resources.Image.Cat
-                )
+                is AppResult.Error -> com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.OrdersLoadError)) {
+                    onIntent(OrderTrackingIntent.LoadTracking(orderId))
+                }
                 is AppResult.Success -> {
                     val tracking = result.data
                     val isCancelled = tracking.status.uppercase() == "CANCELLED"
@@ -170,7 +179,7 @@ private fun StatusTimeline(currentStatus: String, orderedAt: String, shippedAt: 
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(if (done) colors.primary else colors.surfaceVariant),
+                            .background(if (done) colors.ok else colors.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
                         if (done) {
@@ -187,7 +196,7 @@ private fun StatusTimeline(currentStatus: String, orderedAt: String, shippedAt: 
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(34.dp)
-                                .background(if (currentIndex > i) colors.primary else colors.line)
+                                .background(if (currentIndex > i) colors.ok else colors.line)
                         )
                     }
                 }

@@ -74,8 +74,9 @@ class WalletViewModel(
     }
 
     private fun topUp(amount: Double) {
+        if (_state.value.isTopUpLoading || _state.value.isWithdrawLoading || !amount.isFinite() || amount <= 0) return
+        _state.update { it.copy(isTopUpLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isTopUpLoading = true) }
             val result = topUpWalletUseCase(amount)
             _state.update { it.copy(isTopUpLoading = false) }
             
@@ -92,8 +93,9 @@ class WalletViewModel(
     }
 
     private fun withdraw(amount: Double, iban: String) {
+        if (_state.value.isTopUpLoading || _state.value.isWithdrawLoading || !amount.isFinite() || amount <= 0) return
+        _state.update { it.copy(isWithdrawLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isWithdrawLoading = true) }
             val result = withdrawWalletUseCase(amount, iban)
             _state.update { it.copy(isWithdrawLoading = false) }
 

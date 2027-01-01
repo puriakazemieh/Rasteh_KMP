@@ -15,6 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.kazemieh.designsystem.ActionButton
+import com.kazemieh.designsystem.AppTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,7 +66,7 @@ fun StoryDetailScreen(
 }
 
 @Composable
-private fun StoryDetailContent(
+fun StoryDetailContent(
     stories: List<Story>,
     initialIndex: Int,
     onClose: () -> Unit,
@@ -73,7 +75,11 @@ private fun StoryDetailContent(
     onCategoryClick: (Long) -> Unit,
     onBlogClick: (String) -> Unit
 ) {
-    val pagerState = rememberPagerState(initialPage = initialIndex) { stories.size }
+    if (stories.isEmpty()) {
+        LaunchedEffect(Unit) { onClose() }
+        return
+    }
+    val pagerState = rememberPagerState(initialPage = initialIndex.coerceIn(stories.indices)) { stories.size }
     val coroutineScope = rememberCoroutineScope()
     var isGlobalPaused by remember { mutableStateOf(false) }
     var isMuted by remember { mutableStateOf(false) }
@@ -112,7 +118,9 @@ private fun StoryDetailContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 40.dp)
+                .background(Brush.verticalGradient(listOf(AppTheme.colors.palette.scrim, Color.Transparent)))
+                .statusBarsPadding()
+                .padding(top = 12.dp)
         ) {
             // Progress Bars
             Row(
@@ -141,14 +149,14 @@ private fun StoryDetailContent(
                 IconButton(onClick = { isMuted = !isMuted }) {
                     Icon(
                         imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = "Mute/Unmute",
+                        contentDescription = stringResource(if (isMuted) Resources.String.StoryPlayAudio else Resources.String.StoryMuteAudio),
                         tint = Color.White
                     )
                 }
                 IconButton(onClick = onClose) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(Resources.String.CloseDesc),
                         tint = Color.White
                     )
                 }
@@ -247,7 +255,7 @@ fun StoryItemDisplay(
                 .fillMaxWidth()
                 .height(240.dp)
                 .background(
-                    Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC0B0E18)))
+                    Brush.verticalGradient(listOf(Color.Transparent, AppTheme.colors.palette.scrim.copy(alpha = 0.84f)))
                 )
         )
 
@@ -255,7 +263,7 @@ fun StoryItemDisplay(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 64.dp)
+                .navigationBarsPadding().padding(bottom = 24.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -296,12 +304,8 @@ private fun StoryCtaButton(
     text: String,
     onClick: () -> Unit
 ) {
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(999.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color.White)
-    ) {
-        Text(text, color = Color(0xFF192038))
+    ActionButton(onClick = onClick, modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(text)
     }
 }
 

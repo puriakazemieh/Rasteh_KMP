@@ -30,5 +30,6 @@ data class AdminWithdrawal(
     val iban: String,
     val status: String,
     val adminNote: String?,
-    val createdAt: String
+    val createdAt: String,
+    val settlementOrderIds: List<Long> = emptyList()
 )

@@ -29,6 +29,7 @@ data class ShopFollow(
     val shopLocationId: String,
     val notifyPriceDrop: Boolean = true,
     val notifyRestock: Boolean = true,
+    val shopName: String? = null,
 )
 
 data class ReservationCreated(
@@ -48,16 +49,20 @@ data class ActivityItem(
     val title: String,
     val shopLocationId: String? = null,
     val createdAt: String? = null,
+    val reviewText: String? = null,
+    val merchantReply: String? = null,
+    val shopName: String? = null,
 )
 
 interface TrustRepository {
     suspend fun saveItem(targetType: SavedTargetType, targetId: String): AppResult<SavedItem>
     suspend fun unsaveItem(targetType: SavedTargetType, targetId: String): AppResult<Unit>
     suspend fun listSaved(): AppResult<List<SavedItem>>
+    suspend fun listFollows(): AppResult<List<ShopFollow>>
     suspend fun followShop(shopLocationId: String, notifyPriceDrop: Boolean = true, notifyRestock: Boolean = true): AppResult<ShopFollow>
     suspend fun unfollowShop(shopLocationId: String): AppResult<Unit>
     suspend fun createReservation(offerId: String, quantity: Int, idempotencyKey: String): AppResult<ReservationCreated>
     suspend fun submitReport(targetType: ReportTargetType, targetId: String, reason: ReportReason, detail: String? = null): AppResult<Unit>
     suspend fun recordHighIntentEvent(eventType: String, shopLocationId: String? = null): AppResult<Unit>
-    suspend fun getActivity(page: Int = 0, size: Int = 20): AppResult<List<ActivityItem>>
+    suspend fun getActivity(page: Int = 0, size: Int = 20, kind: String? = null): AppResult<List<ActivityItem>>
 }

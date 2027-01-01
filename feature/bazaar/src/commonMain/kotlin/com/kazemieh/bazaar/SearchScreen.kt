@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +32,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Spacer
+import com.kazemieh.bazaar.component.ProductCard
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kazemieh.designsystem.StatusMessage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +54,7 @@ import com.kazemieh.bazaar.component.ShopCard
 import com.kazemieh.common.AppResult
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.MasterDetailLayout
+import com.kazemieh.designsystem.RastehPriceFormatter
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.windowSizeClass
 import com.kazemieh.domain.marketplace.Shop
@@ -61,20 +67,81 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
+    navigateToProduct: (Long) -> Unit,
     navigateToShop: (Long) -> Unit,
     viewModel: SearchViewModel = koinViewModel(),
+    pricing: PriceHistoryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val isExpanded = windowSizeClass().isExpanded
     var selectedCanonical by remember { mutableStateOf<CanonicalSearchResult?>(null) }
     var selectedShop by remember { mutableStateOf<Shop?>(null) }
 
+    if (!isExpanded) selectedCanonical?.let { result ->
+        ModalBottomSheet(onDismissRequest = { selectedCanonical = null }) {
+            LazyColumn(contentPadding = PaddingValues(18.dp)) {
+                item {
+                    CanonicalSearchResultCard(result)
+                    result.legacyShopId?.takeIf { it > 0 }?.let { id ->
+                        Button(onClick = { selectedCanonical = null; navigateToShop(id) }) {
+                            Text(stringResource(Resources.String.SearchOpenShop))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    var showPrices by rememberSaveable { mutableStateOf(false) }
+    var showLocal by rememberSaveable { mutableStateOf(false) }
+    if (showPrices) {
+        ModalBottomSheet(onDismissRequest = { showPrices = false }) {
+            PriceComparisonScreen(pricing)
+        }
+    } else if (showLocal) {
+        ModalBottomSheet(onDismissRequest = { showLocal = false }) {
+            when (val feed = state.localFeed) {
+                AppResult.Loading -> CircularProgressIndicator()
+                is AppResult.Error -> StatusMessage(stringResource(Resources.String.SearchError), viewModel::loadLocalFeed)
+                is AppResult.Success -> if (feed.data.isEmpty()) {
+                    StatusMessage(stringResource(Resources.String.CapCommonEmpty))
+                } else {
+                    LocalDiscoveryFeedScreen(feedItems = feed.data, onOpenOffer = {
+                        pricing.load(it.offerId, it.productId)
+                        showPrices = true
+                    })
+                }
+            }
+        }
+    }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    if (filtersOpen) {
+        ProductFilterSheet(state.filters ?: ProductFilters(), dismiss = { filtersOpen = false }) {
+            filtersOpen = false
+            selectedShop = null
+            selectedCanonical = null
+            viewModel.applyFilters(it)
+        }
+    }
+    var showSaved by rememberSaveable { mutableStateOf(false) }
+    if (showSaved) {
+        ModalBottomSheet(onDismissRequest = { showSaved = false }) {
+            SavedQueries(state, viewModel) { savedQuery ->
+                showSaved = false
+                selectedCanonical = null
+                selectedShop = null
+                viewModel.onQuery(savedQuery.queryRaw)
+                viewModel.search()
+            }
+        }
+    }
+
     val listPaneContent: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxSize()) {
             TextField(
                 value = state.query,
                 onValueChange = viewModel::onQuery,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(16.dp)),
+                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp).clip(RoundedCornerShape(15.dp)),
                 placeholder = { Text(stringResource(Resources.String.HomeSearchPlaceholder), fontSize = FontSize.REGULAR) },
                 leadingIcon = { Icon(painterResource(Resources.Icon.Search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
                 singleLine = true,
@@ -94,11 +161,18 @@ fun SearchScreen(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FilterChip(
+                    selected = state.filters != null,
+                    onClick = { filtersOpen = true },
+                    label = { Text(stringResource(Resources.String.ProductFilters)) },
+                )
+                if (state.filters != null) {
+                    TextButton(onClick = { viewModel.applyFilters(null) }) { Text(stringResource(Resources.String.Cancel)) }
+                } else FilterChip(
                     selected = state.freshOnly,
                     onClick = {
                         viewModel.onFreshOnly(!state.freshOnly)
@@ -106,6 +180,12 @@ fun SearchScreen(
                     },
                     label = { Text(stringResource(Resources.String.SearchFreshOnly), fontSize = FontSize.SMALL) },
                 )
+                TextButton(onClick = { showLocal = true; viewModel.loadLocalFeed() }) {
+                    Text(stringResource(Resources.String.LocalProducts))
+                }
+                TextButton(onClick = { showSaved = true; viewModel.loadSaved() }) {
+                    Text(stringResource(Resources.String.CapDiscoverySavedTitle), fontSize = FontSize.SMALL)
+                }
                 if (state.normalizedQuery.isNotBlank() && state.normalizedQuery != state.query.trim()) {
                     Text(
                         text = stringResource(Resources.String.SearchForFormat, state.normalizedQuery),
@@ -116,7 +196,24 @@ fun SearchScreen(
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
-                when (val canonical = state.canonicalResults) {
+                if (state.filters != null) {
+                    when (val products = state.products) {
+                        AppResult.Loading -> Center { CircularProgressIndicator() }
+                        is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.SearchError)) { viewModel.search() } }
+                        is AppResult.Success -> if (products.data.isEmpty()) {
+                            StatusMessage(stringResource(Resources.String.SearchNoResults))
+                        } else LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(products.data.chunked(2), key = { it.first().id }) { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    row.forEach { product ->
+                                        ProductCard(product, Modifier.weight(1f), onClick = { navigateToProduct(product.id) })
+                                    }
+                                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                } else when (val canonical = state.canonicalResults) {
                     is AppResult.Loading -> Center { CircularProgressIndicator() }
                     is AppResult.Success -> {
                         val page = canonical.data
@@ -139,18 +236,23 @@ fun SearchScreen(
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 items(page.items, key = { it.id }) { item ->
                                     CanonicalSearchResultCard(
                                         item = item,
-                                        onClick = if (isExpanded) {
+                                        onClick = if (item.entityType == com.kazemieh.domain.search.SearchEntityType.PRODUCT) {
+                                            {
+                                                pricing.load(item.id)
+                                                showPrices = true
+                                            }
+                                        } else {
                                             {
                                                 selectedShop = null
                                                 selectedCanonical = item
                                             }
-                                        } else null,
+                                        },
                                     )
                                 }
                                 if (page.totalPages > 1) {
@@ -180,6 +282,7 @@ fun SearchScreen(
                         }
                     }
                     else -> LegacyShopSearchResults(
+                        onRetry = { viewModel.search() },
                         state = state,
                         navigateToShop = { shopId ->
                             if (isExpanded) {
@@ -214,6 +317,11 @@ fun SearchScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CanonicalSearchResultCard(item = activeCanonical)
+                        activeCanonical.legacyShopId?.takeIf { it > 0 }?.let { id ->
+                            Button(onClick = { navigateToShop(id) }) {
+                                Text(stringResource(Resources.String.SearchOpenShop))
+                            }
+                        }
                     }
                 }
                 activeShop != null -> {
@@ -254,7 +362,7 @@ fun SearchScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CanonicalSearchResultCard(
+internal fun CanonicalSearchResultCard(
     item: CanonicalSearchResult,
     onClick: (() -> Unit)? = null,
 ) {
@@ -266,26 +374,42 @@ private fun CanonicalSearchResultCard(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(item.title, fontWeight = FontWeight.Bold, fontSize = FontSize.REGULAR)
+                Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold,
+                    fontSize = FontSize.REGULAR, color = MaterialTheme.colorScheme.onSurface)
                 if (item.sponsored) {
                     Text(stringResource(Resources.String.SearchSponsored), color = MaterialTheme.colorScheme.primary, fontSize = FontSize.SMALL)
                 }
             }
-            val statusSuffix = stringResource(if (item.stale) Resources.String.SearchNeedsConfirm else Resources.String.SearchVerifiedDot)
+            val statusSuffix = when {
+                item.stale -> stringResource(Resources.String.SearchNeedsConfirm)
+                item.verified -> stringResource(Resources.String.SearchVerifiedDot)
+                else -> ""
+            }
             Text(
                 text = "${item.shopName}$statusSuffix",
                 fontSize = FontSize.SMALL,
                 color = if (item.stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (onClick == null) {
+                item.distanceKm?.let { Text(stringResource(Resources.String.DistanceInKm, it.toString())) }
+                item.lastConfirmedAt?.let { Text(stringResource(Resources.String.LastConfirmedTime, it)) }
+            }
             item.priceMinorUnits?.let { price ->
-                Text(text = "$price ${item.currency}", fontWeight = FontWeight.SemiBold, fontSize = FontSize.SMALL)
+                Text(
+                    text = RastehPriceFormatter.format(price, item.currency),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = FontSize.SMALL,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
             if (item.rankingReasons.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item.rankingReasons.forEach { reason ->
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(reason.labelFa, fontSize = FontSize.SMALL) },
+                        Text(
+                            reason.labelFa, fontSize = FontSize.SMALL,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
                 }
@@ -296,20 +420,21 @@ private fun CanonicalSearchResultCard(
 
 @Composable
 private fun LegacyShopSearchResults(
+    onRetry: () -> Unit,
     state: SearchState,
     navigateToShop: (Long) -> Unit,
 ) {
     when (val res = state.results) {
         null -> Center { Text(stringResource(Resources.String.SearchEnterQuery), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
         is AppResult.Loading -> Center { CircularProgressIndicator() }
-        is AppResult.Error -> Center { Text(stringResource(Resources.String.SearchError), color = MaterialTheme.colorScheme.error, fontSize = FontSize.REGULAR) }
+        is AppResult.Error -> Center { StatusMessage(stringResource(Resources.String.SearchError), onRetry) }
         is AppResult.Success -> {
             if (res.data.isEmpty()) {
                 Center { Text(stringResource(Resources.String.SearchNoResults), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = FontSize.REGULAR) }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(res.data, key = { it.id }) { shop ->
@@ -324,4 +449,37 @@ private fun LegacyShopSearchResults(
 @Composable
 private fun Center(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+
+@Composable
+internal fun SavedQueries(state: SearchState, viewModel: SearchViewModel, open: (com.kazemieh.domain.discovery.SavedSearch) -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text(stringResource(Resources.String.CapDiscoverySavedTitle), style = MaterialTheme.typography.titleMedium) }
+        if (state.saveFailed) item { Text(stringResource(Resources.String.UnknownError), color = MaterialTheme.colorScheme.error) }
+        when (val saved = state.saved) {
+            null, AppResult.Loading -> item { CircularProgressIndicator() }
+            is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.SearchError), viewModel::loadSaved) }
+            is AppResult.Success -> {
+                if (state.query.isNotBlank() && saved.data.none { it.queryNormalized == state.normalizedQuery }) {
+                    item {
+                        com.kazemieh.designsystem.ActionButton(viewModel::saveQuery, Modifier.fillMaxWidth(), !state.saving) {
+                            Text(stringResource(Resources.String.SaveSearchQuery) + " «" + state.query + "»")
+                        }
+                    }
+                }
+                if (saved.data.isEmpty()) item { StatusMessage(stringResource(Resources.String.CapCommonEmpty)) }
+                items(saved.data, key = { it.id }) { savedQuery ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(modifier = Modifier.weight(1f), onClick = {
+                            open(savedQuery)
+                        }) { Text(savedQuery.queryRaw) }
+                        TextButton(enabled = !state.saving, onClick = { viewModel.removeSaved(savedQuery.id) }) {
+                            Text(stringResource(Resources.String.CapDiscoveryDelete), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

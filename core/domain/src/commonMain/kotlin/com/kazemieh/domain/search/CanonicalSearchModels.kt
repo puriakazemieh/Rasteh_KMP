@@ -49,6 +49,7 @@ data class CanonicalSearchResult(
     val rankingReasons: List<SearchRankingReason> = emptyList(),
     val sponsored: Boolean = false,
     val canonicalPath: String = "",
+    val legacyShopId: Long? = null,
 )
 
 data class CanonicalSearchPage(

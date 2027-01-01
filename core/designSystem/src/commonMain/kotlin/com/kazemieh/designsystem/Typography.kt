@@ -35,14 +35,14 @@ fun AppTypography(): Typography {
         // عنوان بخش و سرصفحه
         titleLarge = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.Bold, // 700
+            fontWeight = FontWeight.ExtraBold,
             fontSize = 24.sp,
             lineHeight = 32.sp
         ),
         // نام محصول و عنوان کارت
         titleMedium = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.SemiBold, // 600
+            fontWeight = FontWeight.ExtraBold,
             fontSize = 17.sp,
             lineHeight = 24.sp
         ),
@@ -55,27 +55,27 @@ fun AppTypography(): Typography {
         // متن بدنه · line-height بلند برای خوانایی فارسی
         bodyLarge = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.Normal, // 400
+            fontWeight = FontWeight.Medium,
             fontSize = 15.sp,
             lineHeight = 28.sp
         ),
         bodyMedium = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.Normal,
+            fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             lineHeight = 24.sp
         ),
         bodySmall = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.Normal,
+            fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             lineHeight = 18.sp
         ),
         // متن دکمه
         labelLarge = TextStyle(
             fontFamily = family,
-            fontWeight = FontWeight.Medium, // 500
-            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
             lineHeight = 20.sp
         ),
         labelMedium = TextStyle(
@@ -90,7 +90,7 @@ fun AppTypography(): Typography {
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             lineHeight = 14.sp,
-            letterSpacing = 1.5.sp
+            letterSpacing = 0.sp
         )
     )
 }
