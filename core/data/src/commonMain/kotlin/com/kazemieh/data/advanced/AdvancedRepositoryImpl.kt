@@ -35,7 +35,7 @@ class AdvancedRepositoryImpl(private val api: AdvancedApi) : AdvancedRepository 
     }
     override suspend fun markNotificationRead(id: Long): AppResult<Unit> = safeApiCall { api.markNotificationRead(id) }
     override suspend fun getVendorAnalytics(shopId: Long): AppResult<VendorAnalytics> = safeApiCall {
-        api.getVendorAnalytics(shopId).let { VendorAnalytics(it.shopId, it.productCount, it.orderCount, it.revenue, it.pendingOffers, it.reviewsCount, it.rating) }
+        api.getVendorAnalytics(shopId).let { VendorAnalytics(it.shopId, it.productCount, it.orderCount, it.revenue, it.pendingOffers, it.reviewsCount, it.rating, it.week.map { day -> ShopDay(day.date, day.sales, day.visits) }) }
     }
     override suspend fun getEvents(locationId: Long?): AppResult<List<MallEvent>> = safeApiCall {
         api.getEvents(locationId).map { MallEvent(it.id, it.locationId, it.title, it.description, it.eventDate, it.createdAt) }

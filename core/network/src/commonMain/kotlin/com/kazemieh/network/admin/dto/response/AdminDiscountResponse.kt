@@ -14,5 +14,6 @@ data class AdminDiscountResponse(
     val endDate: String? = null,
     val usageLimit: Int? = null,
     val usageCount: Int = 0,
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val discoverable: Boolean = false
 )

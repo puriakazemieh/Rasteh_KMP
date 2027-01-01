@@ -136,7 +136,8 @@ fun AdminDiscountResponse.toAdminDomain() = Discount(
     endDate = endDate,
     usageLimit = usageLimit,
     usageCount = usageCount,
-    isActive = isActive
+    isActive = isActive,
+    discoverable = discoverable
 )
 
 fun AdminInteractionResponse.toAdminDomain() = AdminInteraction(
@@ -160,7 +161,8 @@ fun CreateDiscountParam.toRequest() = AdminCreateDiscountRequest(
     startDate = startDate,
     endDate = endDate,
     usageLimit = usageLimit,
-    isActive = isActive
+    isActive = isActive,
+    discoverable = discoverable
 )
 
 fun UpdateDiscountParam.toRequest() = AdminUpdateDiscountRequest(
@@ -172,7 +174,8 @@ fun UpdateDiscountParam.toRequest() = AdminUpdateDiscountRequest(
     startDate = startDate,
     endDate = endDate,
     usageLimit = usageLimit,
-    isActive = isActive
+    isActive = isActive,
+    discoverable = discoverable
 )
 
 fun <T, R> PageResponse<T>.toAdminPage(mapper: (T) -> R) = AdminPage(

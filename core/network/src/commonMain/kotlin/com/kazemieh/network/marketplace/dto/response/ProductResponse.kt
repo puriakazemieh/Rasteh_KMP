@@ -29,4 +29,6 @@ data class ProductResponse(
     val shopReviews: Int = 0,
     val hasChat: Boolean = true,
     val acceptsOffers: Boolean = true,
+    val specifications: List<com.kazemieh.common.discovery.ComparisonSpec> = emptyList(),
+    val sellerDistanceMeters: Int? = null,
 )

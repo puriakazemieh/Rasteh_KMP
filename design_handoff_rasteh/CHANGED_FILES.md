@@ -350,3 +350,14 @@
 
 - [توضیح دسترسی دوربین در iOS](../iosApp/iosApp/Info.plist)
 - [تولید صفحهٔ بررسی](review.py) و [قالب](review.template.html)
+
+### کنترل تسویهٔ فروشنده · V50
+
+- [فرم و تاریخچهٔ تسویه](../feature/bazaar/src/commonMain/kotlin/com/kazemieh/bazaar/FinancePanels.kt)، [صف و کنترل تسویه](../feature/admin/wallet/src/commonMain/kotlin/com/kazemieh/admin/wallet/AdminWithdrawalsScreen.kt) و [مدیریت وضعیت صف](../feature/admin/wallet/src/commonMain/kotlin/com/kazemieh/admin/wallet/AdminWithdrawalsViewModel.kt)
+- [مهاجرت کنترل‌های تسویه](../../Rasteh_Kotlin_Spring_Boot/src/main/resources/db/migration/V50__seller_payout_controls.sql)، [دفترکل و پرونده](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/wallet/application/SellerPayoutReview.kt)، [اتصال استعلام شبا](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/wallet/application/PayoutOwnershipGateway.kt) و [کنترلر مدیر](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/wallet/api/controller/AdminWalletController.kt)
+- [آزمون اتصال بانکی](../../Rasteh_Kotlin_Spring_Boot/src/test/kotlin/com/kazemieh/rasteh/wallet/PayoutOwnershipGatewayTest.kt)، [سناریوی HTTP مشترک](integration/client/PayoutProbe.kt) و [سیاست و قرارداد اجرا](../../Rasteh_Kotlin_Spring_Boot/docs/exchange.md)
+
+### استعلام مستقیم مالک شبا · V51
+
+- [اتصال API.IR](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/wallet/application/ApiIrPayoutOwnership.kt)، [مهاجرت نشست و استعلام](../../Rasteh_Kotlin_Spring_Boot/src/main/resources/db/migration/V51__seller_direct_ownership.sql) و [کنترل مالکیت درخواست](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/wallet/application/SellerPayoutReview.kt)
+- [ورود و تمدید نشست پیامکی](../../Rasteh_Kotlin_Spring_Boot/src/main/kotlin/com/kazemieh/rasteh/identity/application/RefreshTokenService.kt)، [آزمون قرارداد اتصال](../../Rasteh_Kotlin_Spring_Boot/src/test/kotlin/com/kazemieh/rasteh/wallet/ApiIrPayoutOwnershipTest.kt) و [سناریوی KMP](integration/client/PayoutProbe.kt)

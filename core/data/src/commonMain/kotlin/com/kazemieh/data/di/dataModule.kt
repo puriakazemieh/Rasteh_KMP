@@ -148,6 +148,10 @@ val dataModule = module {
     single<RecentlyViewedDataSource> { RecentlyViewedDataSourceImpl(get()) }
     single<RecentlyViewedRepository> { RecentlyViewedRepositoryImpl(get()) }
 
+    single<com.kazemieh.domain.auth.AccountSessionsRepository> {
+        com.kazemieh.data.auth.repository.AccountSessionsRepositoryImpl(get())
+    }
+
     single<AuthRepository> {
         AuthRepositoryImpl(
             authDataSource = get(),
@@ -337,6 +341,9 @@ val dataModule = module {
         PaymentDataSourceImpl(get())
     }
 
+    single<com.kazemieh.domain.order.CheckoutRepository> {
+        com.kazemieh.data.order.repository.CheckoutRepositoryImpl(get())
+    }
     single<com.kazemieh.domain.exchange.ExchangeRepository> {
         com.kazemieh.data.exchange.ExchangeRepositoryImpl(get())
     }
@@ -377,7 +384,13 @@ val dataModule = module {
         com.kazemieh.data.advanced.AdvancedRepositoryImpl(get())
     }
 
+    single<com.kazemieh.domain.authorization.SellerApplicationRepository> {
+        com.kazemieh.data.marketplace.repository.SellerApplicationRepositoryImpl(get(), get())
+    }
     single { ProfileLocalDataSource(get()) }
+    single<com.kazemieh.domain.marketplace.ProductDraftStore> {
+        com.kazemieh.data.marketplace.repository.ProductDraftStoreImpl(get(), get<ProfileLocalDataSource>()::currentUserId)
+    }
 
     single { TokenManager(settings = get()) }
     single<TokenProvider> { get<TokenManager>() }

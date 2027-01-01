@@ -103,6 +103,11 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    sourceSets.getByName("debug") {
+        manifest.srcFile("src/androidDebug/AndroidManifest.xml")
+        res.srcDir("src/androidDebug/res")
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

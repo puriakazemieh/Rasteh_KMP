@@ -18,6 +18,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kazemieh.common.util.toFaDigits
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -63,6 +68,14 @@ fun AdminShopsScreen(
     val isExpanded = windowSizeClass().isExpanded
     var selectedShopId by remember { mutableStateOf<Long?>(null) }
 
+    var rejectionId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val rejecting = (state.shops as? AppResult.Success)?.data?.firstOrNull { it.id == rejectionId }
+    if (rejecting != null) {
+        ShopRejectionDialog(rejecting, dismiss = { rejectionId = null }) { reason ->
+            rejectionId = null
+            viewModel.handleIntent(AdminShopsIntent.Reject(rejecting.id, rejecting.reviewRevision, reason))
+        }
+    }
     val statuses = listOf(
         "PENDING" to Resources.String.AdminShopsPending,
         "APPROVED" to Resources.String.AdminShopsApproved,
@@ -88,6 +101,9 @@ fun AdminShopsScreen(
                 }
             }
 
+            if (state.actionFailed) {
+                StatusMessage(stringResource(Resources.String.VmActionFailed)) { viewModel.handleIntent(AdminShopsIntent.Refresh) }
+            }
             when (val shops = state.shops) {
                 is AppResult.Loading -> CenterBox { CircularProgressIndicator() }
                 is AppResult.Error -> CenterBox {
@@ -111,9 +127,9 @@ fun AdminShopsScreen(
                                     showInlineActions = !isExpanded,
                                     acting = state.actingId == shop.id,
                                     onSelect = if (isExpanded) { { selectedShopId = shop.id } } else null,
-                                    onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(shop.id)) },
-                                    onReject = { viewModel.handleIntent(AdminShopsIntent.Reject(shop.id)) },
-                                    onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(shop.id)) },
+                                    onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(shop.id, shop.reviewRevision)) },
+                                    onReject = { rejectionId = shop.id },
+                                    onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(shop.id, shop.reviewRevision)) },
                                 )
                             }
                         }
@@ -166,9 +182,9 @@ fun AdminShopsScreen(
                             showInlineActions = true,
                             acting = state.actingId == activeShop.id,
                             onSelect = null,
-                            onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(activeShop.id)) },
-                            onReject = { viewModel.handleIntent(AdminShopsIntent.Reject(activeShop.id)) },
-                            onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(activeShop.id)) },
+                            onApprove = { viewModel.handleIntent(AdminShopsIntent.Approve(activeShop.id, activeShop.reviewRevision)) },
+                            onReject = { rejectionId = activeShop.id },
+                            onSuspend = { viewModel.handleIntent(AdminShopsIntent.Suspend(activeShop.id, activeShop.reviewRevision)) },
                         )
                         Column(
                             modifier = Modifier
@@ -224,6 +240,20 @@ internal fun ShopReviewCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        shop.rejectionReason?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Resources.String.ShopRejectionReason), style = MaterialTheme.typography.labelLarge)
+            Text(it, style = MaterialTheme.typography.bodyMedium)
+        }
+        val review = listOfNotNull(
+            shop.reviewedByUserId?.let { stringResource(Resources.String.ModerationActor, it.toFaDigits()) },
+            shop.reviewedAt?.let { numericRun(it.take(16).replace('T', ' ')) },
+            shop.reviewRevision?.takeIf { it > 0 }?.let { stringResource(Resources.String.ModerationRevision, it.toFaDigits()) },
+        )
+        if (review.isNotEmpty()) {
+            Text(review.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (showInlineActions) {
             Spacer(Modifier.height(12.dp))
 
@@ -236,7 +266,7 @@ internal fun ShopReviewCard(
                     when (shop.status) {
                         "PENDING" -> {
                             FilledActionButton(stringResource(Resources.String.AdminShopsApprove), com.kazemieh.designsystem.AppTheme.colors.palette.green, MaterialTheme.colorScheme.background, Modifier.weight(1f), onApprove)
-                            OutlineActionButton(stringResource(Resources.String.AdminDismiss), MaterialTheme.colorScheme.error, Modifier.weight(1f), onReject)
+                            OutlineActionButton(stringResource(Resources.String.ShopRejectWithReason), MaterialTheme.colorScheme.error, Modifier.weight(1f), onReject)
                         }
                         "APPROVED" -> {
                             OutlineActionButton(stringResource(Resources.String.AdminShopsSuspend), MaterialTheme.colorScheme.error, Modifier.fillMaxWidth(), onSuspend)
@@ -270,4 +300,27 @@ private fun OutlineActionButton(label: String, tint: Color, modifier: Modifier, 
 @Composable
 private fun CenterBox(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+
+@Composable
+fun ShopRejectionDialog(shop: Shop, dismiss: () -> Unit, submit: (String) -> Unit) {
+    var reason by rememberSaveable(shop.id) { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(Resources.String.AuthAdminReject)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(shop.name)
+                OutlinedTextField(reason, { reason = it.take(2000) }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(Resources.String.ShopRejectionReason)) }, minLines = 2, maxLines = 5)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { submit(reason.trim()) }, enabled = reason.isNotBlank()) {
+                Text(stringResource(Resources.String.AuthAdminReject))
+            }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(Resources.String.LegacyBack)) } },
+    )
 }

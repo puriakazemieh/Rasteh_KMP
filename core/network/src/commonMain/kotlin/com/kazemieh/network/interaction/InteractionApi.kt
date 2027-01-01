@@ -13,6 +13,7 @@ interface InteractionApi {
     // chat
     suspend fun startConversation(request: StartConversationRequest): ConversationResponse
     suspend fun getConversations(): List<ConversationResponse>
+    suspend fun getShopConversations(shopId: Long, page: Int): com.kazemieh.network.interaction.dto.response.ShopInboxResponse
     suspend fun getMessages(conversationId: Long): List<MessageResponse>
     suspend fun sendMessage(conversationId: Long, request: SendMessageRequest): MessageResponse
 

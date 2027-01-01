@@ -22,6 +22,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -126,9 +130,16 @@ fun AdminContent(
     onAccess: () -> Unit,
     onGrant: (() -> Unit)?,
     onModerate: () -> Unit,
-    onApprove: (Long) -> Unit, onReject: (Long) -> Unit,
+    onApprove: (Long) -> Unit, onReject: (Long, String) -> Unit,
     onApproveNav: () -> Unit, onManage: () -> Unit, onPanel: () -> Unit,
 ) {
+    var rejectionId by rememberSaveable { mutableStateOf<Long?>(null) }
+    dash.pendingShops.firstOrNull { it.id == rejectionId }?.let { shop ->
+        com.kazemieh.bazaar.ShopRejectionDialog(shop, dismiss = { rejectionId = null }) { reason ->
+            rejectionId = null
+            onReject(shop.id, reason)
+        }
+    }
     val colors = AppTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.accentSoft).clickable(onClick = onPanel).padding(16.dp),
@@ -196,7 +207,7 @@ fun AdminContent(
                             Text(stringResource(Resources.String.MoreAdminReview), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                         Spacer(Modifier.width(6.dp))
-                        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.sale.copy(alpha = 0.12f)).clickable { onReject(shop.id) }.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.sale.copy(alpha = 0.12f)).clickable { rejectionId = shop.id }.padding(horizontal = 10.dp, vertical = 7.dp)) {
                             Text(stringResource(Resources.String.AuthAdminReject), fontFamily = AppFont(), fontSize = FontSize.EXTRA_SMALL, fontWeight = FontWeight.Bold, color = colors.sale)
                         }
                     }

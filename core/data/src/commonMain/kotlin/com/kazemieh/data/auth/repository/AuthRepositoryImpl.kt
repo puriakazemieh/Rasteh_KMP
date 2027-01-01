@@ -1,5 +1,7 @@
 package com.kazemieh.data.auth.repository
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.network.auth.dto.request.*
 import com.kazemieh.network.auth.dto.response.*
 import com.kazemieh.domain.auth.*
@@ -89,7 +91,7 @@ class AuthRepositoryImpl(
             .map { }
     }
 
-    override suspend fun sendLoginOtp(mobile: String): AppResult<Unit> {
+    override suspend fun sendLoginOtp(mobile: String): AppResult<LoginOtpDelivery> {
         return authDataSource.sendLoginOtp(mobile)
     }
 

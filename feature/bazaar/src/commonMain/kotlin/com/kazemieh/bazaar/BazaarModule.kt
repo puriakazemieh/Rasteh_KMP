@@ -6,15 +6,15 @@ import org.koin.dsl.module
 val bazaarModule = module {
     viewModel { VisualSearchViewModel(get(), get()) }
     viewModel { ExchangeViewModel(get()) }
-    viewModel { AccountBenefitsViewModel(get(), get(), get()) }
+    viewModel { AccountBenefitsViewModel(get(), get(), get(), get(), get()) }
     viewModel { StorefrontQrViewModel(get()) }
     viewModel { CityCatalogViewModel(get()) }
     viewModel { AccountHistoryViewModel(get(), get(), get()) }
     viewModel { ListingOptionsViewModel(get()) }
     viewModel { PriceHistoryViewModel(get(), get()) }
     viewModel { RastehHomeViewModel(repository = get(), interaction = get(), recentlyViewed = get()) }
-    viewModel { BecomeVendorViewModel(repository = get(), management = get()) }
-    viewModel { StoreAccessViewModel(get(), get()) }
+    viewModel { BecomeVendorViewModel(repository = get(), management = get(), tracking = get()) }
+    viewModel { StoreAccessViewModel(get(), get(), get()) }
     viewModel { AdminShopsViewModel(repository = get()) }
     viewModel { RastehSearchViewModel(repository = get()) }
     viewModel { ShopDetailViewModel(repository = get(), interaction = get()) }
@@ -27,13 +27,13 @@ val bazaarModule = module {
     viewModel { MyOrdersViewModel(repository = get()) }
     viewModel { DealsViewModel(repository = get()) }
     viewModel { PriceAlertsViewModel(repository = get()) }
-    viewModel { GiftCardsViewModel(repository = get()) }
+    viewModel { GiftCardsViewModel(repository = get(), saved = get()) }
     viewModel { CommunityViewModel(repository = get()) }
     viewModel { NotificationsViewModel(repository = get()) }
     viewModel { AppointmentsViewModel(repository = get()) }
     viewModel { ReturnsViewModel(repository = get()) }
     viewModel { VipSubViewModel(repository = get()) }
-    viewModel { WayfindViewModel(repository = get()) }
+    viewModel { WayfindViewModel(repository = get(), discovery = get()) }
     viewModel { EventsViewModel(repository = get()) }
     viewModel { ReferralViewModel(repository = get()) }
     viewModel { WarrantyViewModel(repository = get()) }
@@ -45,7 +45,7 @@ val bazaarModule = module {
     viewModel { CompareViewModel(repository = get(), features = get()) }
     viewModel { VendorPanelViewModel(repository = get(), interaction = get(), advanced = get()) }
     viewModel { AdminManageViewModel(repository = get()) }
-    viewModel { AddProductViewModel(repository = get()) }
+    viewModel { AddProductViewModel(repository = get(), store = get()) }
     viewModel { ProfileDashboardViewModel(repository = get()) }
     viewModel { RfqComparisonViewModel(repository = get()) }
     viewModel { ShopDirectoryViewModel(repository = get()) }

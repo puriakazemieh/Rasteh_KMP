@@ -111,7 +111,12 @@ fun ExchangeSheet(page: ExchangePage, productId: Long? = null, initialListing: L
                 TextButton(onClick = session::refresh, enabled = !session.busy) { Text(stringResource(S.ExchangeUpdated)) }
             }
             if (session.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            session.error?.let { Text(failure(it), color = MaterialTheme.colorScheme.error) }
+            session.error?.let {
+                val message = if (page == ExchangePage.Payout && it.code == 429) {
+                    stringResource(S.PayoutVerificationCooldown)
+                } else failure(it)
+                Text(message, color = MaterialTheme.colorScheme.error)
+            }
             when (page) {
                 ExchangePage.Grant -> GrantPanel(session)
                 ExchangePage.Contacted, ExchangePage.Mine, ExchangePage.Browse, ExchangePage.Review -> AdsPanel(session, page, initialListing)

@@ -3,6 +3,11 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.discovery.MarketPoint
+import com.kazemieh.common.discovery.NeighborhoodItem
+import com.kazemieh.common.discovery.SavedMarketFilters
+import com.kazemieh.domain.marketplace.City
+import com.kazemieh.domain.marketplace.Rasteh
 import com.kazemieh.common.PersianNormalizer
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Shop
@@ -19,6 +24,11 @@ import kotlinx.coroutines.launch
 
 data class SearchState(
     val query: String = "",
+    val marketPoint: MarketPoint? = null,
+    val marketArea: NeighborhoodItem? = null,
+    val marketCity: City? = null,
+    val filterCities: AppResult<List<City>> = AppResult.Loading,
+    val filterCategories: AppResult<List<Rasteh>> = AppResult.Loading,
     val localFeed: AppResult<List<com.kazemieh.domain.discovery.LocalFeedItem>> = AppResult.Loading,
     val filters: ProductFilters? = null,
     val products: AppResult<List<com.kazemieh.domain.marketplace.Product>> = AppResult.Loading,
@@ -42,16 +52,33 @@ class SearchViewModel(
     private var searchJob: Job? = null
 
     private var feedRequest: Job? = null
+
     fun loadLocalFeed() {
         val repo = discovery ?: return
-        if (feedRequest?.isActive == true) return
+        feedRequest?.cancel()
+        val (area, origin, city) = _state.value.let { Triple(it.marketArea, it.marketPoint, it.marketCity) }
         _state.update { it.copy(localFeed = AppResult.Loading) }
         feedRequest = viewModelScope.launch {
-            val result = repo.getLocalFeed()
+            val result = repo.getLocalFeed(cityId = area?.cityId ?: city?.id, neighborhoodId = area?.id, point = origin)
             _state.update { it.copy(localFeed = result) }
         }
     }
 
+    fun filterLocalFeed(area: NeighborhoodItem? = null, point: MarketPoint? = null, city: City? = null) {
+        _state.update { it.copy(marketPoint = point, marketArea = area, marketCity = city) }
+        loadLocalFeed()
+    }
+
+    fun loadFilterReferences() {
+        if (_state.value.filterCities !is AppResult.Success) viewModelScope.launch {
+            val result = repository.getCities(null)
+            _state.update { it.copy(filterCities = result) }
+        }
+        if (_state.value.filterCategories !is AppResult.Success) viewModelScope.launch {
+            val result = repository.getRastehs()
+            _state.update { it.copy(filterCategories = result) }
+        }
+    }
     fun loadSaved() {
         val repo = discovery ?: return
         if (_state.value.saved is AppResult.Loading || _state.value.saving) return
@@ -66,7 +93,20 @@ class SearchViewModel(
         val repo = discovery ?: return
         val query = _state.value.query.trim()
         if (query.isBlank()) return
-        changeSaved { repo.saveSearch(query) }
+        val filters = _state.value.savedMarketFilters()
+        changeSaved { repo.saveSearch(query, filters) }
+    }
+
+    fun openSaved(saved: SavedSearch) {
+        val stored = saved.filters
+        val maximum = stored.maximum ?: saved.maxPriceMinorUnits?.div(10)
+        val filters = if (stored.sort == null && stored.minimum == null && maximum == null &&
+            stored.cityId == null && stored.categoryId == null && stored.condition == null && stored.neighborhoodIds.isEmpty()
+        ) null else ProductFilters(stored.minimum, maximum,
+            ProductSort.entries.firstOrNull { it.api == stored.sort } ?: ProductSort.Newest, stored.cityId,
+            stored.categoryId, stored.condition, stored.neighborhoodIds)
+        _state.update { it.copy(query = saved.queryRaw, filters = filters, freshOnly = stored.freshOnly) }
+        search()
     }
 
     fun removeSaved(id: String) {
@@ -112,7 +152,8 @@ class SearchViewModel(
             val filters = current.filters
             if (filters != null) {
                 val result = repository.searchProducts(
-                    q.ifBlank { null }, null, null, filters.minimum, filters.maximum, filters.sort.api,
+                    q.ifBlank { null }, null, filters.condition, filters.minimum, filters.maximum, filters.sort.api,
+                    filters.cityId, filters.categoryId, current.freshOnly, filters.neighborhoodIds,
                 )
                 _state.update { it.copy(products = result) }
                 return@launch
@@ -132,3 +173,10 @@ class SearchViewModel(
         }
     }
 }
+
+
+internal fun SearchState.savedMarketFilters() = SavedMarketFilters(
+    cityId = filters?.cityId, categoryId = filters?.categoryId, minimum = filters?.minimum,
+    maximum = filters?.maximum, sort = filters?.sort?.api, freshOnly = freshOnly,
+    condition = filters?.condition, neighborhoodIds = filters?.neighborhoodIds.orEmpty(),
+)

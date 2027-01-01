@@ -44,7 +44,8 @@ fun ContactUsScreen(
     onTracking: () -> Unit,
     onReturns: () -> Unit,
     onGuide: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    tickets: @Composable () -> Unit = {},
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Scaffold(
@@ -127,6 +128,7 @@ fun ContactUsScreen(
                 }
             }
             if (!found) Text(stringResource(Resources.String.SearchNoResults))
+            tickets()
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(Resources.String.OfficialContactPending),

@@ -104,6 +104,7 @@ object HttpClientFactory {
             install(DefaultRequest) {
                 url(PlatformConfig.baseUrl)
                 contentType(ContentType.Application.Json)
+                header("X-Rasteh-Client", PlatformConfig.clientKind)
                 if (usesWebCookieSession()) {
                     webCsrfToken()?.let { csrf -> header("X-XSRF-TOKEN", csrf) }
                 }

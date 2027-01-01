@@ -1,5 +1,7 @@
 package com.kazemieh.data.auth.repository
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.common.AppResult
 import com.kazemieh.data.auth.source.AuthDataSource
 import com.kazemieh.data.local.ProfileLocalDataSource
@@ -61,7 +63,7 @@ class AuthRepositorySignOutTest {
         override suspend fun forgotPassword(email: String?, mobile: String?): AppResult<Unit> = error("unused")
         override suspend fun resetPassword(token: String, newPassword: String): AppResult<Unit> = error("unused")
         override suspend fun restoreWebSession(): AppResult<Auth> = error("unused")
-        override suspend fun sendLoginOtp(mobile: String): AppResult<Unit> = error("unused")
+        override suspend fun sendLoginOtp(mobile: String): AppResult<LoginOtpDelivery> = error("unused")
         override suspend fun loginWithOtp(mobile: String, otpCode: String): AppResult<Auth> = error("unused")
         override suspend fun resetPasswordWithOtp(mobile: String, otpCode: String, newPassword: String): AppResult<Unit> = error("unused")
         override suspend fun logout(refreshToken: String): AppResult<Unit> {

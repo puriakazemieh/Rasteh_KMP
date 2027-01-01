@@ -12,5 +12,6 @@ data class AdminCreateDiscountRequest(
     val startDate: String? = null,
     val endDate: String? = null,
     val usageLimit: Int? = null,
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val discoverable: Boolean = false
 )

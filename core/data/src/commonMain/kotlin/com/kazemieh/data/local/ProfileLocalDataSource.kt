@@ -79,6 +79,8 @@ class ProfileLocalDataSource(
         _profileFlow.update { profile }
     }
 
+    fun currentUserId(): Long? = _profileFlow.value?.id
+
     fun observeProfile(): Flow<Profile?> {
         return _profileFlow.asStateFlow()
     }

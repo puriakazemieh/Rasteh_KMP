@@ -1,5 +1,7 @@
 package com.kazemieh.domain.auth
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.AuthState
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +18,7 @@ interface AuthRepository {
     suspend fun signOut(): AppResult<Unit>
     fun isLoggedIn(): Flow<Boolean>
 
-    suspend fun sendLoginOtp(mobile: String): AppResult<Unit>
+    suspend fun sendLoginOtp(mobile: String): AppResult<LoginOtpDelivery>
     suspend fun loginWithOtp(mobile: String, otpCode: String): AppResult<Unit>
     suspend fun resetPasswordWithOtp(mobile: String, otpCode: String, newPassword: String): AppResult<Unit>
 }

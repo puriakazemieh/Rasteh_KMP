@@ -7,11 +7,33 @@ html, body {
 }
 
 @font-face {
-    font-family: 'typeface_fa';
-    src: url('typeface_fa.ttf') format('truetype');
-    font-display: swap;
+    font-family: Vazirmatn;
+    font-weight: 400;
+    src: url('/composeResources/com.kazemieh.designsystem/font/vazirmatn_regular.ttf') format('truetype');
 }
 
-* {
-    font-family: 'typeface_fa', system-ui, -apple-system, sans-serif !important;
+@font-face {
+    font-family: Vazirmatn;
+    font-weight: 500;
+    src: url('/composeResources/com.kazemieh.designsystem/font/vazirmatn_medium.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: Vazirmatn;
+    font-weight: 700;
+    src: url('/composeResources/com.kazemieh.designsystem/font/vazirmatn_bold.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: Vazirmatn;
+    font-weight: 800;
+    src: url('/composeResources/com.kazemieh.designsystem/font/vazirmatn_extrabold.ttf') format('truetype');
+}
+
+body {
+    font-family: Vazirmatn, sans-serif;
+}
+
+button, input, select, textarea {
+    font: inherit;
 }

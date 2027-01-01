@@ -24,8 +24,13 @@ import com.kazemieh.designsystem.SegmentedControl
 import com.kazemieh.designsystem.StatusMessage
 import com.kazemieh.domain.marketplace.City
 import com.kazemieh.domain.marketplace.MarketplaceRepository
+import com.kazemieh.domain.marketplace.ListingDraftRecord
+import com.kazemieh.domain.marketplace.ListingDraftStore
+import org.koin.compose.koinInject
 import com.kazemieh.domain.marketplace.Rasteh
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.conflate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -39,9 +44,14 @@ data class PersonalListingDraft(
     val city: City? = null,
     val neighborhood: String = "",
     val requestKey: String = exchangeKey(),
-    // Keep the image while the sheet is closed, but never serialize megabytes into Android saved state.
     val picture: String? = null,
+    val neighborhoodId: String? = null,
+    val storageFailed: Boolean = false,
+    val storagePending: Boolean = false,
+    val otherPictures: List<String> = emptyList(),
 ) {
+    val pictures get() = listOfNotNull(picture) + otherPictures
+
     internal fun priceAmount() = wholeAmount(price)?.toLong()?.takeIf { it in 1..999_999_999_999_999L }
 
     val canAdvance get() = when (step) {
@@ -56,34 +66,93 @@ internal fun PersonalListingDraft.submission(id: String): com.kazemieh.common.ex
     if (step != 3 || title.isBlank() || description.isBlank() || neighborhood.isBlank()) return null
     val amount = priceAmount() ?: return null
     return com.kazemieh.common.exchange.ListingInput(id, category?.id ?: return null, city?.id ?: return null,
-        title.trim(), description.trim(), neighborhood.trim(), used, amount)
+        title.trim(), description.trim(), neighborhood.trim(), used, amount, neighborhoodId = neighborhoodId)
 }
 
 // Only restore a draft after authentication supplies the same stable account ID.
 internal fun PersonalListingDraft.snapshot(owner: Long) = listOf(
     owner.toString(), step.toString(), category?.id?.toString().orEmpty(), category?.label.orEmpty(),
     title, description, used.toString(), price, city?.id?.toString().orEmpty(), city?.name.orEmpty(),
-    city?.province.orEmpty(), neighborhood, requestKey,
+    city?.province.orEmpty(), neighborhood, requestKey, neighborhoodId.orEmpty(),
 )
 
 internal fun restoreListing(owner: Long, values: List<String>): PersonalListingDraft? {
-    if (values.size !in 12..13 || values.first().toLongOrNull() != owner) return null
+    if (values.size !in 12..14 || values.first().toLongOrNull() != owner) return null
     val step = values[1].toIntOrNull()?.takeIf { it in 0..3 } ?: return null
     return PersonalListingDraft(
         step, values[2].toLongOrNull()?.let { Rasteh(it, values[3], null, null, 0) },
         values[4], values[5], values[6].toBoolean(), values[7],
         values[8].toLongOrNull()?.let { City(it, values[9], values[10].ifEmpty { null }) }, values[11], values.getOrNull(12) ?: exchangeKey(),
+        neighborhoodId = values.getOrNull(13)?.ifBlank { null },
     )
 }
 
 @Composable
 fun rememberPersonalDraft(owner: Long?): MutableState<PersonalListingDraft> {
     if (owner == null) return remember { mutableStateOf(PersonalListingDraft()) }
-    return androidx.compose.runtime.saveable.rememberSaveable(
+    val store = koinInject<ListingDraftStore>()
+    val fallback = androidx.compose.runtime.saveable.rememberSaveable(
         owner, stateSaver = androidx.compose.runtime.saveable.listSaver<PersonalListingDraft, String>(
             save = { it.snapshot(owner) }, restore = { restoreListing(owner, it) },
         ),
     ) { mutableStateOf(PersonalListingDraft()) }
+    val state = remember(owner) { mutableStateOf(fallback.value) }
+    var retry by remember(owner) { mutableIntStateOf(0) }
+    LaunchedEffect(owner, store) {
+        val before = state.value
+        var synced = before.copy(storageFailed = false, storagePending = false)
+        var lastRetry = retry
+        try {
+            val restored = store.load(owner)?.let { record ->
+                val pictures = record.picture?.split('\n').orEmpty()
+                restoreListing(owner, record.fields)?.copy(picture = pictures.firstOrNull(), otherPictures = pictures.drop(1))
+            }
+            if (state.value == before && restored != null) {
+                synced = restored
+                state.value = restored
+            }
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (_: Exception) {
+            state.value = state.value.copy(storageFailed = true)
+        }
+        snapshotFlow { state.value.copy(storageFailed = false, storagePending = false) to retry }.conflate().collect { (draft, refresh) ->
+            if (draft == synced && refresh == lastRetry) {
+                if (state.value.storagePending) state.value = state.value.copy(storagePending = false)
+                return@collect
+            }
+            val blank = draft.step == 0 && draft.category == null && draft.title.isEmpty() &&
+                draft.description.isEmpty() && draft.price.isEmpty() && draft.city == null &&
+                draft.neighborhood.isEmpty() && draft.pictures.isEmpty()
+            val saved = try {
+                if (blank) store.clear(owner)
+                else store.save(owner, ListingDraftRecord(draft.snapshot(owner), draft.pictures.joinToString("\n").ifEmpty { null }))
+                true
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (_: Exception) {
+                false
+            }
+            if (saved) {
+                synced = draft
+                lastRetry = refresh
+            }
+            if (state.value.copy(storageFailed = false, storagePending = false) == draft) state.value = draft.copy(storageFailed = !saved)
+            fallback.value = draft.copy(picture = null, otherPictures = emptyList())
+        }
+    }
+    return remember(owner, state) {
+        object : MutableState<PersonalListingDraft> {
+            override var value: PersonalListingDraft
+                get() = state.value
+                set(next) {
+                    if (next == state.value && next.storageFailed) retry++
+                    else state.value = next.copy(storagePending = state.value.storagePending || next.pictures != state.value.pictures)
+                }
+            override fun component1() = value
+            override fun component2(): (PersonalListingDraft) -> Unit = { value = it }
+        }
+    }
 }
 
 class ListingOptionsViewModel(private val marketplace: MarketplaceRepository) : ViewModel() {
@@ -132,9 +201,14 @@ internal fun ListingForm(
     options: ListingOptionsViewModel,
     session: ExchangeSession,
 ) {
-    val picture = draft.picture
     val requestId = draft.requestKey
     var confirm by remember { mutableStateOf(false) }
+    var pickingArea by remember { mutableStateOf(false) }
+    if (pickingArea) MarketNeighborhoodPicker(emptyList(), city = draft.city?.id, multi = false,
+        close = { pickingArea = false }, apply = { choices ->
+            choices.singleOrNull()?.let { onChange(draft.copy(neighborhood = it.name, neighborhoodId = it.id)) }
+            pickingArea = false
+        })
     key(draft.step) {
         val condition = stringResource(if (draft.used) Resources.String.VendorConditionUsed else Resources.String.VendorConditionNew)
         Column(
@@ -171,7 +245,9 @@ internal fun ListingForm(
                     )
                 }
                 1 -> {
-                    ListingPicker(picture) { onChange(draft.copy(picture = it)) }
+                    ListingDraftGallery(draft.pictures, !session.busy) { pictures ->
+                        onChange(draft.copy(picture = pictures.firstOrNull(), otherPictures = pictures.drop(1)))
+                    }
                     OutlinedTextField(draft.title, { onChange(draft.copy(title = it.take(120))) }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(Resources.String.ListingTitle)) }, singleLine = true)
                     SegmentedControl(
@@ -191,15 +267,18 @@ internal fun ListingForm(
                         is AppResult.Success -> if (cities.data.isEmpty()) StatusMessage(stringResource(Resources.String.CapCommonEmpty))
                         else SelectField(
                             stringResource(Resources.String.CityPlaceholder), draft.city,
-                            cities.data, { it.name }, { onChange(draft.copy(city = it, neighborhood = "")) },
+                            cities.data, { it.name }, { onChange(draft.copy(city = it, neighborhood = "", neighborhoodId = null)) },
                         )
                     }
-                    OutlinedTextField(draft.neighborhood, { onChange(draft.copy(neighborhood = it.take(100))) }, Modifier.fillMaxWidth(),
+                    OutlinedButton(onClick = { pickingArea = true }, enabled = draft.city != null) {
+                        Text(stringResource(Resources.String.MarketManualArea))
+                    }
+                    OutlinedTextField(draft.neighborhood, { onChange(draft.copy(neighborhood = it.take(100), neighborhoodId = null)) }, Modifier.fillMaxWidth(),
                         singleLine = true, label = { Text(stringResource(Resources.String.ListingNeighborhood)) })
                 }
                 else -> {
                     Text(stringResource(Resources.String.ExchangeSubmitInfo), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    ListingImage(picture)
+                    ListingGallery(draft.pictures)
                     Text(draft.title, style = MaterialTheme.typography.titleMedium)
                     Text(listOfNotNull(draft.category?.label, condition, draft.city?.name, draft.neighborhood).joinToString(" • "))
                     Text(draft.description)
@@ -208,13 +287,14 @@ internal fun ListingForm(
                     }
                 }
             }
+            if (draft.storageFailed) StatusMessage(stringResource(Resources.String.AdDraftSaveFailed)) { onChange(draft) }
             session.error?.let { Text(failure(it), color = MaterialTheme.colorScheme.error) }
             if (session.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             if (confirm) ExchangeConfirm(stringResource(Resources.String.ExchangeSubmitInfo) + "\n" + draft.title,
                 session.busy, { confirm = false }) {
                 confirm = false
                 draft.submission(requestId)?.let { input ->
-                    session.execute({ session.api.create(input.copy(photo = picture)) }) { result ->
+                    session.execute({ session.api.create(input.copy(photos = draft.pictures)) }) { result ->
                         if (result.id == input.id) onSubmitted(result)
                     }
                 }
@@ -225,7 +305,7 @@ internal fun ListingForm(
                 }
                 ActionButton(
                     onClick = { if (draft.step == 3) confirm = true else if (draft.canAdvance) onChange(draft.copy(step = draft.step + 1)) },
-                    modifier = Modifier.weight(1f), enabled = !session.busy && (draft.canAdvance || draft.submission(requestId) != null),
+                    modifier = Modifier.weight(1f), enabled = !session.busy && !draft.storagePending && (draft.canAdvance || draft.submission(requestId) != null),
                 ) {
                     Text(stringResource(when (draft.step) {
                         1 -> Resources.String.AdNextPrice

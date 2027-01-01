@@ -45,6 +45,10 @@ fun LocationResponse.toDomain() = MarketplaceLocation(
 
 fun ShopResponse.toDomain() = Shop(
     id = id,
+    rejectionReason = rejectionReason,
+    reviewedByUserId = reviewedByUserId,
+    reviewedAt = reviewedAt,
+    reviewRevision = reviewRevision,
     locationId = locationId,
     locationName = locationName,
     rastehId = rastehId,
@@ -73,6 +77,8 @@ fun ShopResponse.toDomain() = Shop(
 
 fun ProductResponse.toDomain() = Product(
     catalogVariantId = catalogVariantId,
+    specifications = specifications,
+    sellerDistanceMeters = sellerDistanceMeters,
     shopLogo = shopLogo,
     shopLocation = shopLocation,
     shopRating = shopRating,
@@ -108,7 +114,10 @@ fun ReviewResponse.toDomain() = Review(
 
 fun com.kazemieh.network.marketplace.dto.response.ReportResponse.toDomain() = com.kazemieh.domain.marketplace.Report(
     id = id, userId = userId, targetType = targetType, targetId = targetId,
-    reason = reason, status = status, createdAt = createdAt,
+    reason = reason, status = status, createdAt = createdAt, decisionRevision = decisionRevision,
+    decisions = decisions.map {
+        com.kazemieh.domain.marketplace.ReportDecision(it.revision, it.previousStatus, it.status, it.actorUserId, it.reason, it.decidedAt)
+    },
 )
 
 fun OrderResponse.toDomain() = Order(

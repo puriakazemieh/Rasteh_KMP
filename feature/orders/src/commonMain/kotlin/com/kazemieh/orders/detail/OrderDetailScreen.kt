@@ -40,7 +40,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun OrderDetailScreen(
     orderId: Long,
     navigateBack: () -> Unit,
-    navigateToTracking: (Long) -> Unit
+    navigateToTracking: (Long) -> Unit,
+    navigateToPaymentStatus: ((Long) -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<OrderDetailViewModel>()
     val state by viewModel.state.collectAsState()
@@ -240,6 +241,12 @@ fun OrderDetailScreen(
                             }
 
                             Spacer(modifier = Modifier.height(24.dp))
+
+                            if (order.status == "PLACED" && navigateToPaymentStatus != null) {
+                                PrimaryButton(text = stringResource(Resources.String.CheckoutReceiptAction),
+                                    onClick = { navigateToPaymentStatus(order.id) }, secondary = true)
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
 
                             if (order.status == "PLACED" || order.status == "PROCESSING") {
                                 PrimaryButton(

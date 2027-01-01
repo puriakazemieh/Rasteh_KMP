@@ -24,6 +24,10 @@ for field in ('reason', 'boost'):
     assert provided['AdAction'][field] == 'String?'
     assert expected['AdAction'][field] == 'String'
     provided['AdAction'][field] = 'String'
+# The client sends an empty array by default. The backend also accepts older requests that omit photos.
+assert provided['ListingInput']['photos'] == 'List<String>?'
+assert expected['ListingInput']['photos'] == 'List<String>'
+provided['ListingInput']['photos'] = 'List<String>'
 assert provided == expected and len(provided) >= 14, [
     key for key in provided.keys() | expected.keys() if provided.get(key) != expected.get(key)
 ]

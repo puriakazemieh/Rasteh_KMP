@@ -1,5 +1,7 @@
 package com.kazemieh.data.auth.source
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.network.auth.dto.request.*
 import com.kazemieh.network.auth.dto.response.*
 import com.kazemieh.domain.auth.*
@@ -15,7 +17,7 @@ interface AuthDataSource {
     suspend fun resetPassword(token: String, newPassword: String): AppResult<Unit>
     suspend fun restoreWebSession(): AppResult<Auth>
 
-    suspend fun sendLoginOtp(mobile: String): AppResult<Unit>
+    suspend fun sendLoginOtp(mobile: String): AppResult<LoginOtpDelivery>
     suspend fun loginWithOtp(mobile: String, otpCode: String): AppResult<Auth>
     suspend fun resetPasswordWithOtp(mobile: String, otpCode: String, newPassword: String): AppResult<Unit>
     suspend fun logout(refreshToken: String): AppResult<Unit>

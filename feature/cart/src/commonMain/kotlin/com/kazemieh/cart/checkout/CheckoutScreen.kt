@@ -67,10 +67,11 @@ fun CheckoutScreen(
     totalAmount: Double,
     navigateBack: () -> Unit,
     navigateToPaymentCompleted: (Boolean?, String?) -> Unit,
+    navigateToReceipt: (String) -> Unit = {},
 ) {
     val viewModel = koinViewModel<CheckoutViewModel>()
     val state by viewModel.state.collectAsState()
-    CheckoutContent(totalAmount, navigateBack, navigateToPaymentCompleted, state, viewModel.effect, viewModel::handleIntent)
+    CheckoutContent(totalAmount, navigateBack, navigateToPaymentCompleted, state, viewModel.effect, viewModel::handleIntent, navigateToReceipt)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,6 +83,7 @@ fun CheckoutContent(
     state: CheckoutState,
     effects: kotlinx.coroutines.flow.Flow<CheckoutEffect>,
     onIntent: (CheckoutIntent) -> Unit,
+    navigateToReceipt: (String) -> Unit = {},
 ) {
     val messageBarState = rememberMessageBarState()
     val colors = AppTheme.colors
@@ -89,7 +91,6 @@ fun CheckoutContent(
     val uriHandler = LocalUriHandler.current
 
     var showAddressBottomSheet by remember { mutableStateOf(false) }
-    var selectedMethod by remember { mutableStateOf(0) } // 0 = درگاه، 1 = در محل
     val addressAddedSuccessMessage = stringResource(Resources.String.AddressAddedSuccessfully)
 
     LaunchedEffect(Unit) {
@@ -100,14 +101,20 @@ fun CheckoutContent(
                     messageBarState.addSuccess(addressAddedSuccessMessage)
                 }
                 is CheckoutEffect.NavigateToPaymentCompleted -> navigateToPaymentCompleted(effect.success, effect.error)
-                is CheckoutEffect.OpenZarinpal -> uriHandler.openUri(effect.url)
+                is CheckoutEffect.VerifyReceipt -> navigateToReceipt(effect.id)
+                is CheckoutEffect.OpenZarinpal -> {
+                    if (runCatching { uriHandler.openUri(effect.url) }.isFailure) {
+                        messageBarState.addError(Resources.String.PendingPaymentCheck)
+                    }
+                }
                 is CheckoutEffect.ShowError -> messageBarState.addError(effect.message)
             }
         }
     }
 
-    val walletUsed = if (state.useWallet) min(state.walletBalance, totalAmount) else 0.0
-    val remaining = (totalAmount - walletUsed).coerceAtLeast(0.0)
+    val quote = (state.quote as? com.kazemieh.common.AppResult.Success)?.data
+    val formatter = com.kazemieh.designsystem.RastehPriceFormatter::checkoutIrr
+    val editable = state.placedOrderId == null && !state.isLoading
 
     Scaffold(containerColor = colors.background) { padding ->
         ContentWithMessageBar(
@@ -227,31 +234,46 @@ fun CheckoutContent(
                                 onCheckedChange = { onIntent(CheckoutIntent.ToggleUseWallet(it)) }
                             )
                         }
-                        if (state.useWallet) {
+                        if (state.useWallet && quote != null) {
                             Spacer(Modifier.height(14.dp))
                             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                             Spacer(Modifier.height(12.dp))
-                            SummaryRow(stringResource(Resources.String.CoFromWallet), stringResource(Resources.String.PriceFormat, walletUsed), colors.ok)
+                            SummaryRow(stringResource(Resources.String.CoFromWallet), formatter(quote.wallet), colors.ok)
                             Spacer(Modifier.height(7.dp))
-                            SummaryRow(stringResource(Resources.String.CoRemainingGateway), stringResource(Resources.String.PriceFormat, remaining), colors.onSurface)
+                            SummaryRow(stringResource(Resources.String.CoRemainingGateway), formatter(quote.payable), colors.onSurface)
                         }
                     }
 
                     Spacer(Modifier.height(22.dp))
 
+                    SectionTitle(stringResource(Resources.String.CheckoutDeliveryMethod))
+                    PaymentOption(stringResource(Resources.String.CheckoutStandard), state.delivery == "STANDARD") {
+                        if (editable) onIntent(CheckoutIntent.SelectDelivery("STANDARD"))
+                    }
+                    PaymentOption(stringResource(Resources.String.CheckoutCourier), state.delivery == "COURIER") {
+                        if (editable) onIntent(CheckoutIntent.SelectDelivery("COURIER"))
+                    }
+                    val pickup = quote?.pickupDestination
+                    if (pickup != null || state.delivery == "PICKUP") {
+                        PaymentOption(stringResource(Resources.String.CheckoutPickup), state.delivery == "PICKUP") {
+                            if (editable) onIntent(CheckoutIntent.SelectDelivery("PICKUP"))
+                        }
+                        if (state.delivery == "PICKUP" && pickup != null) Text(pickup)
+                    }
+                    Spacer(Modifier.height(14.dp))
                     // ---- شیوه پرداخت ----
                     SectionTitle(stringResource(Resources.String.CoPaymentMethod))
                     Spacer(Modifier.height(11.dp))
                     PaymentOption(
                         label = stringResource(Resources.String.PayWithZarinpal),
-                        selected = selectedMethod == 0,
-                        onClick = { selectedMethod = 0 }
+                        selected = state.paymentMode == "GATEWAY",
+                        onClick = { if (editable) onIntent(CheckoutIntent.SelectPayment("GATEWAY")) }
                     )
                     Spacer(Modifier.height(10.dp))
                     PaymentOption(
                         label = stringResource(Resources.String.PayOnDelivery),
-                        selected = selectedMethod == 1,
-                        onClick = { selectedMethod = 1 }
+                        selected = state.paymentMode == "COD",
+                        onClick = { if (editable) onIntent(CheckoutIntent.SelectPayment("COD")) }
                     )
 
                     Spacer(Modifier.height(22.dp))
@@ -268,31 +290,41 @@ fun CheckoutContent(
                             .border(1.dp, colors.line, RoundedCornerShape(Radius.md))
                             .padding(18.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(stringResource(Resources.String.CoPayable), fontSize = FontSize.REGULAR, fontWeight = FontWeight.Bold, color = colors.onSurface)
-                            Text(
-                                text = stringResource(Resources.String.PriceFormat, totalAmount),
-                                fontSize = FontSize.MEDIUM,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = colors.primary
-                            )
+                        when {
+                            quote != null -> {
+                                SummaryRow(stringResource(Resources.String.SubtotalLabel), formatter(quote.subtotal), colors.onSurface)
+                                SummaryRow(stringResource(Resources.String.ShippingLabel), formatter(quote.shipping), colors.onSurface)
+                                if (quote.discount > 0) SummaryRow(stringResource(Resources.String.DiscountAmount), formatter(quote.discount), colors.ok)
+                                SummaryRow(stringResource(Resources.String.CoPayable), formatter(quote.payable), colors.primary)
+                                if (!quote.available) Text(stringResource(Resources.String.OutOfStock), color = colors.sale)
+                                if (quote.paymentMode == "GATEWAY" && quote.payable > 0 && !quote.gatewayEnabled) {
+                                    Text(stringResource(Resources.String.CheckoutGatewayUnavailable), color = colors.sale)
+                                }
+                            }
+                            state.quote is com.kazemieh.common.AppResult.Error -> {
+                                Text(stringResource(Resources.String.CheckoutQuoteError), color = colors.sale)
+                                androidx.compose.material3.TextButton(onClick = { onIntent(CheckoutIntent.RefreshQuote) }) {
+                                    Text(stringResource(Resources.String.CapCommonRetry))
+                                }
+                            }
+                            state.quote == com.kazemieh.common.AppResult.Loading -> CircularProgressIndicator()
+                            else -> Text(stringResource(Resources.String.CheckoutQuote))
                         }
                     }
 
                     Spacer(Modifier.height(18.dp))
 
                     PrimaryButton(
-                        text = stringResource(Resources.String.CoPayAndSubmit),
-                        enabled = state.isFormValid && !state.isLoading,
-                        onClick = {
-                            if (selectedMethod == 0) onIntent(CheckoutIntent.PayWithZarinpal)
-                            else onIntent(CheckoutIntent.PayOnDelivery)
-                        }
+                        text = stringResource(if (state.placedOrderId != null) Resources.String.CheckoutResume
+                            else if (state.paymentMode == "COD") Resources.String.PayOnDelivery else Resources.String.CoPayAndSubmit),
+                        enabled = !state.isLoading && (state.placedOrderId != null ||
+                            state.isFormValid && quote?.available == true &&
+                                (quote.paymentMode == "COD" || quote.payable == 0L || quote.gatewayEnabled)),
+                        onClick = { onIntent(CheckoutIntent.PayWithZarinpal) }
                     )
+                    if (state.placedOrderId != null) androidx.compose.material3.TextButton(
+                        onClick = { onIntent(CheckoutIntent.CheckPlacedOrder) },
+                    ) { Text(stringResource(Resources.String.CheckoutReceiptAction)) }
                 }
 
                 if (state.isLoading) {

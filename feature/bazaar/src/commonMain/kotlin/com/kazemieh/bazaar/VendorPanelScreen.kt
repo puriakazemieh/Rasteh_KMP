@@ -36,7 +36,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import com.kazemieh.designsystem.StatusMessage
@@ -54,8 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
 import com.kazemieh.common.util.toFaDigits
@@ -71,6 +68,7 @@ private val VENDOR_TAB_RES = listOf(
     Resources.String.VendorTabOrders,
     Resources.String.VendorTabOffers,
     Resources.String.MoreStatsPerf,
+    Resources.String.VendorInbox,
 )
 
 /** پنلِ فروشنده (Vendor app v3): داشبورد/محصولات/سفارش‌ها/پیشنهادها. */
@@ -79,6 +77,8 @@ private val VENDOR_TAB_RES = listOf(
 fun VendorPanelScreen(
     navigateBack: () -> Unit,
     navigateToBecomeVendor: () -> Unit,
+    navigateToAddProduct: (Long) -> Unit = {},
+    openConversation: (Long, String) -> Unit = { _, _ -> },
     viewModel: VendorPanelViewModel = koinViewModel(),
     initialTab: Int = 0,
 ) {
@@ -91,7 +91,15 @@ fun VendorPanelScreen(
             appliedTab = true
         }
     }
-    var showAdd by rememberSaveable(state.shopId, state.published) { mutableStateOf(false) }
+    fun openProductForm() { state.shopId?.let(navigateToAddProduct) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && viewModel.state.value.shopId != null) viewModel.reloadShop()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it); viewModel.consumeMessage() } }
 
     Scaffold(
@@ -105,7 +113,7 @@ fun VendorPanelScreen(
         },
         floatingActionButton = {
             if (state.shopId != null && state.tab == 1) {
-                FloatingActionButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(Resources.String.VendorAddProduct)) }
+                FloatingActionButton(onClick = ::openProductForm) { Icon(Icons.Default.Add, contentDescription = stringResource(Resources.String.VendorAddProduct)) }
             }
         },
     ) { padding ->
@@ -134,10 +142,11 @@ fun VendorPanelScreen(
                             }
                             TabBar(tab = state.tab, onTab = viewModel::onTab)
                             when (state.tab) {
-                                0 -> DashboardTab(state, viewModel::reloadShop, viewModel::onTab, { showAdd = true })
+                                0 -> DashboardTab(state, viewModel::reloadShop, viewModel::onTab, ::openProductForm)
                                 1 -> ProductsTab(state, viewModel::reloadShop, onDelete = viewModel::deleteProduct, onToggle = viewModel::toggleProductActive)
                                 2 -> OrdersTab(state, viewModel::reloadShop, onStatus = viewModel::updateOrderStatus)
                                 4 -> VendorSales(state.orders, viewModel::reloadShop)
+                                5 -> ShopInboxTab(state, viewModel::loadInbox, openConversation)
                                 else -> OffersTab(state, viewModel::reloadShop, onAccept = viewModel::acceptOffer, onReject = viewModel::rejectOffer)
                             }
                         }
@@ -147,11 +156,6 @@ fun VendorPanelScreen(
         }
     }
 
-    if (showAdd) {
-        AddProductDialog(busy = state.busy, onDismiss = { if (!state.busy) showAdd = false }) { name, price, stock, condition ->
-            viewModel.createProduct(name, price, stock, condition)
-        }
-    }
 }
 
 @Composable
@@ -168,7 +172,7 @@ private fun TabBar(tab: Int, onTab: (Int) -> Unit) {
 @Composable
 internal fun DashboardTab(
     state: VendorPanelState, onRetry: () -> Unit, onTab: (Int) -> Unit,
-    onAdd: () -> Unit, now: kotlin.time.Instant = kotlin.time.Clock.System.now(),
+    onAdd: () -> Unit,
 ) {
     val a = state.analytics
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -189,11 +193,18 @@ internal fun DashboardTab(
             StatCard(stringResource(Resources.String.VendorTabProducts), a.productCount.toFaDigits(), Modifier.weight(1f))
             StatCard(stringResource(Resources.String.VendorPendingOffers), a.pendingOffers.toFaDigits(), Modifier.weight(1f))
         }
+        a.week.lastOrNull()?.let { today ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                StatCard(stringResource(Resources.String.VendorTodaySales), money(today.sales), Modifier.weight(1f))
+                StatCard(stringResource(Resources.String.VendorTodayVisits), today.visits.toFaDigits(), Modifier.weight(1f))
+            }
+            WeeklyRevenue(a.week.map { it.sales }) { onTab(4) }
+        }
         when (val orders = state.orders) {
             AppResult.Loading -> CircularProgressIndicator()
             is AppResult.Error -> StatusMessage(stringResource(Resources.String.VendorError), onRetry)
             is AppResult.Success -> {
-                WeeklyRevenue(orders.data, now) { onTab(4) }
+
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Resources.String.VendorTabOrders), Modifier.weight(1f), fontWeight = FontWeight.Bold)
                     TextButton(onClick = { onTab(2) }) { Text(stringResource(Resources.String.HomeSeeAll)) }
@@ -210,6 +221,7 @@ internal fun DashboardTab(
         com.kazemieh.designsystem.ActionButton(onAdd, Modifier.fillMaxWidth(), !state.busy) {
             Text(stringResource(Resources.String.VendorAddProduct))
         }
+        TextButton(onClick = { onTab(5) }) { Text(stringResource(Resources.String.VendorInbox)) }
         Text(stringResource(Resources.String.VendorRating) + " · " + a.rating.toString().toFaDigits(),
             style = MaterialTheme.typography.bodySmall)
     }
@@ -298,37 +310,6 @@ internal fun OffersTab(state: VendorPanelState, onRetry: () -> Unit, onAccept: (
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AddProductDialog(busy: Boolean, onDismiss: () -> Unit, onSubmit: (String, Double, Int, String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var price by rememberSaveable { mutableStateOf("") }
-    var stock by rememberSaveable { mutableStateOf("") }
-    var condition by rememberSaveable { mutableStateOf("NEW") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Resources.String.VendorAddProduct), fontWeight = FontWeight.Bold) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                TextField(enabled = !busy, value = name, onValueChange = { name = it }, placeholder = { Text(stringResource(Resources.String.VendorProductName)) }, singleLine = true)
-                Spacer(Modifier.height(8.dp))
-                TextField(enabled = !busy, value = price, onValueChange = { if (it.all { c -> c.isDigit() }) price = it }, placeholder = { Text(stringResource(Resources.String.VendorPriceInput)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                Spacer(Modifier.height(8.dp))
-                TextField(enabled = !busy, value = stock, onValueChange = { if (it.all { c -> c.isDigit() }) stock = it.map { c -> c.digitToInt() }.joinToString("") }, placeholder = { Text(stringResource(Resources.String.VendorStockInput)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("NEW" to Resources.String.VendorConditionNew, "USED" to Resources.String.VendorConditionUsed).forEach { (v, lblRes) ->
-                        val lbl = stringResource(lblRes)
-                        OutlinedButton(enabled = !busy, onClick = { condition = v }, shape = RoundedCornerShape(10.dp)) { Text(if (condition == v) "● $lbl" else lbl) }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { wholeAmount(price, allowZero = true)?.let { onSubmit(name, it, stock.toIntOrNull() ?: 0, condition) } }, enabled = !busy && name.isNotBlank() && wholeAmount(price, allowZero = true) != null && (stock.isBlank() || stock.toIntOrNull()?.let { it >= 0 } == true)) { Text(stringResource(Resources.String.VendorAdd)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Resources.String.LegacyCancel)) } },
-    )
 }
 
 @Composable

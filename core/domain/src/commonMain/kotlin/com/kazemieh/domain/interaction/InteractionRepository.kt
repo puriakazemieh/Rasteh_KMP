@@ -10,6 +10,7 @@ interface InteractionRepository {
     // chat
     suspend fun startConversation(shopId: Long): AppResult<Conversation>
     suspend fun getConversations(): AppResult<List<Conversation>>
+    suspend fun getShopConversations(shopId: Long, page: Int): AppResult<ShopInbox> = AppResult.Error("SHOP_INBOX_UNAVAILABLE")
     suspend fun getMessages(conversationId: Long): AppResult<List<Message>>
     suspend fun sendMessage(conversationId: Long, body: String): AppResult<Message>
 

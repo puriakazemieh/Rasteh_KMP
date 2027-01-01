@@ -77,9 +77,11 @@
 |com.kazemieh.rasteh.trust.application.TrustServiceTest|6|0|0|0|
 |com.kazemieh.rasteh.trust.domain.TrustDomainTest|4|0|0|0|
 |com.kazemieh.rasteh.waitlist.WaitlistTest|1|0|0|0|
+|com.kazemieh.rasteh.wallet.ApiIrPayoutOwnershipTest|3|0|0|0|
+|com.kazemieh.rasteh.wallet.PayoutOwnershipGatewayTest|2|0|0|0|
 |com.kazemieh.rasteh.wallet.WalletServiceSecurityTest|1|0|0|0|
 |com.kazemieh.rasteh.wallet.WalletWithdrawalConcurrencyTest|1|0|0|0|
 |com.kazemieh.rasteh.wholesale.WholesaleTest|1|0|0|0|
 |com.kazemieh.rasteh.workspace.application.WorkspaceServiceTest|4|0|0|0|
 |com.kazemieh.rasteh.workspace.domain.WorkspaceDomainTest|2|0|0|0|
-|جمع|167|0|0|0|
+|جمع|172|0|0|0|

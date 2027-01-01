@@ -1,6 +1,10 @@
 package com.kazemieh.bazaar
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import com.kazemieh.designsystem.Resources
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
@@ -22,7 +26,15 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.kazemieh.common.exchange.*
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.auth.AccountSession
+import com.kazemieh.settings.ConnectedDevicesContent
+import com.kazemieh.settings.ConnectedDevicesState
+import com.kazemieh.common.AppLanguage
 import com.kazemieh.common.AppThemeMode
+import com.kazemieh.designsystem.AppFont
+import com.kazemieh.designsystem.Res as DesignRes
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import kotlinx.coroutines.runBlocking
 import com.kazemieh.designsystem.AppTheme
 import com.kazemieh.designsystem.ProvideWindowSizeClass
 import com.kazemieh.domain.marketplace.Product
@@ -98,7 +110,8 @@ class RedesignRenderTest {
         val rejected = ad.copy(state = "REJECTED", events = listOf(AdEvent("REJECT", "تصویر نامرتبط است", "2026-12-08")))
         val credit = CreditPlan(1, product.name, 800000, 1800000, 1500000, (1..4).map {
             Due(it, 200000, "2027-0$it-01", false)
-        })
+        }, quantity = 2, shipping = 6000, delivery = "COURIER", availableStock = 8, gatewayEnabled = true,
+            fullPayment = Due(1, 800000, "2027-01-01", false))
         val samples = MarketRouteSamples(products, storefront)
         val directory = File("build/reports/redesign").apply { mkdirs() }
         val failed = mutableSetOf<String>()
@@ -106,7 +119,7 @@ class RedesignRenderTest {
         for (width in listOf(320, 390, 600)) for (scale in listOf(1f, 1.5f)) {
             for (mode in listOf(AppThemeMode.LIGHT, AppThemeMode.DARK)) for (screen in listOf("home", "admin", "offline", "history", "product", "shop", "stores", "faq", "shopEdit", "perks", "shopQr", "cityPicker", "permissions", "results", "trustActivity",
                 "adPending", "activeAd", "promoteAd", "closeAd", "credit", "installments", "myInstallments", "myAds",
-                "moderationQueue", "moderationDetail", "appeal", "payout", "bookmarks", "bookmarksEmpty", "bookmarksOffline", "bookmarksLoading", "shopInfo", "reviews", "localListing", "sellers", "compareSpecs", "priceAlert", "visualSearch") + samples.keys) {
+                "moderationQueue", "moderationDetail", "appeal", "payout", "bookmarks", "bookmarksEmpty", "bookmarksOffline", "bookmarksLoading", "shopInfo", "reviews", "localListing", "sellers", "compareSpecs", "priceAlert", "visualSearch", "connectedDevices") + samples.keys) {
                 if (screen in failed) continue
                 try {
                     val scene = ImageComposeScene(width, 844, Density(1f, scale), LayoutDirection.Rtl) {
@@ -115,6 +128,12 @@ class RedesignRenderTest {
                             ProvideWindowSizeClass {
                                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                                     when (screen) {
+                                        "connectedDevices" -> ConnectedDevicesContent(
+                                            ConnectedDevicesState(AppResult.Success(listOf(
+                                                AccountSession("first", "ANDROID", "2026-12-24T11:20:00Z", "2027-01-01T08:30:00Z", true),
+                                                AccountSession("second", "WEB", "2026-12-27T09:20:00Z", "2026-12-30T10:10:00Z", false),
+                                            ))), {}, {}, {},
+                                        )
                                         "bookmarks", "bookmarksEmpty", "bookmarksOffline", "bookmarksLoading" -> {
                                             val saved = com.kazemieh.domain.interaction.Bookmark(1, null, null, null, 1, product.name,
                                                 null, imageUrl = "generated-2", productPrice = 2450000)
@@ -133,11 +152,14 @@ class RedesignRenderTest {
                                                     "myInstallments" -> PlanSummary(credit.copy(orderId = 21, status = "COMPLETED",
                                                         dues = credit.dues.map { it.copy(paid = it.number == 1) }), false) {}
                                                     "payout" -> SettlementSummary(SellerBalance(1, store.name, 800000, 40000,
-                                                        210000, 760000, listOf(21), listOf(CashOut(8, 95000, "PENDING", "1324", null)), canWithdraw = true), false) { _, _ -> }
+                                                        210000, 760000, listOf(21), listOf(CashOut(8, 95000, "PENDING", "1324", null, "VERIFIED", "ملت")), canWithdraw = true), false) { _, _ -> }
                                                     "myAds" -> ListingList(listOf(ad, pending.copy(id = "pending")), ExchangePage.Mine, false) {}
-                                                    "moderationQueue" -> ListingList(listOf(pending, ad.copy(id = "b", state = "APPEALED"),
-                                                        ad.copy(id = "c", state = "REPORTED")), ExchangePage.Review, false) {}
-                                                    "moderationDetail" -> ListingDetails(pending, ExchangePage.Review, false, startChat = {}) {}
+                                                    "moderationQueue" -> ModerationQueueContent("", "",
+                                                        listOf(pending, ad.copy(id = "b", state = "APPEALED"), ad.copy(id = "c", state = "REPORTED")),
+                                                        false, false, null, true, {}, {}, {}, {}, {})
+                                                    "moderationDetail" -> ListingDetails(pending.copy(
+                                                        duplicateAssessment = DuplicateAssessment(emptyList(), false)),
+                                                        ExchangePage.Review, false, startChat = {}) {}
                                                     else -> ListingDetails(when (screen) {
                                                         "appeal" -> rejected
                                                         "adPending" -> pending
@@ -160,8 +182,13 @@ class RedesignRenderTest {
                                             CityOption("کرج", "البرز", true) {}
                                         }
                                         "permissions" -> Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            MemberLabel(com.kazemieh.domain.authorization.StoreMember("a", 1, 21, "MANAGER", "ACTIVE"))
-                                            MemberLabel(com.kazemieh.domain.authorization.StoreMember("b", 1, 31, "SUPPORT", "INVITED"))
+                                            Text(stringResource(Resources.String.PlatformManagers), style = MaterialTheme.typography.titleLarge)
+                                            OutlinedTextField("", {}, Modifier.fillMaxWidth(), singleLine = true,
+                                                label = { Text(stringResource(Resources.String.PlatformManagerSearch)) })
+                                            PlatformManagerCard(com.kazemieh.domain.authorization.PlatformManager(
+                                                "a", 21, "آرمان صالحی", "SUPERADMIN", "2026-01-08"))
+                                            PlatformManagerCard(com.kazemieh.domain.authorization.PlatformManager(
+                                                "b", 31, "نسترن ملکی", "ADMIN", "2026-01-10"))
                                         }
                                         "results" -> Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                             CanonicalSearchResultCard(com.kazemieh.domain.search.CanonicalSearchResult(
@@ -185,17 +212,30 @@ class RedesignRenderTest {
                                                 Text("ذخیرهٔ تغییرات")
                                             }
                                         }
-                                        "perks" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                            AppliedCode(com.kazemieh.domain.cart.Cart(emptyList(), subtotal = 50000.0,
-                                                totalQty = 1, appliedDiscountCode = "TEST", discountAmount = 5000.0))
+                                        "perks" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Text(stringResource(Resources.String.CustomerSavings), style = MaterialTheme.typography.titleLarge)
+                                            CustomerDiscountCard(com.kazemieh.common.services.CustomerDiscount(
+                                                1, "MEHRA15", "PERCENTAGE", 15.0, 10_000_000.0, 3_000_000.0,
+                                                null, "2026-10-23T20:29:59Z", "CLAIMED",
+                                            ), true, {}, {})
                                             RewardProgress(com.kazemieh.domain.loyalty.UserStampCard(stampsEarned = 3),
                                                 com.kazemieh.domain.loyalty.ShopStampProgram(titleFa = "کارت آزمایشی", rewardDescriptionFa = "ارسال رایگان"))
                                         }
-                                        "faq" -> com.kazemieh.support.ContactUsScreen({}, {}, {}, {})
+                                        "faq" -> com.kazemieh.support.ContactUsScreen({}, {}, {}, {}) {
+                                            Text(stringResource(Resources.String.SupportMyTickets), style = MaterialTheme.typography.titleMedium)
+                                            com.kazemieh.support.SupportTicketCard(com.kazemieh.common.services.SupportTicket(
+                                                "fixture", "پیگیری بازپرداخت", "ANSWERED", "2026-10-23T09:00:00Z",
+                                            )) {}
+                                        }
                                         "home" -> HomeContent(home.copy(newestShops = AppResult.Success(listOf(storefront.copy(logoUrl = "generated-7")))), {}, {}, {}, {}, {}, {})
                                         "stores" -> HomeContent(home.copy(homeTab = HomeTab.SHOPS, newestShops = AppResult.Success(listOf(storefront))), {}, {}, {}, {}, {}, {})
                                         "sellers", "compareSpecs", "priceAlert" -> SellerComparison(
-                                            listOf(product) + sellers, null, {}, { _, _ -> },
+                                            if (screen == "compareSpecs") listOf(product.copy(sellerDistanceMeters = 350,
+                                                specifications = listOf(com.kazemieh.common.discovery.ComparisonSpec("material", "جنس رویه", "چرم طبیعی")))) +
+                                                sellers.map { it.copy(sellerDistanceMeters = 640, specifications = listOf(
+                                                    com.kazemieh.common.discovery.ComparisonSpec("material", "جنس رویه", "چرم مصنوعی"),
+                                                )) } else listOf(product) + sellers, null, {}, { _, _ -> },
                                             startSpecs = screen == "compareSpecs", startAlert = screen == "priceAlert")
                                         "shop", "shopInfo", "reviews" -> ShopContent(
                                             saved = emptySet(), pending = emptySet(), onBookmark = {}, retry = {},
@@ -218,7 +258,7 @@ class RedesignRenderTest {
                                         }
                                         "admin" -> Column(Modifier.fillMaxSize()) {
                                             AdminSections(1, 12, 2) {}
-                                            ReportList(admin, {}) { _, _ -> }
+                                            ReportList(admin, {}) { _, _, _ -> }
                                         }
                                         "offline" -> HomeContent(home.copy(rastehs = AppResult.Error("offline"),
                                             newestProducts = AppResult.Error("offline")), {}, {}, {}, {}, {}, {})
@@ -252,6 +292,47 @@ class RedesignRenderTest {
         }
         if (failed.isNotEmpty()) throw AssertionError("Render failed for $failed").apply {
             failures.forEach(::addSuppressed)
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalResourceApi::class)
+    fun typographyUsesTheSameBilingualFamilyInEveryRole() {
+        val sample = "راسته پ چ ژ گ ک ی ۰۱۲۳۴۵۶۷۸۹ Rasteh 0123456789"
+        runBlocking {
+            for (weight in listOf("regular", "medium", "bold", "extrabold")) {
+                val data = DesignRes.readBytes("font/vazirmatn_$weight.ttf")
+                val face = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, data.inputStream())
+                assertTrue(face.family.startsWith("Vazirmatn"), face.family)
+                assertEquals(-1, face.canDisplayUpTo(sample), "Missing a glyph in Vazirmatn $weight")
+            }
+        }
+
+        for (mode in listOf(AppThemeMode.LIGHT, AppThemeMode.DARK)) for (language in AppLanguage.entries) {
+            var checked = false
+            val scene = ImageComposeScene(390, 320, Density(1f), LayoutDirection.Ltr) {
+                AppTheme(mode, language) {
+                    val typography = MaterialTheme.typography
+                    val font = AppFont()
+                    val styles = listOf(
+                        typography.displayLarge, typography.displayMedium, typography.displaySmall,
+                        typography.headlineLarge, typography.headlineMedium, typography.headlineSmall,
+                        typography.titleLarge, typography.titleMedium, typography.titleSmall,
+                        typography.bodyLarge, typography.bodyMedium, typography.bodySmall,
+                        typography.labelLarge, typography.labelMedium, typography.labelSmall,
+                        LocalTextStyle.current,
+                    )
+                    assertTrue(styles.all { it.fontFamily == font }, "$mode / $language")
+                    checked = true
+                    Text(sample, style = typography.headlineSmall)
+                }
+            }
+            try {
+                scene.render().close()
+                assertTrue(checked)
+            } finally {
+                scene.close()
+            }
         }
     }
 

@@ -24,6 +24,7 @@ data class ShopApplicationResponse(
     val name: String = "",
     val address: String? = null,
     val appealText: String? = null,
+    val phone: String? = null,
 )
 
 @Serializable

@@ -47,6 +47,9 @@ sealed class Screen {
     data object AddProduct : Screen()
 
     @Serializable
+    data class VendorProductForm(val shopId: Long) : Screen()
+
+    @Serializable
     data object AdminManage : Screen()
 
     @Serializable
@@ -212,6 +215,9 @@ sealed class Screen {
     data object Settings : Screen()
 
     @Serializable
+    data object ConnectedDevices : Screen()
+
+    @Serializable
     data object AdminPanel : Screen()
 
     @Serializable
@@ -251,7 +257,7 @@ sealed class Screen {
     data class Checkout(val totalAmount: Double) : Screen()
 
     @Serializable
-    data class PaymentCompleted(val success: Boolean, val error: String? = null) : Screen()
+    data class PaymentCompleted(val success: Boolean, val error: String? = null, val receiptId: String? = null) : Screen()
 
     @Serializable
     data class CategorySearch(val id: Long, val name: String) : Screen()

@@ -41,6 +41,7 @@ data class RfqQuoteDto(
     val availabilityNote: String? = null,
     val validUntil: String = "",
     val status: String = "SUBMITTED",
+    val shippingMinorUnits: Long = 0,
 )
 
 @Serializable
@@ -55,6 +56,8 @@ data class SubmitQuoteDto(
     val priceMinorUnits: Long,
     val availabilityNote: String?,
     val validHours: Int,
+    val shippingMinorUnits: Long = 0,
+    val unitPriceMinorUnits: Long? = null,
 )
 
 interface RfqApi {

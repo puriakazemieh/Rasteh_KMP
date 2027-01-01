@@ -13,5 +13,5 @@ interface WalletRepository {
     suspend fun searchWalletUsers(query: String): AppResult<List<AdminWalletUser>>
     suspend fun adjustWalletBalance(userId: Long, amount: Double, description: String?): AppResult<Unit>
     suspend fun listWithdrawals(status: String?): AppResult<List<AdminWithdrawal>>
-    suspend fun processWithdrawal(id: Long, status: String, adminNote: String?): AppResult<Unit>
+    suspend fun processWithdrawal(id: Long, action: AdminWithdrawalAction): AppResult<Unit>
 }

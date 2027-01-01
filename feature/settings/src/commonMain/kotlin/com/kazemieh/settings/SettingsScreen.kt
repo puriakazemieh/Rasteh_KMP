@@ -75,6 +75,7 @@ fun SettingsScreen(
     notifications: () -> Unit,
     support: () -> Unit,
     signedOut: () -> Unit,
+    connectedDevices: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
     navigateBack: () -> Unit
 ) {
@@ -89,7 +90,7 @@ fun SettingsScreen(
             account = account.copy(name = name, phone = p.mobile ?: p.phone.orEmpty())
         }
     }
-    SettingsContent(navigateBack, state, viewModel::handleIntent, account, openAccount, notifications, support) {
+    SettingsContent(navigateBack, state, viewModel::handleIntent, account, openAccount, notifications, support, connectedDevices) {
         if (!account.busy && loggedIn) {
             account = account.copy(busy = true, failed = false)
             scope.launch {
@@ -115,6 +116,7 @@ fun SettingsContent(
     openAccount: () -> Unit,
     notifications: () -> Unit,
     support: () -> Unit,
+    connectedDevices: (() -> Unit)? = null,
     signOut: () -> Unit,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -188,6 +190,9 @@ fun SettingsContent(
                     stringResource(Resources.String.UpdateProfile))
                 SettingsLink(stringResource(Resources.String.NotifTitle), null, notifications,
                     vector = Icons.Outlined.Notifications)
+                connectedDevices?.let {
+                    SettingsLink(stringResource(Resources.String.ConnectedDevices), Resources.Icon.Person, it)
+                }
             }
             var languageOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             SettingsLink(stringResource(Resources.String.Language), null, { languageOpen = !languageOpen },

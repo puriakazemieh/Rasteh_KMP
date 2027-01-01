@@ -26,6 +26,13 @@ data class BecomeVendorState(
     val isSubmitting: Boolean = false,
     val submitted: Boolean = false,
     val error: String? = null,
+    val progress: com.kazemieh.domain.authorization.SellerApplicationProgress? = null,
+    val applications: List<com.kazemieh.domain.authorization.StoreApplication> = emptyList(),
+    val documentPhoto: String? = null,
+    val documentPreview: String? = null,
+    val claimOtp: String = "",
+    val claimWait: Int = 0,
+    val loadingProgress: Boolean = false,
 ) {
     val canSubmit: Boolean
         get() = name.isNotBlank() && address.isNotBlank() && consent && !isSubmitting && !submitted &&

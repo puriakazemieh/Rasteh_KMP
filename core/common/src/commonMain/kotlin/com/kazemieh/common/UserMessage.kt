@@ -8,6 +8,8 @@ fun String.toUserMessage(): StringResource {
         "USER_NOT_FOUND" -> Res.string.userNotFound
         "EMAIL_ALREADY_EXISTS" -> Res.string.emailAlreadyExists
         "USER_INACTIVE" -> Res.string.userInactive
+        "INVALID_OTP" -> Res.string.invalidOtp
+        "OTP_DELIVERY_UNAVAILABLE" -> Res.string.otpDeliveryUnavailable
         "INVALID_CREDENTIALS" -> Res.string.invalidCredentials
         "ACCESS_DENIED" -> Res.string.accessDenied
         "INVALID_CURRENT_PASSWORD" -> Res.string.invalidCurrentPassword

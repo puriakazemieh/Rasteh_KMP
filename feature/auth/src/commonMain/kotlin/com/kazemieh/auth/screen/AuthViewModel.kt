@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 class AuthViewModel(
     private val loginUseCase: LoginUseCase,
@@ -35,7 +37,8 @@ class AuthViewModel(
     private val validateEmail: ValidateEmail,
     private val validatePassword: ValidatePassword,
     private val validateMobile: ValidateMobile,
-    private val validateUsername: ValidateUsername
+    private val validateUsername: ValidateUsername,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
@@ -112,13 +115,15 @@ class AuthViewModel(
         }
     }
 
-    private fun startTimer() {
+    private fun startTimer(seconds: Int) {
         timerJob?.cancel()
-        _state.update { it.copy(resendTimer = 120) }
+        _state.update { it.copy(resendTimer = seconds) }
+        val started = timeSource.markNow()
         timerJob = viewModelScope.launch {
             while (_state.value.resendTimer > 0) {
-                delay(1000)
-                _state.update { it.copy(resendTimer = it.resendTimer - 1) }
+                delay(1.seconds)
+                val remaining = (seconds - started.elapsedNow().inWholeSeconds).coerceAtLeast(0).toInt()
+                _state.update { it.copy(resendTimer = remaining) }
             }
         }
     }
@@ -132,16 +137,15 @@ class AuthViewModel(
             return
         }
 
-        if (_state.value.isLoading) return
+        if (s.isLoading || s.resendTimer > 0) return
         _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-
-            val result = sendLoginOtpUseCase(s.mobile)
-
-            result.doOnSuccess {
-                _state.update { it.copy(isLoading = false, otpSent = true) }
-                startTimer()
-                _effect.send(AuthEffect.ShowSuccess("OTP_SENT"))
+            sendLoginOtpUseCase(s.mobile).doOnSuccess { delivery ->
+                _state.update {
+                    it.copy(isLoading = false, otpSent = true, otp = if (delivery.sent) "" else it.otp, otpError = null)
+                }
+                startTimer(delivery.retryAfterSeconds)
+                if (delivery.sent) _effect.send(AuthEffect.ShowSuccess("OTP_SENT"))
             }.doOnError { err ->
                 _state.update { it.copy(isLoading = false) }
                 _effect.send(AuthEffect.ShowError(err))

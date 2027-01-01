@@ -19,8 +19,8 @@ class ExchangeRepositoryImpl(private val api: ExchangeApi) : ExchangeRepository 
     override suspend fun grant(id: Long, input: CreditLimit): AppResult<CreditLimit> =
         safeApiCall { api.grant(id, input) }
 
-    override suspend fun browse(): AppResult<List<Listing>> =
-        safeApiCall { api.browse() }
+    override suspend fun browse(neighborhoodIds: List<String>): AppResult<List<Listing>> =
+        safeApiCall { api.browse(neighborhoodIds) }
 
     override suspend fun mine(): AppResult<List<Listing>> =
         safeApiCall { api.mine() }
@@ -40,6 +40,9 @@ class ExchangeRepositoryImpl(private val api: ExchangeApi) : ExchangeRepository 
     override suspend fun queue(): AppResult<List<Listing>> =
         safeApiCall { api.queue() }
 
+    override suspend fun moderationPage(query: String, state: String?, after: String?): AppResult<ModerationPage> =
+        safeApiCall { api.moderationPage(query, state, after) }
+
     override suspend fun moderate(id: String): AppResult<Listing> =
         safeApiCall { api.moderate(id) }
 
@@ -49,6 +52,11 @@ class ExchangeRepositoryImpl(private val api: ExchangeApi) : ExchangeRepository 
     override suspend fun quote(id: Long): AppResult<CreditPlan> =
         safeApiCall { api.quote(id) }
 
+    override suspend fun quote(id: Long, quantity: Int, delivery: String, addressId: Long?): AppResult<CreditPlan> =
+        safeApiCall { api.quote(id, quantity, delivery, addressId) }
+
+    override suspend fun resumeCredit(id: Long): AppResult<CreditPlan> = safeApiCall { api.resumeCredit(id) }
+
     override suspend fun purchase(input: Purchase): AppResult<CreditPlan> =
         safeApiCall { api.purchase(input) }
 
@@ -57,6 +65,9 @@ class ExchangeRepositoryImpl(private val api: ExchangeApi) : ExchangeRepository 
 
     override suspend fun pay(id: Long, input: PayDue): AppResult<CreditPlan> =
         safeApiCall { api.pay(id, input) }
+
+    override suspend fun verifyPayoutOwnership(shop: Long, id: Long, input: VerifyPayoutOwnership): AppResult<SellerBalance> =
+        safeApiCall { api.verifyPayoutOwnership(shop, id, input) }
 
     override suspend fun balances(): AppResult<List<SellerBalance>> =
         safeApiCall { api.balances() }

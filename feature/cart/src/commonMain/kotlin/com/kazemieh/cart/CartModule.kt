@@ -50,7 +50,7 @@ val cartModule = module {
 
     viewModel {
         CheckoutViewModel(
-            createOrderUseCase = get(),
+            checkout = get(),
             getProfileUseCase = get(),
             getCartUseCase = get(),
             addAddressUseCase = get(),
@@ -60,10 +60,5 @@ val cartModule = module {
         )
     }
 
-    viewModel {
-        PaymentViewModel(
-            clearCartUseCase = get(),
-            commerceRepository = getOrNull()
-        )
-    }
+    viewModel { PaymentViewModel(get()) }
 }

@@ -20,6 +20,11 @@ class InteractionDataSourceImpl(
     override suspend fun startConversation(shopId: Long): AppResult<Conversation> = safeApiCall {
         api.startConversation(StartConversationRequest(shopId)).toDomain()
     }
+    override suspend fun getShopConversations(shopId: Long, page: Int) = safeApiCall {
+        val response = api.getShopConversations(shopId, page)
+        com.kazemieh.domain.interaction.ShopInbox(response.items.map { it.toDomain() }, response.hasMore)
+    }
+
     override suspend fun getConversations(): AppResult<List<Conversation>> = safeApiCall {
         api.getConversations().map { it.toDomain() }
     }

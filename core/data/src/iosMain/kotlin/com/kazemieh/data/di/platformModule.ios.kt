@@ -9,4 +9,7 @@ actual fun platformModule(): Module = module {
     single<Settings> {
         createSettings()
     }
+    single<com.kazemieh.domain.marketplace.ListingDraftStore> {
+        com.kazemieh.data.marketplace.repository.ListingDraftStoreImpl(get())
+    }
 }

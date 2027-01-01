@@ -35,5 +35,10 @@ fun AdminWithdrawalResponse.toDomain() = AdminWithdrawal(
     status = status,
     adminNote = adminNote,
     createdAt = createdAt,
-    settlementOrderIds = settlementOrderIds
+    settlementOrderIds = settlementOrderIds,
+    payoutChecks = payoutChecks?.let { checks ->
+        AdminPayoutChecks(checks.ownership, checks.bankName, checks.checkedAt, checks.ledgerShortfall,
+            checks.ledgerConsistent, checks.openCases.map { AdminPayoutCase(it.id, it.orderId, it.reason) },
+            checks.receiptReference, checks.sellerVerification)
+    }
 )

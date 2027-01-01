@@ -14,12 +14,15 @@ import kotlinx.coroutines.launch
 class StoreAccessViewModel(
     private val management: StoreManagementRepository,
     private val marketplace: MarketplaceRepository,
+    private val sellerApplications: SellerApplicationRepository? = null,
 ) : ViewModel() {
     var shops by mutableStateOf<AppResult<List<Shop>>>(AppResult.Loading)
         private set
     var access by mutableStateOf<AppResult<CapabilitySnapshot>>(AppResult.Loading)
         private set
     var members by mutableStateOf<AppResult<List<StoreMember>>>(AppResult.Loading)
+        private set
+    var platformManagers by mutableStateOf<AppResult<List<PlatformManager>>>(AppResult.Loading)
         private set
     var applications by mutableStateOf<AppResult<List<StoreApplication>>>(AppResult.Loading)
         private set
@@ -45,9 +48,18 @@ class StoreAccessViewModel(
                 val snapshot = management.access()
                 if (!isActive) return@launch
                 access = snapshot
+                if (allowed(Capability.PLATFORM_ROLE_READ)) launch {
+                    val result = management.platformManagers()
+                    if (isActive) platformManagers = result
+                }
                 if (allowed(Capability.SHOP_APPLICATION_REVIEW)) {
                     val queue = management.queue()
-                    if (isActive) applications = queue
+                    val claims = sellerApplications?.reviewClaims()
+                    if (isActive) applications = when {
+                        queue is AppResult.Success && claims is AppResult.Success ->
+                            AppResult.Success((queue.data + claims.data).distinctBy { it.id })
+                        else -> queue
+                    }
                 }
                 if (!isActive || !allowed(Capability.SHOP_MEMBERSHIP_MANAGE)) return@launch
             }
@@ -61,6 +73,7 @@ class StoreAccessViewModel(
         failed = false
         access = AppResult.Loading
         applications = AppResult.Loading
+        platformManagers = AppResult.Loading
         members = AppResult.Loading
     }
 
@@ -119,6 +132,20 @@ class StoreAccessViewModel(
         if (decision != ApplicationDecision.APPROVED && reason.isBlank()) return
         change {
             val result = management.review(record.id, decision, reason.trim().ifBlank { null })
+            if (result is AppResult.Success) applications = AppResult.Success(queue - record)
+            result
+        }
+    }
+
+    suspend fun detail(record: StoreApplication) = sellerApplications?.detail(record.id)
+    suspend fun readDocument(record: StoreApplication, document: String) = sellerApplications?.document(record.id, document)
+
+    fun approveClaim(record: StoreApplication) {
+        if (!admin || selected != null || !allowed(Capability.SHOP_APPLICATION_REVIEW)) return
+        val queue = (applications as? AppResult.Success)?.data ?: return
+        if (record !in queue || record.status != "CLAIM_PENDING") return
+        change {
+            val result = sellerApplications?.approve(record.id) ?: AppResult.Error("CLAIM_UNAVAILABLE")
             if (result is AppResult.Success) applications = AppResult.Success(queue - record)
             result
         }

@@ -8,6 +8,8 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val settingsModule = module {
+    viewModel { ConnectedDevicesViewModel(get(), get()) }
+
     // Settings UseCases
     factory { ObserveLanguageUseCase(get()) }
     factory { UpdateLanguageUseCase(get()) }

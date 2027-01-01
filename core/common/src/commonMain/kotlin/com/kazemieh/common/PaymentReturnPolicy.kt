@@ -11,7 +11,7 @@ data class PaymentReturnResolution(
  */
 fun paymentReturnResolution(providerStatus: String): PaymentReturnResolution? =
     when (providerStatus) {
-        "success", "failed" -> PaymentReturnResolution(
+        "success", "failed", "pending" -> PaymentReturnResolution(
             success = false,
             message = "Payment confirmation is pending. Check your orders.",
         )

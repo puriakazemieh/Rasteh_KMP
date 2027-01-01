@@ -13,6 +13,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.services.CustomerDiscount
+import com.kazemieh.domain.services.ServicesRepository
+import com.kazemieh.designsystem.RastehPriceFormatter
+import com.kazemieh.domain.cart.ApplyDiscountUseCase
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.common.util.toFaPrice
 import com.kazemieh.designsystem.Resources
@@ -29,6 +33,8 @@ class AccountBenefitsViewModel(
     val loyalty: LoyaltyRepository,
     val cart: GetCartUseCase,
     val shops: MarketplaceRepository,
+    val services: ServicesRepository,
+    val applyDiscount: ApplyDiscountUseCase,
 ) : ViewModel()
 
 // Requests and results live only as long as the account sheet that requested them.
@@ -72,6 +78,8 @@ fun AccountBenefits(close: () -> Unit) {
             }
         }
         HorizontalDivider()
+        CustomerDiscountsPanel(vm.services, vm.applyDiscount) { retry++ }
+        HorizontalDivider()
         Text(stringResource(Resources.String.CapLoyaltyTitle), style = MaterialTheme.typography.titleMedium)
         AccountResult({ vm.loyalty.listMyCards() }) { cards ->
             if (cards.isEmpty()) Text(stringResource(Resources.String.CapCommonEmpty))
@@ -87,6 +95,107 @@ fun AccountBenefits(close: () -> Unit) {
                                 if (program == null) Text(stringResource(Resources.String.CapCommonEmpty))
                                 else RewardProgress(card, program)
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomerDiscountsPanel(repository: ServicesRepository, apply: ApplyDiscountUseCase, onApplied: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var reload by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf<Long?>(null) }
+    var failed by remember { mutableStateOf<Long?>(null) }
+    var updates by remember { mutableStateOf(emptyMap<Long, CustomerDiscount>()) }
+    Text(stringResource(Resources.String.CustomerDiscountsTitle), style = MaterialTheme.typography.titleMedium)
+    key(reload) {
+        AccountResult({ repository.customerDiscounts() }) { discounts ->
+            if (discounts.isEmpty()) Text(stringResource(Resources.String.CapCommonEmpty))
+            discounts.forEach { original ->
+                val discount = updates[original.id] ?: original
+                CustomerDiscountCard(
+                    discount = discount,
+                    enabled = busy == null,
+                    claim = {
+                        busy = discount.id
+                        failed = null
+                        scope.launch {
+                            try {
+                                when (val response = repository.claimDiscount(discount.id)) {
+                                    is AppResult.Success -> updates = updates + (discount.id to response.data)
+                                    else -> failed = discount.id
+                                }
+                            } finally { busy = null }
+                        }
+                    },
+                    apply = { code ->
+                        busy = discount.id
+                        failed = null
+                        scope.launch {
+                            try {
+                                when (apply(code)) {
+                                    is AppResult.Success -> onApplied()
+                                    else -> failed = discount.id
+                                }
+                            } finally { busy = null }
+                        }
+                    },
+                )
+                if (busy == discount.id) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (failed == discount.id) StatusMessage(stringResource(Resources.String.UnknownError)) {
+                    failed = null
+                    updates = emptyMap()
+                    reload++
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CustomerDiscountCard(
+    discount: CustomerDiscount,
+    enabled: Boolean,
+    claim: () -> Unit,
+    apply: (String) -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val value = if (discount.type == "PERCENTAGE") {
+                discount.value.toString().removeSuffix(".0").toFaDigits() + "٪"
+            } else RastehPriceFormatter.checkoutIrr(discount.value.toLong())
+            Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(when (discount.status) {
+                "AVAILABLE" -> Resources.String.CustomerDiscountAvailable
+                "CLAIMED" -> Resources.String.CustomerDiscountClaimed
+                "EXPIRED" -> Resources.String.CustomerDiscountExpired
+                "UPCOMING" -> Resources.String.CustomerDiscountUpcoming
+                else -> Resources.String.CustomerDiscountUnavailable
+            }))
+            discount.startsAt?.let { Text(stringResource(Resources.String.CustomerDiscountFrom, numericRun(it.take(10)))) }
+            Text(discount.endsAt?.let { stringResource(Resources.String.CustomerDiscountUntil, numericRun(it.take(10))) }
+                ?: stringResource(Resources.String.CustomerDiscountNoExpiry))
+            discount.minOrderRial?.let { Text(stringResource(Resources.String.CustomerDiscountMin,
+                RastehPriceFormatter.checkoutIrr(it.toLong()))) }
+            discount.maxDiscountRial?.let { Text(stringResource(Resources.String.CustomerDiscountCap,
+                RastehPriceFormatter.checkoutIrr(it.toLong()))) }
+            if (discount.status == "AVAILABLE") {
+                Button(onClick = claim, enabled = enabled) { Text(stringResource(Resources.String.CustomerDiscountClaim)) }
+            }
+            discount.code?.let { code ->
+                Text("\u2066$code\u2069", style = MaterialTheme.typography.titleMedium)
+                if (discount.status == "CLAIMED") {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(code)) }) {
+                            Text(stringResource(Resources.String.Copy))
+                        }
+                        Button(onClick = { apply(code) }, enabled = enabled) {
+                            Text(stringResource(Resources.String.CustomerDiscountApply))
                         }
                     }
                 }

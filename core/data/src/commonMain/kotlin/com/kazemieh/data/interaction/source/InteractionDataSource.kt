@@ -9,6 +9,7 @@ import com.kazemieh.domain.interaction.Offer
 interface InteractionDataSource {
     suspend fun startConversation(shopId: Long): AppResult<Conversation>
     suspend fun getConversations(): AppResult<List<Conversation>>
+    suspend fun getShopConversations(shopId: Long, page: Int): AppResult<com.kazemieh.domain.interaction.ShopInbox>
     suspend fun getMessages(conversationId: Long): AppResult<List<Message>>
     suspend fun sendMessage(conversationId: Long, body: String): AppResult<Message>
     suspend fun startProductConversation(shopId: Long, productId: Long): AppResult<Conversation>

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.kazemieh.bazaar.component.SelectField
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.PersianNormalizer
 import com.kazemieh.common.util.toFaDigits
 import com.kazemieh.designsystem.ActionButton
 import com.kazemieh.designsystem.Resources
@@ -26,14 +27,17 @@ fun StoreAccessSheet(admin: Boolean, dismiss: () -> Unit) {
     val vm = koinViewModel<StoreAccessViewModel>()
     var ready by remember(admin) { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    var managerQuery by rememberSaveable { mutableStateOf("") }
     var member by remember { mutableStateOf<StoreMember?>(null) }
     var review by remember { mutableStateOf<StoreApplication?>(null) }
+    var documents by remember { mutableStateOf<StoreApplication?>(null) }
     var invite by remember { mutableStateOf(false) }
     LaunchedEffect(admin) { vm.start(admin); ready = true }
     LaunchedEffect(vm.revision) {
         member = null
         invite = false
         review = null
+        documents = null
     }
     ModalBottomSheet(
         onDismissRequest = { if (!vm.busy) dismiss() },
@@ -81,6 +85,26 @@ fun StoreAccessSheet(admin: Boolean, dismiss: () -> Unit) {
                     }
                 }
             }
+            if (shop == null && vm.allowed(Capability.PLATFORM_ROLE_READ)) {
+                item { Text(stringResource(Resources.String.PlatformManagers), style = MaterialTheme.typography.titleMedium) }
+                when (val result = vm.platformManagers) {
+                    AppResult.Loading -> item { CircularProgressIndicator() }
+                    is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.UnknownError)) { vm.start(admin) } }
+                    is AppResult.Success -> {
+                        item {
+                            OutlinedTextField(managerQuery, { managerQuery = it.take(80) }, Modifier.fillMaxWidth(),
+                                singleLine = true, label = { Text(stringResource(Resources.String.PlatformManagerSearch)) })
+                        }
+                        val term = PersianNormalizer.normalize(managerQuery.trim())
+                        val matching = result.data.filter {
+                            PersianNormalizer.normalize(it.displayName).contains(term) ||
+                                it.userId.toString().contains(term) || it.userId.toFaDigits().contains(term)
+                        }
+                        if (matching.isEmpty()) item { StatusMessage(stringResource(Resources.String.CapCommonEmpty)) }
+                        items(matching, key = { it.id }) { PlatformManagerCard(it) }
+                    }
+                }
+            }
             if (shop != null && vm.allowed(Capability.SHOP_MEMBERSHIP_MANAGE)) {
                 when (val result = vm.members) {
                     AppResult.Loading -> item { CircularProgressIndicator() }
@@ -123,7 +147,10 @@ fun StoreAccessSheet(admin: Boolean, dismiss: () -> Unit) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(row.name, style = MaterialTheme.typography.titleMedium)
                                     row.address?.let { Text(it) }
-                                    TextButton(onClick = { review = row }) { Text(stringResource(Resources.String.MoreAdminReview)) }
+                                    TextButton(onClick = { documents = row }) { Text(stringResource(Resources.String.VendorDocuments)) }
+                                    if (row.status == "CLAIM_PENDING") {
+                                        TextButton(onClick = { documents = row }) { Text(stringResource(Resources.String.VendorApplicationClaim)) }
+                                    } else TextButton(onClick = { review = row }) { Text(stringResource(Resources.String.MoreAdminReview)) }
                                 }
                             }
                         }
@@ -131,6 +158,7 @@ fun StoreAccessSheet(admin: Boolean, dismiss: () -> Unit) {
                 }
             }
         }
+        documents?.let { record -> ReviewSellerDocuments(vm, record) { documents = null } }
         if (invite || member != null || review != null) {
             StoreDecision(vm, member, review) { invite = false; member = null; review = null }
         }
@@ -218,4 +246,19 @@ private fun StoreDecision(vm: StoreAccessViewModel, member: StoreMember?, record
         },
         dismissButton = { TextButton(onClick = close, enabled = !vm.busy) { Text(stringResource(Resources.String.Cancel)) } }
     )
+}
+
+
+@Composable
+internal fun PlatformManagerCard(manager: PlatformManager) {
+    val user = stringResource(Resources.String.UserIdLabelFormat, manager.userId.toFaDigits())
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(manager.displayName.ifBlank { user }, style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(if (manager.role == "SUPERADMIN") Resources.String.PlatformSuperAdministrator
+                else Resources.String.PlatformAdministrator), style = MaterialTheme.typography.bodyMedium)
+            Text(listOfNotNull(user.takeIf { manager.displayName.isNotBlank() },
+                numericRun(manager.grantedAt.take(10))).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }

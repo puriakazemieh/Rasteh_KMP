@@ -37,7 +37,7 @@ internal fun ListingImage(photo: String?) {
 }
 
 @Composable
-internal fun ListingPicker(photo: String?, select: (String?) -> Unit) {
+internal fun ListingPicker(photo: String?, enabled: Boolean = true, select: (String?) -> Unit) {
     val picker = remember { ListingMediaPicker() }
     var failed by remember { mutableStateOf(false) }
     picker.InitializeListingMediaPicker { bytes, video ->
@@ -50,12 +50,59 @@ internal fun ListingPicker(photo: String?, select: (String?) -> Unit) {
             Box(Modifier.size(88.dp)) { ListingImage(photo) }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(S.ApMainPhoto), style = MaterialTheme.typography.titleSmall)
-                TextButton(onClick = { select(null) }) { Text(stringResource(S.ExchangeRemove)) }
+                TextButton(onClick = { select(null) }, enabled = enabled) { Text(stringResource(S.ExchangeRemove)) }
             }
         }
     }
     if (failed) Text(stringResource(S.ExchangePhotoError), color = MaterialTheme.colorScheme.error)
-    OutlinedButton(onClick = picker::open, modifier = Modifier.fillMaxWidth()) { Text(stringResource(S.ExchangePick)) }
+    OutlinedButton(onClick = picker::open, modifier = Modifier.fillMaxWidth(), enabled = enabled) { Text(stringResource(S.ExchangePick)) }
+}
+
+@Composable
+internal fun ListingGallery(photos: List<String>) {
+    if (photos.isEmpty()) return
+    var current by rememberSaveable { mutableIntStateOf(0) }
+    val index = current.coerceIn(photos.indices)
+    ListingImage(photos[index])
+    if (photos.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { current = index - 1 }, enabled = index > 0) { Text(stringResource(S.MarketRoutePrevious)) }
+        Text(stringResource(S.AdGalleryPosition, (index + 1).toFaDigits(), photos.size.toFaDigits()))
+        TextButton(onClick = { current = index + 1 }, enabled = index < photos.lastIndex) { Text(stringResource(S.MarketRouteNext)) }
+    }
+}
+
+@Composable
+internal fun ListingDraftGallery(photos: List<String>, enabled: Boolean, change: (List<String>) -> Unit) {
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var full by remember { mutableStateOf(false) }
+    val total = photos.sumOf { it.length }
+    Text(stringResource(S.AdGalleryPosition, photos.size.toFaDigits(), 8.toFaDigits()),
+        style = MaterialTheme.typography.titleSmall)
+    if (photos.isNotEmpty()) {
+        val index = selected.coerceIn(photos.indices)
+        ListingImage(photos[index])
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(photos.size) { item ->
+                FilterChip(index == item, { selected = item }, { Text((item + 1).toFaDigits()) }, enabled = enabled)
+            }
+        }
+        TextButton(onClick = {
+            change(photos.filterIndexed { item, _ -> item != index })
+            selected = (index - 1).coerceAtLeast(0)
+            full = false
+        }, enabled = enabled) { Text(stringResource(S.ExchangeRemove)) }
+    }
+    if (photos.size < 8) ListingPicker(null, enabled) { photo ->
+        if (photo != null) {
+            full = total + photo.length > 16_777_216
+            if (!full) {
+                selected = photos.size
+                change(photos + photo)
+            }
+        }
+    }
+    if (full) Text(stringResource(S.AdGalleryTooLarge), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable

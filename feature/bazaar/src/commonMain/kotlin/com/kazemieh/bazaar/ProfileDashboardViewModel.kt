@@ -86,14 +86,15 @@ class ProfileDashboardViewModel(
         }
     }
 
-    fun approve(id: Long) = act(id) { repository.approveShop(id) }
-    fun reject(id: Long) = act(id) { repository.rejectShop(id) }
+    fun approve(id: Long) = act(id) { shop -> repository.approveShop(id, shop.reviewRevision) }
+    fun reject(id: Long, reason: String) = act(id) { shop -> repository.rejectShop(id, reason, shop.reviewRevision) }
 
-    private fun act(id: Long, block: suspend () -> AppResult<Shop>) {
-        if (_state.value.busyShopId != null || _state.value.pendingShops.none { it.id == id }) return
+    private fun act(id: Long, block: suspend (Shop) -> AppResult<Shop>) {
+        if (_state.value.busyShopId != null) return
+        val shop = _state.value.pendingShops.firstOrNull { it.id == id } ?: return
         _state.update { it.copy(busyShopId = id, message = null) }
         actionJob = viewModelScope.launch {
-            val result = block()
+            val result = block(shop)
             val message = getString(if (result is AppResult.Success) Resources.String.VmDone else Resources.String.VmActionFailed)
             if (!isActive) return@launch
             _state.update { state ->

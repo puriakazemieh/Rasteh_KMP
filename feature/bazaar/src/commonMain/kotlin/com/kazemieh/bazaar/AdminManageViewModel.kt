@@ -23,6 +23,7 @@ data class AdminManageState(
     val locationSaved: Int = 0,
     val busy: Boolean = false,
     val message: String? = null,
+    val reportDecisionFailed: Boolean = false,
 )
 
 class AdminManageViewModel(
@@ -85,16 +86,25 @@ class AdminManageViewModel(
         }
     }
 
-    fun resolveReport(id: Long, status: String) {
-        if (_state.value.busy) return
-        _state.update { it.copy(busy = true) }
+    suspend fun reportDetail(id: Long) = repository.getAdminReport(id)
+
+    fun resolveReport(report: Report, status: String, reason: String) {
+        if (_state.value.busy || report.decisionRevision == null) return
+        _state.update { it.copy(busy = true, reportDecisionFailed = false) }
         viewModelScope.launch {
-            val result = repository.resolveReport(id, status)
-            val error = if (result is AppResult.Error) getString(Resources.String.VendorError) else null
-            _state.update { it.copy(busy = false, message = error) }
-            if (result is AppResult.Success) loadReports()
+            val result = repository.resolveReport(report.id, status, reason.trim().ifBlank { null }, report.decisionRevision)
+            _state.update { current ->
+                val reports = current.reports
+                if (result is AppResult.Success && reports is AppResult.Success) {
+                    current.copy(busy = false, reports = AppResult.Success(reports.data.map {
+                        if (it.id == result.data.id) result.data else it
+                    }))
+                } else current.copy(busy = false, reportDecisionFailed = true)
+            }
         }
     }
+
+    fun clearReportError() = _state.update { it.copy(reportDecisionFailed = false) }
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 }

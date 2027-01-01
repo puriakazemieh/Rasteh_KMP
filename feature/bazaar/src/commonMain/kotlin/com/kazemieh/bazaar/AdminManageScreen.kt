@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,6 +49,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.util.toFaDigits
+import com.kazemieh.domain.marketplace.Report
 import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.MasterDetailLayout
 import com.kazemieh.designsystem.RastehNumberFormatter
@@ -191,33 +197,82 @@ internal fun ManageTab(state: AdminManageState, viewModel: AdminManageViewModel,
 
 @Composable
 private fun ReportsTab(state: AdminManageState, viewModel: AdminManageViewModel) {
-    ReportList(state, viewModel::loadReports, viewModel::resolveReport)
+    ReportList(state, viewModel::loadReports, viewModel::reportDetail, viewModel::clearReportError, viewModel::resolveReport)
 }
 
 @Composable
-internal fun ReportList(state: AdminManageState, onRetry: () -> Unit, onDecision: (Long, String) -> Unit) {
+internal fun ReportList(
+    state: AdminManageState,
+    onRetry: () -> Unit,
+    loadDetail: (suspend (Long) -> AppResult<Report>)? = null,
+    clearError: () -> Unit = {},
+    onDecision: (Report, String, String) -> Unit,
+) {
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
-    val report = (state.reports as? AppResult.Success)?.data?.firstOrNull { it.id == selected }
-    if (report != null) {
+    val summary = (state.reports as? AppResult.Success)?.data?.firstOrNull { it.id == selected }
+    if (summary != null) {
+        var retry by remember(summary.id) { mutableStateOf(0) }
+        var reason by rememberSaveable(summary.id) { mutableStateOf("") }
+        val loaded by produceState<AppResult<Report>>(AppResult.Loading, summary.id, retry) {
+            value = AppResult.Loading
+            value = loadDetail?.invoke(summary.id) ?: AppResult.Success(summary)
+        }
+        val detail = (loaded as? AppResult.Success)?.data?.takeIf { it.id == summary.id }
+        val report = detail?.let {
+            if ((summary.decisionRevision ?: 0) > (it.decisionRevision ?: 0)) summary else it
+        }
+        fun dismiss() {
+            if (!state.busy) {
+                clearError()
+                selected = null
+            }
+        }
         AlertDialog(
-            onDismissRequest = { selected = null },
-            title = { Text(stringResource(Resources.String.AdminTabReports) + " " + RastehNumberFormatter.toLocalizedDigits(report.id.toString())) },
+            onDismissRequest = ::dismiss,
+            title = { Text(stringResource(Resources.String.AdminTabReports) + " " + summary.id.toFaDigits()) },
             text = {
-                ReportDetails(report)
-            },
-            confirmButton = {
-                if (report.status == "OPEN") {
-                    TextButton(enabled = !state.busy, onClick = { selected = null; onDecision(report.id, "RESOLVED") }) {
-                        Text(stringResource(Resources.String.AdminResolved))
+                Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when {
+                        report != null -> {
+                            ReportDetails(report)
+                            if (report.status == "OPEN") {
+                                OutlinedTextField(reason, { reason = it.take(2000) }, Modifier.fillMaxWidth(),
+                                    enabled = !state.busy, minLines = 2, maxLines = 4,
+                                    label = { Text(stringResource(Resources.String.ReportDecisionReason)) })
+                            }
+                        }
+                        loaded is AppResult.Error -> StatusMessage(stringResource(Resources.String.VendorError)) { retry++ }
+                        else -> CircularProgressIndicator()
+                    }
+                    if (state.reportDecisionFailed) {
+                        StatusMessage(stringResource(Resources.String.VmActionFailed)) {
+                            clearError()
+                            retry++
+                        }
                     }
                 }
             },
-            dismissButton = {
-                if (report.status == "OPEN") {
-                    TextButton(enabled = !state.busy, onClick = { selected = null; onDecision(report.id, "DISMISSED") }) {
-                        Text(stringResource(Resources.String.AdminDismiss))
+            confirmButton = {
+                if (report?.status == "OPEN") {
+                    TextButton(enabled = !state.busy, onClick = { onDecision(report, "RESOLVED", reason) }) {
+                        Text(stringResource(Resources.String.AdminResolved))
                     }
-                } else TextButton(onClick = { selected = null }) { Text(stringResource(Resources.String.LegacyBack)) }
+                } else TextButton(enabled = !state.busy, onClick = ::dismiss) {
+                    Text(stringResource(Resources.String.LegacyBack))
+                }
+            },
+            dismissButton = {
+                if (report?.status == "OPEN") {
+                    Row {
+                        TextButton(enabled = !state.busy, onClick = ::dismiss) {
+                            Text(stringResource(Resources.String.LegacyBack))
+                        }
+                        TextButton(enabled = !state.busy, onClick = { onDecision(report, "DISMISSED", reason) }) {
+                            Text(stringResource(Resources.String.AdminDismiss))
+                        }
+                    }
+                }
             },
         )
     }
@@ -244,12 +299,7 @@ internal fun ReportList(state: AdminManageState, onRetry: () -> Unit, onDecision
                 items(r.data, key = { it.id }) { entry ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AppTheme.colors.palette.metric)
                         .clickable { selected = entry.id }.padding(14.dp)) {
-                        val target = when (entry.targetType) {
-                            "SHOP" -> stringResource(Resources.String.AdminTargetShop)
-                            "PRODUCT" -> stringResource(Resources.String.AdminTargetProduct)
-                            else -> entry.targetType
-                        }
-                        Text(stringResource(Resources.String.AdminReportRowFormat, target,
+                        Text(stringResource(Resources.String.AdminReportRowFormat, reportTargetLabel(entry.targetType),
                             RastehNumberFormatter.toLocalizedDigits(entry.targetId.toString()), reportLabel(entry.status)),
                             style = MaterialTheme.typography.titleSmall)
                         entry.reason?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.palette.muted) }
@@ -284,10 +334,31 @@ private fun reportLabel(status: String) = when (status) {
 }
 
 @Composable
-internal fun ReportDetails(report: com.kazemieh.domain.marketplace.Report) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(Resources.String.AdminReportRowFormat, report.targetType, RastehNumberFormatter.toLocalizedDigits(report.targetId.toString()), reportLabel(report.status)))
+private fun reportTargetLabel(type: String) = when (type) {
+    "SHOP" -> stringResource(Resources.String.AdminTargetShop)
+    "PRODUCT" -> stringResource(Resources.String.AdminTargetProduct)
+    else -> type
+}
+
+@Composable
+internal fun ReportDetails(report: Report) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(Resources.String.AdminReportRowFormat, reportTargetLabel(report.targetType),
+            report.targetId.toFaDigits(), reportLabel(report.status)))
         report.reason?.let { Text(it) }
-        report.createdAt?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        report.createdAt?.let { Text(numericRun(it.take(16).replace('T', ' ')), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(stringResource(Resources.String.ReportDecisionHistory), style = MaterialTheme.typography.titleSmall)
+        if (report.decisions.isEmpty()) {
+            Text(stringResource(Resources.String.ReportDecisionEmpty), style = MaterialTheme.typography.bodySmall)
+        }
+        report.decisions.forEach { decision ->
+            HorizontalDivider()
+            Text(reportLabel(decision.previousStatus) + " ← " + reportLabel(decision.status), style = MaterialTheme.typography.titleSmall)
+            val actor = decision.actorUserId?.let { stringResource(Resources.String.ModerationActor, it.toFaDigits()) }
+            Text(listOfNotNull(actor, numericRun(decision.decidedAt.take(16).replace('T', ' ')),
+                stringResource(Resources.String.ModerationRevision, decision.revision.toFaDigits())).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            decision.reason?.let { Text(it) }
+        }
     }
 }

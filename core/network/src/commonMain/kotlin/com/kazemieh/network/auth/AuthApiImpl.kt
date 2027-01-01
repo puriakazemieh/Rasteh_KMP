@@ -1,6 +1,10 @@
 package com.kazemieh.network.auth
 
-import com.kazemieh.network.common.PageResponse
+import com.kazemieh.common.auth.LoginOtpDelivery
+
+import com.kazemieh.network.common.json
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
 import com.kazemieh.network.common.safeApiCallRaw
 import com.kazemieh.network.common.usesWebCookieSession
 import com.kazemieh.network.auth.dto.request.LoginRequest
@@ -51,8 +55,15 @@ class AuthApiImpl(
         client.post("api/auth/reset-password") { setBody(request) }
     }
 
-    override suspend fun sendLoginOtp(request: SendLoginOtpRequest) = safeApiCallRaw<Unit> {
-        client.post("api/auth/send-login-otp") { setBody(request) }
+    override suspend fun sendLoginOtp(request: SendLoginOtpRequest): LoginOtpDelivery {
+        val response = client.post("api/auth/send-login-otp") { setBody(request) }
+        if (response.status == HttpStatusCode.TooManyRequests) {
+            val body = response.bodyAsText()
+            val cooldown = runCatching { json.decodeFromString<LoginOtpDelivery>(body) }
+                .getOrNull()?.takeIf { !it.sent && it.retryAfterSeconds in 1..300 }
+            if (cooldown != null) return cooldown
+        }
+        return safeApiCallRaw { response }
     }
 
     override suspend fun loginWithOtp(request: LoginWithOtpRequest): AuthResponse = if (usesWebCookieSession()) {

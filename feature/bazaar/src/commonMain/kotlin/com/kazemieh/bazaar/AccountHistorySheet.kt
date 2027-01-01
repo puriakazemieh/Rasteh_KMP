@@ -160,6 +160,7 @@ private fun RequestSummary(entry: RfqRequest) {
 @Composable
 internal fun QuoteEditor(entry: RfqRequest, vm: AccountHistoryViewModel, back: () -> Unit) {
     var amount by rememberSaveable(entry.id) { mutableStateOf("") }
+    var shipping by rememberSaveable(entry.id) { mutableStateOf("0") }
     var hours by rememberSaveable(entry.id) { mutableStateOf("24") }
     var note by rememberSaveable(entry.id) { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -168,13 +169,16 @@ internal fun QuoteEditor(entry: RfqRequest, vm: AccountHistoryViewModel, back: (
             StatusMessage(stringResource(Resources.String.QuoteSent))
         } else {
             OutlinedTextField(amount, { amount = it }, Modifier.fillMaxWidth(), enabled = !vm.busy,
-                label = { Text(stringResource(Resources.String.QuoteAmountRial)) }, singleLine = true)
+                label = { Text(stringResource(Resources.String.CheckoutUnitPrice) + " · " + stringResource(Resources.String.QuoteAmountRial)) }, singleLine = true)
+            OutlinedTextField(shipping, { input -> if (input.all(Char::isDigit) && input.length <= 10) shipping = input },
+                Modifier.fillMaxWidth(), enabled = !vm.busy, label = { Text(stringResource(Resources.String.ShippingLabel) + " · IRR") },
+                singleLine = true)
             OutlinedTextField(hours, { hours = it }, Modifier.fillMaxWidth(), enabled = !vm.busy,
                 label = { Text(stringResource(Resources.String.QuoteHours)) }, singleLine = true)
             OutlinedTextField(note, { if (it.length <= 1000) note = it }, Modifier.fillMaxWidth(), enabled = !vm.busy,
                 label = { Text(stringResource(Resources.String.LegacyNoteOptional)) })
             ActionButton(
-                onClick = { vm.submit(entry, amount, hours, note) },
+                onClick = { vm.submit(entry, amount, hours, note, shipping) },
                 enabled = !vm.busy && amount.positiveNumber() != null && hours.positiveNumber()?.let { it in 1L..72L } == true && entry.acceptsProposals(),
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(Resources.String.QuoteSend)) }

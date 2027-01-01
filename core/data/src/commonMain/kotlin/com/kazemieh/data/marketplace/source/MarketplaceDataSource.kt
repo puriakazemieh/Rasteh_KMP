@@ -27,6 +27,8 @@ interface MarketplaceDataSource {
     suspend fun getProductsByShop(shopId: Long): AppResult<List<Product>>
     suspend fun getProductsByLocation(locationId: Long): AppResult<List<Product>>
     suspend fun getProduct(id: Long): AppResult<Product>
+    suspend fun compareProducts(id: Long, point: com.kazemieh.common.discovery.MarketPoint?): AppResult<List<Product>>
+
     suspend fun getOtherSellers(id: Long): AppResult<List<Product>>
     suspend fun getMyShopProducts(shopId: Long): AppResult<List<Product>>
     suspend fun createProduct(
@@ -44,7 +46,7 @@ interface MarketplaceDataSource {
     suspend fun getReviews(shopId: Long): AppResult<List<Review>>
     suspend fun createReview(shopId: Long, rating: Int, comment: String?): AppResult<Review>
     suspend fun searchShops(query: String?, rastehId: Long?, locationId: Long?, type: String?, sort: String?): AppResult<List<Shop>>
-    suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?): AppResult<List<Product>>
+    suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?, cityId: Long? = null, categoryId: Long? = null, freshOnly: Boolean = false, neighborhoodIds: List<String> = emptyList()): AppResult<List<Product>>
     suspend fun createOrder(shopId: Long, items: List<Pair<Long, Int>>, note: String?): AppResult<Order>
     suspend fun getMyOrders(): AppResult<List<Order>>
     suspend fun getOrder(id: Long): AppResult<Order>
@@ -53,13 +55,15 @@ interface MarketplaceDataSource {
     suspend fun createReport(targetType: String, targetId: Long, reason: String?): AppResult<com.kazemieh.domain.marketplace.Report>
     suspend fun getAdminShops(status: String): AppResult<List<Shop>>
     suspend fun getAdminReports(status: String?): AppResult<List<com.kazemieh.domain.marketplace.Report>>
-    suspend fun resolveReport(id: Long, status: String): AppResult<com.kazemieh.domain.marketplace.Report>
+    suspend fun getAdminReport(id: Long): AppResult<com.kazemieh.domain.marketplace.Report>
+
+    suspend fun resolveReport(id: Long, status: String, reason: String?, expectedRevision: Long?): AppResult<com.kazemieh.domain.marketplace.Report>
     suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh>
 
     suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh>
     suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int): AppResult<MarketplaceLocation>
     suspend fun adminMapLocation(rastehId: Long, locationId: Long): AppResult<Unit>
-    suspend fun approveShop(id: Long): AppResult<Shop>
-    suspend fun rejectShop(id: Long): AppResult<Shop>
-    suspend fun suspendShop(id: Long): AppResult<Shop>
+    suspend fun approveShop(id: Long, expectedRevision: Long?): AppResult<Shop>
+    suspend fun rejectShop(id: Long, reason: String, expectedRevision: Long?): AppResult<Shop>
+    suspend fun suspendShop(id: Long, expectedRevision: Long?): AppResult<Shop>
 }

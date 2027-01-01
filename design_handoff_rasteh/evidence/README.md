@@ -1,6 +1,6 @@
 # شواهد رندر Compose
 
-برای ۱۱۲ ردیف طرح و دو حالت اضافه، از صفحه یا جزء اصلی آن در Compose Desktop تصویر گرفته شده است. هر سطر جدول، روشن و تاریک را در دو مقیاس متن نشان می‌دهد. داده‌ها آزمایشی‌اند. عکس‌های تکی طراحی فقط در صورت وجود فایل محلی به جزء تصویر تزریق می‌شوند. شیت‌ها و پنجره‌ها با محتوای درون آن‌ها آزموده شده‌اند. این آزمون تطابق پیکسلی، اسکرول، کارکرد سرور یا پرداخت واقعی را اثبات نمی‌کند.
+برای ۱۱۲ ردیف طرح و سه حالت اضافه، از صفحه یا جزء اصلی آن در Compose Desktop تصویر گرفته شده است. هر سطر جدول، روشن و تاریک را در دو مقیاس متن نشان می‌دهد. داده‌ها آزمایشی‌اند. متن فارسی و انگلیسی و ارقام رابط با خانوادهٔ وزیرمتن رندر می‌شوند. عکس‌های تکی طراحی فقط در صورت وجود فایل محلی به جزء تصویر تزریق می‌شوند. شیت‌ها و پنجره‌ها با محتوای درون آن‌ها آزموده شده‌اند. این آزمون تطابق پیکسلی، اسکرول، کارکرد سرور یا پرداخت واقعی را اثبات نمی‌کند.
 
 [کد رندر](../../feature/bazaar/src/jvmTest/kotlin/com/kazemieh/bazaar/RedesignRenderTest.kt) · [داده و مسیرها](../../feature/bazaar/src/jvmTest/kotlin/com/kazemieh/bazaar/MarketRouteSamples.kt)
 
@@ -348,3 +348,6 @@
 |فعالیت اعتماد|320|[تصویر](trustActivity-320-1.0-LIGHT.png)|[تصویر](trustActivity-320-1.0-DARK.png)|[تصویر](trustActivity-320-1.5-LIGHT.png)|[تصویر](trustActivity-320-1.5-DARK.png)|
 |فعالیت اعتماد|390|[تصویر](trustActivity-390-1.0-LIGHT.png)|[تصویر](trustActivity-390-1.0-DARK.png)|[تصویر](trustActivity-390-1.5-LIGHT.png)|[تصویر](trustActivity-390-1.5-DARK.png)|
 |فعالیت اعتماد|600|[تصویر](trustActivity-600-1.0-LIGHT.png)|[تصویر](trustActivity-600-1.0-DARK.png)|[تصویر](trustActivity-600-1.5-LIGHT.png)|[تصویر](trustActivity-600-1.5-DARK.png)|
+|دستگاه‌های متصل|320|[تصویر](connectedDevices-320-1.0-LIGHT.png)|[تصویر](connectedDevices-320-1.0-DARK.png)|[تصویر](connectedDevices-320-1.5-LIGHT.png)|[تصویر](connectedDevices-320-1.5-DARK.png)|
+|دستگاه‌های متصل|390|[تصویر](connectedDevices-390-1.0-LIGHT.png)|[تصویر](connectedDevices-390-1.0-DARK.png)|[تصویر](connectedDevices-390-1.5-LIGHT.png)|[تصویر](connectedDevices-390-1.5-DARK.png)|
+|دستگاه‌های متصل|600|[تصویر](connectedDevices-600-1.0-LIGHT.png)|[تصویر](connectedDevices-600-1.0-DARK.png)|[تصویر](connectedDevices-600-1.5-LIGHT.png)|[تصویر](connectedDevices-600-1.5-DARK.png)|

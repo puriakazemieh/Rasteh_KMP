@@ -30,6 +30,5 @@ class AdminListWithdrawalsUseCase(private val repository: WalletRepository) {
 }
 
 class AdminProcessWithdrawalUseCase(private val repository: WalletRepository) {
-    suspend operator fun invoke(id: Long, status: String, adminNote: String?) =
-        repository.processWithdrawal(id, status, adminNote)
+    suspend operator fun invoke(id: Long, action: AdminWithdrawalAction) = repository.processWithdrawal(id, action)
 }

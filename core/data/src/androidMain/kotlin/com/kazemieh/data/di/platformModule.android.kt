@@ -12,4 +12,7 @@ actual fun platformModule(): Module = module {
     single<Settings> {
         createSettings(context)
     }
+    single<com.kazemieh.domain.marketplace.ListingDraftStore> {
+        com.kazemieh.data.marketplace.repository.AndroidListingDraftStore(context)
+    }
 }

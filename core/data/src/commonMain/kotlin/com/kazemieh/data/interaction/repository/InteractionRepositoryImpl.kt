@@ -12,6 +12,8 @@ class InteractionRepositoryImpl(
     private val dataSource: InteractionDataSource
 ) : InteractionRepository {
     override suspend fun startConversation(shopId: Long): AppResult<Conversation> = dataSource.startConversation(shopId)
+    override suspend fun getShopConversations(shopId: Long, page: Int) = dataSource.getShopConversations(shopId, page)
+
     override suspend fun getConversations(): AppResult<List<Conversation>> = dataSource.getConversations()
     override suspend fun getMessages(conversationId: Long): AppResult<List<Message>> = dataSource.getMessages(conversationId)
     override suspend fun sendMessage(conversationId: Long, body: String): AppResult<Message> = dataSource.sendMessage(conversationId, body)

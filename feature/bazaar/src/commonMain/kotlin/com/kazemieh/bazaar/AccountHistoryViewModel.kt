@@ -107,10 +107,14 @@ class AccountHistoryViewModel(
         }
     }
 
-    fun submit(request: RfqRequest, amount: String, hours: String, note: String) {
+    fun submit(request: RfqRequest, amount: String, hours: String, note: String, shipping: String? = null) {
         val shop = selected ?: return
         val list = (inbox as? AppResult.Success)?.data ?: return
         val price = amount.positiveNumber() ?: return
+        val shippingAmount = if (shipping.isNullOrBlank()) 0L
+            else shipping.map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("").toLongOrNull()
+                ?.takeIf { it in 0..9_999_999_999 } ?: return
+        if (request.quantity !in 1..100_000 || price > (9_999_999_999 - shippingAmount) / request.quantity) return
         val validity = hours.positiveNumber()?.takeIf { it in 1L..72L } ?: return
         if (busy || request !in list || request.id == submitted || note.length > 1000) return
         if (!request.acceptsProposals()) {
@@ -120,9 +124,13 @@ class AccountHistoryViewModel(
         busy = true
         failed = false
         viewModelScope.launch {
-            val result = rfqs.submitQuote(request.id, shop.shopLocationId, price, note.trim().ifBlank { null }, validity.toInt())
+            val description = note.trim().ifBlank { null }
+            val subtotal = if (shipping == null) price else price * request.quantity
+            val result = if (shipping == null) rfqs.submitQuote(request.id, shop.shopLocationId, price, description, validity.toInt())
+                else rfqs.submitPricedQuote(request.id, shop.shopLocationId, price, shippingAmount, description, validity.toInt())
             if (result is AppResult.Success && result.data.rfqId == request.id &&
-                result.data.shopLocationId == shop.shopLocationId && result.data.priceMinorUnits == price
+                result.data.shopLocationId == shop.shopLocationId && result.data.priceMinorUnits == subtotal &&
+                result.data.shippingMinorUnits == shippingAmount
             ) submitted = request.id else failed = true
             busy = false
         }

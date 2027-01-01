@@ -55,6 +55,7 @@ kotlin {
 
                 implementation(project(":core:designSystem"))
                 implementation(project(":core:common"))
+                implementation(project(":core:domain"))
             }
         }
     

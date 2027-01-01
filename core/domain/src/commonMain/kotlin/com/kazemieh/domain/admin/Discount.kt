@@ -15,7 +15,8 @@ data class Discount(
     val endDate: String?,
     val usageLimit: Int?,
     val usageCount: Int,
-    val isActive: Boolean
+    val isActive: Boolean,
+    val discoverable: Boolean = false
 )
 
 data class CreateDiscountParam(
@@ -27,7 +28,8 @@ data class CreateDiscountParam(
     val startDate: String? = null,
     val endDate: String? = null,
     val usageLimit: Int? = null,
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val discoverable: Boolean = false
 )
 
 data class UpdateDiscountParam(
@@ -39,5 +41,6 @@ data class UpdateDiscountParam(
     val startDate: String? = null,
     val endDate: String? = null,
     val usageLimit: Int? = null,
-    val isActive: Boolean? = null
+    val isActive: Boolean? = null,
+    val discoverable: Boolean? = null
 )

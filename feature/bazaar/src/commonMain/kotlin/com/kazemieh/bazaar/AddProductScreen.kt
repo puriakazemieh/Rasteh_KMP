@@ -36,6 +36,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,9 +61,25 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AddProductScreen(
     navigateBack: () -> Unit,
     viewModel: AddProductViewModel = koinViewModel(),
+    preferredShop: Long? = null,
 ) {
     val state by viewModel.state.collectAsState()
     val colors = AppTheme.colors
+    androidx.compose.runtime.LaunchedEffect(preferredShop) { preferredShop?.let(viewModel::preferShop) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    if (discard) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { discard = false },
+        title = { Text(stringResource(Resources.String.VendorDiscardDraft)) },
+        text = { Text(stringResource(Resources.String.VendorDiscardDraftConfirm)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { viewModel.discard(); discard = false }) {
+                Text(stringResource(Resources.String.VendorDiscardDraft))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { discard = false }) { Text(stringResource(Resources.String.Cancel)) }
+        },
+    )
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -98,10 +117,19 @@ fun AddProductScreen(
             if (state.shops.isNotEmpty()) {
                 com.kazemieh.bazaar.component.SelectField(
                     stringResource(Resources.String.ChooseOwnShop), state.shops.firstOrNull { it.id == state.shopId },
-                    state.shops, { it.name }, { viewModel.selectShop(it.id) },
+                    state.shops, { it.name }, { viewModel.selectShop(it.id) }, enabled = state.requestId == null,
                 )
             }
-            ListingPicker(state.photo, viewModel::photo)
+            ListingPicker(state.photo, enabled = state.requestId == null, select = viewModel::photo)
+            if (state.requestId != null && !state.submitting) {
+                Text(stringResource(Resources.String.VendorDraftPending), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.material3.TextButton(onClick = { discard = true }) {
+                    Text(stringResource(Resources.String.VendorDiscardDraft))
+                }
+            }
+            if (state.storageFailed) {
+                Text(stringResource(Resources.String.VendorDraftStorageFailed), color = MaterialTheme.colorScheme.error)
+            }
 
             FieldLabel(stringResource(Resources.String.VendorProductName))
             FormField(state.title, viewModel::onTitle, stringResource(Resources.String.ApNamePlaceholder))
@@ -172,7 +200,7 @@ private fun FormField(
         placeholder = { Text(placeholder, fontSize = FontSize.SMALL, color = colors.onSurfaceVariant) },
         singleLine = singleLine,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        textStyle = androidx.compose.ui.text.TextStyle(fontSize = FontSize.REGULAR),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = FontSize.REGULAR),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = colors.surface,
             unfocusedContainerColor = colors.surface,

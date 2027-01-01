@@ -221,7 +221,7 @@ fun MoreScreen(
                 onAccess = { showAccess = true },
                 onGrant = if (isSuperAdmin) ({ exchange = ExchangePage.Grant }) else null,
                 onModerate = { exchange = ExchangePage.Review },
-                onApprove = { dashVm.approve(it) }, onReject = { dashVm.reject(it) },
+                onApprove = dashVm::approve, onReject = dashVm::reject,
                 onApproveNav = onAdminShopsClick, onManage = onAdminManageClick, onPanel = onAdminPanelClick,
             )
         }

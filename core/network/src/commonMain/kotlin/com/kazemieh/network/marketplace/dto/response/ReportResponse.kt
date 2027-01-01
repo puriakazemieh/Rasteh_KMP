@@ -11,4 +11,12 @@ data class ReportResponse(
     val reason: String?,
     val status: String,
     val createdAt: String?,
+    val decisionRevision: Long? = null,
+    val decisions: List<ReportDecisionResponse> = emptyList(),
+)
+
+@Serializable
+data class ReportDecisionResponse(
+    val revision: Long, val previousStatus: String, val status: String,
+    val actorUserId: Long?, val reason: String?, val decidedAt: String,
 )

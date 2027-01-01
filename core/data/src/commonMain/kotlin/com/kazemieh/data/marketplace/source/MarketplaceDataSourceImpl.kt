@@ -88,6 +88,8 @@ class MarketplaceDataSourceImpl(
         api.getProduct(id).toDomain()
     }
 
+    override suspend fun compareProducts(id: Long, point: com.kazemieh.common.discovery.MarketPoint?): AppResult<List<Product>> = safeApiCall { api.compareProducts(id, point).map { it.toDomain() } }
+
     override suspend fun getOtherSellers(id: Long): AppResult<List<Product>> = safeApiCall {
         api.getOtherSellers(id).map { it.toDomain() }
     }
@@ -100,8 +102,10 @@ class MarketplaceDataSourceImpl(
         api.getAdminReports(status).map { it.toDomain() }
     }
 
-    override suspend fun resolveReport(id: Long, status: String): AppResult<com.kazemieh.domain.marketplace.Report> = safeApiCall {
-        api.resolveReport(id, status).toDomain()
+    override suspend fun getAdminReport(id: Long): AppResult<com.kazemieh.domain.marketplace.Report> = safeApiCall { api.getAdminReport(id).toDomain() }
+
+    override suspend fun resolveReport(id: Long, status: String, reason: String?, expectedRevision: Long?): AppResult<com.kazemieh.domain.marketplace.Report> = safeApiCall {
+        api.resolveReport(id, status, reason, expectedRevision).toDomain()
     }
 
     override suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int): AppResult<Rasteh> = safeApiCall {
@@ -170,8 +174,8 @@ class MarketplaceDataSourceImpl(
         api.searchShops(query, rastehId, locationId, type, sort).map { it.toDomain() }
     }
 
-    override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?): AppResult<List<Product>> = safeApiCall {
-        api.searchProducts(query, shopId, condition, minPrice, maxPrice, sort).map { it.toDomain() }
+    override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?, cityId: Long?, categoryId: Long?, freshOnly: Boolean, neighborhoodIds: List<String>): AppResult<List<Product>> = safeApiCall {
+        api.searchProducts(query, shopId, condition, minPrice, maxPrice, sort, cityId, categoryId, freshOnly, neighborhoodIds).map { it.toDomain() }
     }
 
     override suspend fun createOrder(shopId: Long, items: List<Pair<Long, Int>>, note: String?): AppResult<Order> = safeApiCall {
@@ -200,15 +204,15 @@ class MarketplaceDataSourceImpl(
         api.getAdminShops(status).map { it.toDomain() }
     }
 
-    override suspend fun approveShop(id: Long): AppResult<Shop> = safeApiCall {
-        api.approveShop(id).toDomain()
+    override suspend fun approveShop(id: Long, expectedRevision: Long?): AppResult<Shop> = safeApiCall {
+        api.approveShop(id, expectedRevision).toDomain()
     }
 
-    override suspend fun rejectShop(id: Long): AppResult<Shop> = safeApiCall {
-        api.rejectShop(id).toDomain()
+    override suspend fun rejectShop(id: Long, reason: String, expectedRevision: Long?): AppResult<Shop> = safeApiCall {
+        api.rejectShop(id, reason, expectedRevision).toDomain()
     }
 
-    override suspend fun suspendShop(id: Long): AppResult<Shop> = safeApiCall {
-        api.suspendShop(id).toDomain()
+    override suspend fun suspendShop(id: Long, expectedRevision: Long?): AppResult<Shop> = safeApiCall {
+        api.suspendShop(id, expectedRevision).toDomain()
     }
 }

@@ -326,6 +326,24 @@ class AdminApiImpl(
         }
     }
 
+    override suspend fun verifyPayoutOwnership(id: Long) = safeApiCallRaw<Unit> {
+        client.post("api/admin/wallet/withdrawals/$id/ownership")
+    }
+
+    override suspend fun openPayoutCase(id: Long, request: AdminOpenPayoutCaseRequest) = safeApiCallRaw<Unit> {
+        client.post("api/admin/wallet/withdrawals/$id/cases") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
+    override suspend fun closePayoutCase(id: Long, caseId: Long, request: AdminClosePayoutCaseRequest) = safeApiCallRaw<Unit> {
+        client.post("api/admin/wallet/withdrawals/$id/cases/$caseId/close") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
     override suspend fun getStats(): AdminStatsResponse = safeApiCallRaw {
         client.get("api/admin/stats")
     }

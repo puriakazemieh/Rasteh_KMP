@@ -12,5 +12,6 @@ data class AdminUpdateDiscountRequest(
     val startDate: String? = null,
     val endDate: String? = null,
     val usageLimit: Int? = null,
-    val isActive: Boolean? = null
+    val isActive: Boolean? = null,
+    val discoverable: Boolean? = null
 )

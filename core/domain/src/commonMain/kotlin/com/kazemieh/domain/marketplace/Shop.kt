@@ -29,6 +29,10 @@ data class Shop(
     val coverUrl: String?,
     val logoUrl: String?,
     val status: String,
+    val rejectionReason: String? = null,
+    val reviewedByUserId: Long? = null,
+    val reviewedAt: String? = null,
+    val reviewRevision: Long? = null,
 ) {
     val isBuyable: Boolean get() = type == "BUYABLE"
     val isVisitOnly: Boolean get() = type == "VISIT_ONLY"

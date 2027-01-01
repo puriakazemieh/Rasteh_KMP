@@ -25,6 +25,12 @@ class RfqRepositoryImpl(private val api: RfqApi) : RfqRepository {
         api.submitQuote(requestId, SubmitQuoteDto(shopLocationId, priceMinorUnits, note, validHours)).toDomain()
     }
 
+    override suspend fun submitPricedQuote(
+        requestId: String, shopLocationId: String, unitPrice: Long, shipping: Long, note: String?, validHours: Int,
+    ): AppResult<RfqQuote> = safeApiCall {
+        api.submitQuote(requestId, SubmitQuoteDto(shopLocationId, 0, note, validHours, shipping, unitPrice)).toDomain()
+    }
+
     override suspend fun createRfq(
         cityId: Long?,
         clusterId: String?,
@@ -65,6 +71,7 @@ class RfqRepositoryImpl(private val api: RfqApi) : RfqRepository {
         rfqId = rfqId,
         shopLocationId = shopLocationId,
         priceMinorUnits = priceMinorUnits,
+        shippingMinorUnits = shippingMinorUnits,
         currency = currency,
         availabilityNote = availabilityNote,
         validUntil = validUntil,

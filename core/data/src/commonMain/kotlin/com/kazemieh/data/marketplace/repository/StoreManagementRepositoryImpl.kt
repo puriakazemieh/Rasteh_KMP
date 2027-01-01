@@ -31,6 +31,10 @@ class StoreManagementRepositoryImpl(
         CapabilitySnapshot(shopId, known)
     }
 
+    override suspend fun platformManagers(): AppResult<List<PlatformManager>> = safeApiCall {
+        accessApi.platformManagers().map { PlatformManager(it.id, it.userId, it.displayName, it.role, it.grantedAt) }
+    }
+
     private suspend fun apiCapabilities(shopId: Long?) = accessApi.access(shopId).capabilities
         .mapNotNull { name -> Capability.entries.find { it.name == name } }.toSet()
 

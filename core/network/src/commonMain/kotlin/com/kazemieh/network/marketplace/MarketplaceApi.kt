@@ -35,6 +35,8 @@ interface MarketplaceApi {
     suspend fun getProductsByShop(shopId: Long): List<ProductResponse>
     suspend fun getProductsByLocation(locationId: Long): List<ProductResponse>
     suspend fun getProduct(id: Long): ProductResponse
+    suspend fun compareProducts(id: Long, point: com.kazemieh.common.discovery.MarketPoint?): List<ProductResponse>
+
     suspend fun getOtherSellers(id: Long): List<ProductResponse>
 
     // مدیریتِ کالا (ونـدور)
@@ -49,7 +51,7 @@ interface MarketplaceApi {
 
     // جست‌وجو
     suspend fun searchShops(query: String?, rastehId: Long?, locationId: Long?, type: String?, sort: String?): List<ShopResponse>
-    suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?): List<ProductResponse>
+    suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?, cityId: Long? = null, categoryId: Long? = null, freshOnly: Boolean = false, neighborhoodIds: List<String> = emptyList()): List<ProductResponse>
 
     // سفارش
     suspend fun createOrder(request: CreateOrderRequest): OrderResponse
@@ -66,13 +68,15 @@ interface MarketplaceApi {
 
     // ادمین: گزارش‌ها + مدیریتِ راسته/محل
     suspend fun getAdminReports(status: String?): List<com.kazemieh.network.marketplace.dto.response.ReportResponse>
-    suspend fun resolveReport(id: Long, status: String): com.kazemieh.network.marketplace.dto.response.ReportResponse
+    suspend fun getAdminReport(id: Long): com.kazemieh.network.marketplace.dto.response.ReportResponse
+
+    suspend fun resolveReport(id: Long, status: String, reason: String?, expectedRevision: Long?): com.kazemieh.network.marketplace.dto.response.ReportResponse
     suspend fun adminCreateRasteh(request: com.kazemieh.network.marketplace.dto.request.CreateRastehRequest): RastehResponse
 
     suspend fun adminUpdateRasteh(id: Long, request: com.kazemieh.network.marketplace.dto.request.CreateRastehRequest): RastehResponse
     suspend fun adminCreateLocation(request: com.kazemieh.network.marketplace.dto.request.CreateLocationRequest): LocationResponse
     suspend fun adminMapLocation(rastehId: Long, locationId: Long)
-    suspend fun approveShop(id: Long): ShopResponse
-    suspend fun rejectShop(id: Long): ShopResponse
-    suspend fun suspendShop(id: Long): ShopResponse
+    suspend fun approveShop(id: Long, expectedRevision: Long?): ShopResponse
+    suspend fun rejectShop(id: Long, reason: String, expectedRevision: Long?): ShopResponse
+    suspend fun suspendShop(id: Long, expectedRevision: Long?): ShopResponse
 }

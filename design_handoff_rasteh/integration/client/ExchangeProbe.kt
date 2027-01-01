@@ -42,6 +42,7 @@ fun main() = runBlocking {
     fun connect(): ExchangeRepositoryImpl {
         val token = readln()
         val client = HttpClient {
+            followRedirects = false
             install(ContentNegotiation) { json(kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }) }
             defaultRequest {
                 url("http://127.0.0.1:$port/")
@@ -59,7 +60,7 @@ fun main() = runBlocking {
         check("PLATFORM_ROLE_MANAGE" !in StoreAccessApi(clients.first()).access(null).capabilities)
         check("PLATFORM_ROLE_MANAGE" in StoreAccessApi(clients.last()).access(null).capabilities)
         check((customer.queue() as? AppResult.Error)?.code == 403)
-        check(admin.grant(buyer, CreditLimit(150000)).ok().amount == 150000L)
+        check(admin.grant(buyer, CreditLimit(500000)).ok().amount == 500000L)
         val input = ListingInput(UUID.randomUUID().toString(), category, city, "هدفون", "سالم", "بهار", true, 3500)
         val ad = seller.create(input).ok()
         check(seller.mine().ok().any { it.id == ad.id })
@@ -198,11 +199,42 @@ fun main() = runBlocking {
         check(seller.payout(balance.shopId, request) is AppResult.Error)
         check("PLATFORM_ROLE_MANAGE" !in StoreAccessApi(clients.last()).access(null).capabilities)
         check((admin.queue() as? AppResult.Error)?.code == 403)
+        step = "cart checkout"
+        checkCartCheckout(clients[0], clients[1], connection[7], connection[8])
+        step = "credit checkout"
+        checkCreditCheckout(clients[0], product, connection[8])
+        step = "wholesale checkout"
+        checkWholesaleCheckout(clients[0], clients[1], city, shopLocation)
+        step = "account sessions"
+        checkIdentity(port)
+        step = "vendor workspace"
+        println("REVIEW_VENDOR")
+        check(readln() == "REVIEW_READY")
+        step = "seller payout review"
+        checkPayoutReview(clients[0], clients[2], seller, receipt.withdrawals.single().id, order = balance.orders.single())
+        step = "vendor workspace"
+        checkVendor(clients[0], clients[1], clients[2], shopId, connection[9])
+        step = "marketplace management"
+        println("REVIEW_MANAGEMENT")
+        val pendingShop = readln().toLong()
+        checkManagement(clients[0], clients[1], clients[2], pendingShop, connection[6], connection[9], city, category)
+        step = "customer support, savings and gifts"
+        println("CUSTOMER_SERVICES")
+        val (eligibleVariant, publishedDiscount) = readln().split(" ").map(String::toLong)
+        checkCustomerServices(clients[0], clients[1], clients[2], eligibleVariant, publishedDiscount)
+        step = "market discovery"
+        println("MARKET_DISCOVERY")
+        val marketFixture = readln().split(" ")
+        checkMarketDiscovery(clients[0], clients[1], clients[2], city, category,
+            marketFixture[0].toLong(), marketFixture[1].toLong(), marketFixture[2].toLong(), marketFixture[3])
+        step = "direct seller bank verification"
+        println("DIRECT_PAYOUT")
+        checkDirectPayout(port, shopId, readln().toLong(), customer, seller)
         println("EXCHANGE_OK")
     } catch (failure: Throwable) {
-        val line = failure.stackTrace.firstOrNull { it.fileName == "ExchangeProbe.kt" }?.lineNumber
+        val line = failure.stackTrace.firstOrNull { it.fileName in setOf("ExchangeProbe.kt", "IdentityProbe.kt", "VendorProbe.kt", "ManagementProbe.kt", "CustomerServicesProbe.kt", "MarketDiscoveryProbe.kt", "PayoutProbe.kt") }?.lineNumber
         val status = (failure as? com.kazemieh.network.common.ApiException)?.code
-        println("PROBE_ERROR $step: ${failure.javaClass.simpleName}, HTTP $status, line $line")
+        println("PROBE_ERROR $step $checkoutStep $identityStep $vendorStep $managementStep $customerServicesStep $discoveryStep: ${failure.javaClass.simpleName}, HTTP $status, line $line")
         throw failure
     } finally {
         clients.forEach { it.close() }

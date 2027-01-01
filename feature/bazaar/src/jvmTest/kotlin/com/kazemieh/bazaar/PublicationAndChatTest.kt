@@ -31,31 +31,42 @@ class PublicationAndChatTest {
     @AfterTest fun cleanup() = Dispatchers.resetMain()
 
     @Test
-    fun unchangedDraftReusesKeyAfterFailureButEditedSubmissionGetsNewKey() {
-        val requests = mutableListOf<String>()
+    fun reopeningPreservesMediaAndThePendingPublicationKey() {
+        val requests = mutableListOf<Pair<String?, String>>()
         val market = fake<MarketplaceRepository> { name, args ->
             when (name) {
                 "getMyShops" -> AppResult.Success(listOf(shop.copy(id = 2, status = "PENDING"), shop))
                 "createProduct" -> {
-                    requests += args[args.lastIndex - 1] as String
-                    AppResult.Error("offline")
+                    requests += (args[args.lastIndex - 2] as String?) to (args[args.lastIndex - 1] as String)
+                    if (requests.size == 1) AppResult.Error("offline") else AppResult.Error("rejected", 400)
                 }
                 else -> error(name)
             }
         }
-        val model = AddProductViewModel(market)
+        val store = object : com.kazemieh.domain.marketplace.ProductDraftStore {
+            private var draft: com.kazemieh.domain.marketplace.ProductDraft? = null
+            override fun load() = draft
+            override fun save(draft: com.kazemieh.domain.marketplace.ProductDraft) { this.draft = draft }
+            override fun clear() { draft = null }
+        }
+        val model = AddProductViewModel(market, store)
         model.selectShop(2)
         assertEquals(1L, model.state.value.shopId)
         model.onTitle(product.name)
         model.onPrice("۵۰۰۰")
+        model.photo("fixture-photo")
         model.submit()
-        model.submit()
-        model.onTitle("کیف دستی")
-        model.submit()
+        val reopened = AddProductViewModel(market, store)
+        assertEquals("fixture-photo", reopened.state.value.photo)
+        assertEquals(product.name, reopened.state.value.title)
+        reopened.onTitle("ignored while the original request is unresolved")
+        reopened.submit()
+        reopened.onTitle("کیف دستی")
+        reopened.submit()
         assertEquals(3, requests.size)
         assertEquals(requests[0], requests[1])
-        assertNotEquals(requests[1], requests[2])
-        assertFalse(model.state.value.added)
+        assertNotEquals(requests[1].second, requests[2].second)
+        assertFalse(reopened.state.value.added)
     }
 
     @Test

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>موقعیت شما تنها با درخواست شما برای نمایش پیشنهادهای اطراف و فاصلهٔ فروشنده استفاده می‌شود.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>برای جست‌وجوی محصولات مشابه، از کالا عکس بگیرید.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

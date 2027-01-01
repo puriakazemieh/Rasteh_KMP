@@ -97,6 +97,8 @@ val networkModule = module {
         HttpClientFactory.create(get())
     }
 
+    single { com.kazemieh.network.auth.AccountSessionsApi(get()) }
+
     single<AuthApi> {
         AuthApiImpl(get())
     }
@@ -240,6 +242,8 @@ val networkModule = module {
         CartApiImpl(get())
     }
 
+    single { com.kazemieh.network.onboarding.ApplicationProgressApi(get()) }
+    single { com.kazemieh.network.order.CheckoutApi(get()) }
     single<OrderApi> {
         OrderApiImpl(get())
     }

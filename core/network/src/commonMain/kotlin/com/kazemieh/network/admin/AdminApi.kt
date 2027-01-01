@@ -88,6 +88,9 @@ interface AdminApi {
     suspend fun adjustWalletBalance(request: AdminWalletAdjustRequest)
     suspend fun listWithdrawals(status: String?): List<AdminWithdrawalResponse>
     suspend fun processWithdrawal(id: Long, request: AdminProcessWithdrawalRequest)
+    suspend fun verifyPayoutOwnership(id: Long)
+    suspend fun openPayoutCase(id: Long, request: AdminOpenPayoutCaseRequest)
+    suspend fun closePayoutCase(id: Long, caseId: Long, request: AdminClosePayoutCaseRequest)
 
     // ---------- Stats ----------
     suspend fun getStats(): AdminStatsResponse

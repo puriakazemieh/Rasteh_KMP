@@ -3,6 +3,10 @@ package com.kazemieh.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavBackStackEntry
@@ -42,6 +46,8 @@ import com.kazemieh.bazaar.NotificationsScreen
 import com.kazemieh.bazaar.GiftCardsScreen
 import com.kazemieh.bazaar.FeaturesLauncherScreen
 import com.kazemieh.bazaar.RastehCapabilitiesHubScreen
+import com.kazemieh.bazaar.ExchangePage
+import com.kazemieh.bazaar.ExchangeSheet
 import com.kazemieh.bazaar.RfqComparisonRoute
 import com.kazemieh.bazaar.ShopDirectoryRoute
 import com.kazemieh.bazaar.BasketOptimizerRoute
@@ -80,6 +86,7 @@ import com.kazemieh.catalog.CategorySearchScreen
 import com.kazemieh.cart.checkout.CheckoutScreen
 import com.kazemieh.cart.payment_completed.PaymentCompleted
 import com.kazemieh.profile.WalletScreen
+import com.kazemieh.settings.ConnectedDevicesScreen
 import com.kazemieh.settings.SettingsScreen
 import com.kazemieh.profile.ProfileScreen
 import com.kazemieh.profile.FavoritesScreen
@@ -115,7 +122,8 @@ fun AppNavHost(
                 navController.navigate(
                     Screen.PaymentCompleted(
                         success = resolution.success,
-                        error = null
+                        error = null,
+                        receiptId = result.orderId?.takeIf { it.matches(Regex("(order|payment)-[0-9]+")) },
                     )
                 ) {
                     launchSingleTop = true
@@ -502,6 +510,7 @@ fun AppNavHost(
         composable<Screen.BecomeVendor> {
             BecomeVendorScreen(
                 navigateBack = { navController.navigateBack() },
+                openVendor = { navController.navigate(Screen.VendorPanel) },
             )
         }
 
@@ -570,6 +579,8 @@ fun AppNavHost(
             VendorPanelScreen(
                 navigateBack = { navController.navigateBack() },
                 navigateToBecomeVendor = { navController.navigate(Screen.BecomeVendor) },
+                navigateToAddProduct = { navController.navigate(Screen.VendorProductForm(it)) },
+                openConversation = { id, title -> navController.navigate(Screen.ChatThread(conversationId = id, title = title)) },
                 initialTab = it.toRoute<Screen.VendorSection>().tab,
             )
         }
@@ -578,7 +589,14 @@ fun AppNavHost(
             VendorPanelScreen(
                 navigateBack = { navController.navigateBack() },
                 navigateToBecomeVendor = { navController.navigate(Screen.BecomeVendor) },
+                navigateToAddProduct = { navController.navigate(Screen.VendorProductForm(it)) },
+                openConversation = { id, title -> navController.navigate(Screen.ChatThread(conversationId = id, title = title)) },
             )
+        }
+
+        composable<Screen.VendorProductForm> {
+            val shop = it.toRoute<Screen.VendorProductForm>().shopId
+            com.kazemieh.bazaar.AddProductScreen(navigateBack = { navController.navigateBack() }, preferredShop = shop)
         }
 
         composable<Screen.AddProduct> {
@@ -689,7 +707,10 @@ fun AppNavHost(
                 navigateBack = { navController.navigateBack() },
                 navigateToTracking = { id: Long ->
                     navController.navigate(Screen.OrderTracking(id))
-                }
+                },
+                navigateToPaymentStatus = { id ->
+                    navController.navigate(Screen.PaymentCompleted(false, receiptId = "order-$id"))
+                },
             )
         }
 
@@ -709,6 +730,7 @@ fun AppNavHost(
                 openAccount = { if (loggedIn) navController.navigate(Screen.Profile) else navController.navigate(Screen.AuthGraph) },
                 notifications = { navController.navigate(Screen.Notifications) },
                 support = { navController.navigate(Screen.ContactUs) },
+                connectedDevices = { navController.navigate(Screen.ConnectedDevices) },
                 signedOut = {
                     navController.navigate(Screen.HomeGraph()) { popUpTo<Screen.HomeGraph> { inclusive = true } }
                 },
@@ -717,8 +739,19 @@ fun AppNavHost(
             }
         }
 
+        composable<Screen.ConnectedDevices> {
+            val auth = org.koin.compose.koinInject<com.kazemieh.domain.auth.ObserveAuthStateUseCase>()
+            val loggedIn = auth().collectAsState().value is AuthState.Authenticated
+            if (loggedIn) {
+                ConnectedDevicesScreen(navigateBack = { navController.navigateBack() })
+            } else {
+                LaunchedEffect(Unit) { navController.navigate(Screen.AuthGraph) { popUpTo<Screen.ConnectedDevices> { inclusive = true } } }
+            }
+        }
+
         composable<Screen.ContactUs> {
             val auth = org.koin.compose.koinInject<com.kazemieh.domain.auth.ObserveAuthStateUseCase>()
+            val loggedIn = auth().collectAsState().value is AuthState.Authenticated
             ContactUsScreen(
                 onTracking = {
                     if (auth().value is AuthState.Authenticated) navController.navigate(Screen.MarketOrders)
@@ -730,6 +763,9 @@ fun AppNavHost(
                 },
                 onGuide = { navController.navigate(Screen.Concierge) },
                 onBackClick = { navController.navigateBack() },
+                tickets = {
+                    com.kazemieh.support.SupportTickets(loggedIn) { navController.navigate(Screen.AuthGraph) }
+                },
             )
         }
 
@@ -872,20 +908,25 @@ fun AppNavHost(
             CheckoutScreen(
                 totalAmount = args.totalAmount,
                 navigateBack = { navController.navigateBack() },
-                navigateToPaymentCompleted = { success, error ->
-                    navController.navigate(Screen.PaymentCompleted(success ?: false, error)) {
-                        popUpTo<Screen.Checkout> { inclusive = true }
-                    }
-                }
+                navigateToPaymentCompleted = { _, error -> navController.navigate(Screen.PaymentCompleted(false, error)) },
+                navigateToReceipt = { id ->
+                    navController.navigate(Screen.PaymentCompleted(false, receiptId = id)) { launchSingleTop = true }
+                },
             )
         }
 
         composable<Screen.PaymentCompleted> {
             val args = it.toRoute<Screen.PaymentCompleted>()
+            var installments by rememberSaveable { mutableStateOf(false) }
+            if (installments) ExchangeSheet(ExchangePage.Plans) { installments = false }
             PaymentCompleted(
                 navigateToOrders = { navController.navigate(Screen.MyOrders) { launchSingleTop = true } },
                 success = args.success,
                 error = args.error,
+                receiptId = args.receiptId,
+                navigateToOrder = { id -> navController.navigate(Screen.OrderTracking(id)) },
+                navigateToWholesale = { id -> navController.navigate(Screen.RfqComparison(id)) },
+                showInstallments = { installments = true },
                 navigateBack = {
                     navController.navigate(Screen.HomeGraph()) {
                         popUpTo<Screen.HomeGraph> { inclusive = true }

@@ -27,6 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -94,29 +96,70 @@ fun SearchScreen(
 
     var showPrices by rememberSaveable { mutableStateOf(false) }
     var showLocal by rememberSaveable { mutableStateOf(false) }
+    var manualArea by rememberSaveable { mutableStateOf(false) }
+    var locating by remember { mutableStateOf(false) }
+    var locationIssue by remember { mutableStateOf<MarketLocationResult?>(null) }
+    val getPosition = rememberMarketLocation { result ->
+        if (showLocal && locating) {
+            locating = false
+            locationIssue = result.takeUnless { it is MarketLocationResult.Located }
+            if (result is MarketLocationResult.Located) viewModel.filterLocalFeed(point = result.point)
+            else { manualArea = true; viewModel.loadFilterReferences() }
+        }
+    }
     if (showPrices) {
         ModalBottomSheet(onDismissRequest = { showPrices = false }) {
             PriceComparisonScreen(pricing)
         }
     } else if (showLocal) {
-        ModalBottomSheet(onDismissRequest = { showLocal = false }) {
-            when (val feed = state.localFeed) {
-                AppResult.Loading -> CircularProgressIndicator()
-                is AppResult.Error -> StatusMessage(stringResource(Resources.String.SearchError), viewModel::loadLocalFeed)
-                is AppResult.Success -> if (feed.data.isEmpty()) {
-                    StatusMessage(stringResource(Resources.String.CapCommonEmpty))
-                } else {
-                    LocalDiscoveryFeedScreen(feedItems = feed.data, onOpenOffer = {
-                        pricing.load(it.offerId, it.productId)
-                        showPrices = true
-                    })
-                }
-            }
+        ModalBottomSheet(onDismissRequest = { showLocal = false; manualArea = false; locating = false }) {
+            LocalDiscoveryFeedScreen(
+                feedItems = (state.localFeed as? AppResult.Success)?.data.orEmpty(),
+                onOpenOffer = { pricing.load(it.offerId, it.productId); showPrices = true },
+                controls = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { locating = true; getPosition() }, enabled = !locating) {
+                            Text(stringResource(if (locating) Resources.String.MarketLocatePending else Resources.String.MarketUseLocation))
+                        }
+                        TextButton(onClick = { locating = false; manualArea = true; viewModel.loadFilterReferences() }) { Text(stringResource(Resources.String.MarketManualArea)) }
+                    }
+                    state.marketArea?.let { Text(it.label) }
+                    state.marketCity?.let { Text(it.name) }
+                    if (state.marketPoint != null) Text(stringResource(Resources.String.MarketLocationActive))
+                    if (locationIssue != null) Text(stringResource(if (locationIssue == MarketLocationResult.Denied)
+                        Resources.String.MarketLocationDenied else Resources.String.MarketLocationMissing))
+                    if (state.marketArea != null || state.marketPoint != null || state.marketCity != null) TextButton(onClick = {
+                        locating = false
+                        locationIssue = null
+                        viewModel.filterLocalFeed()
+                    }) { Text(stringResource(Resources.String.ExchangeAll)) }
+                    when (val feed = state.localFeed) {
+                        AppResult.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        is AppResult.Error -> StatusMessage(stringResource(Resources.String.SearchError), viewModel::loadLocalFeed)
+                        is AppResult.Success -> if (feed.data.isEmpty()) StatusMessage(stringResource(Resources.String.CapCommonEmpty))
+                    }
+                },
+            )
         }
+        if (manualArea) MarketNeighborhoodPicker(
+            listOfNotNull(state.marketArea), city = state.marketArea?.cityId ?: state.marketCity?.id,
+            multi = false, close = { manualArea = false },
+            cities = (state.filterCities as? AppResult.Success)?.data.orEmpty(),
+            useCity = { chosen ->
+                locationIssue = null
+                viewModel.filterLocalFeed(city = chosen)
+                manualArea = false
+            },
+            apply = { selected ->
+                locationIssue = null
+                viewModel.filterLocalFeed(area = selected.singleOrNull())
+                manualArea = false
+            })
     }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     if (filtersOpen) {
-        ProductFilterSheet(state.filters ?: ProductFilters(), dismiss = { filtersOpen = false }) {
+        ProductFilterSheet(state.filters ?: ProductFilters(), dismiss = { filtersOpen = false },
+            cities = state.filterCities, categories = state.filterCategories, retry = viewModel::loadFilterReferences) {
             filtersOpen = false
             selectedShop = null
             selectedCanonical = null
@@ -130,8 +173,7 @@ fun SearchScreen(
                 showSaved = false
                 selectedCanonical = null
                 selectedShop = null
-                viewModel.onQuery(savedQuery.queryRaw)
-                viewModel.search()
+                viewModel.openSaved(savedQuery)
             }
         }
     }
@@ -167,7 +209,7 @@ fun SearchScreen(
             ) {
                 FilterChip(
                     selected = state.filters != null,
-                    onClick = { filtersOpen = true },
+                    onClick = { filtersOpen = true; viewModel.loadFilterReferences() },
                     label = { Text(stringResource(Resources.String.ProductFilters)) },
                 )
                 if (state.filters != null) {
@@ -183,7 +225,7 @@ fun SearchScreen(
                 TextButton(onClick = { showLocal = true; viewModel.loadLocalFeed() }) {
                     Text(stringResource(Resources.String.LocalProducts))
                 }
-                TextButton(onClick = { showSaved = true; viewModel.loadSaved() }) {
+                TextButton(onClick = { showSaved = true; viewModel.loadSaved(); viewModel.loadFilterReferences() }) {
                     Text(stringResource(Resources.String.CapDiscoverySavedTitle), fontSize = FontSize.SMALL)
                 }
                 if (state.normalizedQuery.isNotBlank() && state.normalizedQuery != state.query.trim()) {
@@ -461,11 +503,12 @@ internal fun SavedQueries(state: SearchState, viewModel: SearchViewModel, open: 
             null, AppResult.Loading -> item { CircularProgressIndicator() }
             is AppResult.Error -> item { StatusMessage(stringResource(Resources.String.SearchError), viewModel::loadSaved) }
             is AppResult.Success -> {
-                if (state.query.isNotBlank() && saved.data.none { it.queryNormalized == state.normalizedQuery }) {
+                if (state.query.isNotBlank() && saved.data.none { it.queryNormalized == state.normalizedQuery && it.filters == state.savedMarketFilters() }) {
                     item {
                         com.kazemieh.designsystem.ActionButton(viewModel::saveQuery, Modifier.fillMaxWidth(), !state.saving) {
                             Text(stringResource(Resources.String.SaveSearchQuery) + " «" + state.query + "»")
                         }
+                        Text(stringResource(Resources.String.MarketFiltersSaved), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 if (saved.data.isEmpty()) item { StatusMessage(stringResource(Resources.String.CapCommonEmpty)) }
@@ -473,7 +516,14 @@ internal fun SavedQueries(state: SearchState, viewModel: SearchViewModel, open: 
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(modifier = Modifier.weight(1f), onClick = {
                             open(savedQuery)
-                        }) { Text(savedQuery.queryRaw) }
+                        }) {
+                            Column {
+                                Text(savedQuery.queryRaw)
+                                val labels = savedFilterLabels(savedQuery.filters, state)
+                                if (labels.isNotEmpty()) Text(labels.joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                         TextButton(enabled = !state.saving, onClick = { viewModel.removeSaved(savedQuery.id) }) {
                             Text(stringResource(Resources.String.CapDiscoveryDelete), color = MaterialTheme.colorScheme.error)
                         }
@@ -482,4 +532,32 @@ internal fun SavedQueries(state: SearchState, viewModel: SearchViewModel, open: 
             }
         }
     }
+}
+
+
+@Composable
+private fun savedFilterLabels(filters: com.kazemieh.common.discovery.SavedMarketFilters, state: SearchState): List<String> {
+    val cities = (state.filterCities as? AppResult.Success)?.data.orEmpty()
+    val categories = (state.filterCategories as? AppResult.Success)?.data.orEmpty()
+    return listOfNotNull(
+        cities.firstOrNull { it.id == filters.cityId }?.name,
+        categories.firstOrNull { it.id == filters.categoryId }?.label,
+        filters.minimum?.let { stringResource(Resources.String.MinProductPrice) + " " + money(it) },
+        filters.maximum?.let { stringResource(Resources.String.MaxProductPrice) + " " + money(it) },
+        filters.sort?.let { stringResource(when (it) {
+            "cheapest" -> Resources.String.SortPriceAsc
+            "expensive" -> Resources.String.SortPriceDesc
+            else -> Resources.String.SortNewest
+        }) },
+        if (filters.neighborhoodIds.isNotEmpty()) stringResource(Resources.String.MarketNeighborhoods) + " " +
+            com.kazemieh.designsystem.RastehNumberFormatter.toLocalizedDigits(filters.neighborhoodIds.size.toString()) else null,
+        filters.condition?.let {
+            stringResource(when (it) {
+                "USED" -> Resources.String.VendorConditionUsed
+                "REFURBISHED" -> Resources.String.PdConditionRefurbished
+                else -> Resources.String.VendorConditionNew
+            })
+        },
+        stringResource(Resources.String.SearchFreshOnly).takeIf { filters.freshOnly },
+    )
 }

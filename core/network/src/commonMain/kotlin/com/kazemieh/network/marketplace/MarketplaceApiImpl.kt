@@ -91,6 +91,12 @@ class MarketplaceApiImpl(
         client.get("/api/products/$id")
     }
 
+    override suspend fun compareProducts(id: Long, point: com.kazemieh.common.discovery.MarketPoint?): List<ProductResponse> = safeApiCallRaw {
+        client.get("/api/products/$id/comparison") {
+            point?.let { parameter("lat", it.lat); parameter("lng", it.lng) }
+        }
+    }
+
     override suspend fun getOtherSellers(id: Long): List<ProductResponse> = safeApiCallRaw {
         client.get("/api/products/$id/other-sellers")
     }
@@ -106,10 +112,14 @@ class MarketplaceApiImpl(
         client.get("/api/admin/reports") { if (status != null) parameter("status", status) }
     }
 
-    override suspend fun resolveReport(id: Long, status: String): com.kazemieh.network.marketplace.dto.response.ReportResponse = safeApiCallRaw {
+    override suspend fun getAdminReport(id: Long): com.kazemieh.network.marketplace.dto.response.ReportResponse = safeApiCallRaw {
+        client.get("/api/admin/reports/$id")
+    }
+
+    override suspend fun resolveReport(id: Long, status: String, reason: String?, expectedRevision: Long?): com.kazemieh.network.marketplace.dto.response.ReportResponse = safeApiCallRaw {
         client.post("/api/admin/reports/$id/resolve") {
             contentType(ContentType.Application.Json)
-            setBody(com.kazemieh.network.marketplace.dto.request.ResolveReportRequest(status))
+            setBody(com.kazemieh.network.marketplace.dto.request.ResolveReportRequest(status, reason, expectedRevision))
         }
     }
 
@@ -183,8 +193,12 @@ class MarketplaceApiImpl(
         }
     }
 
-    override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?): List<ProductResponse> = safeApiCallRaw {
+    override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?, cityId: Long?, categoryId: Long?, freshOnly: Boolean, neighborhoodIds: List<String>): List<ProductResponse> = safeApiCallRaw {
         client.get("/api/search/products") {
+            cityId?.let { parameter("cityId", it) }
+            categoryId?.let { parameter("categoryId", it) }
+            if (freshOnly) parameter("freshOnly", true)
+            neighborhoodIds.forEach { parameter("neighborhoodId", it) }
             if (!query.isNullOrBlank()) parameter("query", query)
             if (shopId != null) parameter("shopId", shopId)
             if (condition != null) parameter("condition", condition)
@@ -226,15 +240,24 @@ class MarketplaceApiImpl(
         }
     }
 
-    override suspend fun approveShop(id: Long): ShopResponse = safeApiCallRaw {
-        client.post("/api/admin/shops/$id/approve")
+    override suspend fun approveShop(id: Long, expectedRevision: Long?): ShopResponse = safeApiCallRaw {
+        client.post("/api/admin/shops/$id/approve") {
+            contentType(ContentType.Application.Json)
+            setBody(com.kazemieh.network.marketplace.dto.request.ReviewShopRequest(expectedRevision = expectedRevision))
+        }
     }
 
-    override suspend fun rejectShop(id: Long): ShopResponse = safeApiCallRaw {
-        client.post("/api/admin/shops/$id/reject")
+    override suspend fun rejectShop(id: Long, reason: String, expectedRevision: Long?): ShopResponse = safeApiCallRaw {
+        client.post("/api/admin/shops/$id/reject") {
+            contentType(ContentType.Application.Json)
+            setBody(com.kazemieh.network.marketplace.dto.request.ReviewShopRequest(reason = reason, expectedRevision = expectedRevision))
+        }
     }
 
-    override suspend fun suspendShop(id: Long): ShopResponse = safeApiCallRaw {
-        client.post("/api/admin/shops/$id/suspend")
+    override suspend fun suspendShop(id: Long, expectedRevision: Long?): ShopResponse = safeApiCallRaw {
+        client.post("/api/admin/shops/$id/suspend") {
+            contentType(ContentType.Application.Json)
+            setBody(com.kazemieh.network.marketplace.dto.request.ReviewShopRequest(expectedRevision = expectedRevision))
+        }
     }
 }

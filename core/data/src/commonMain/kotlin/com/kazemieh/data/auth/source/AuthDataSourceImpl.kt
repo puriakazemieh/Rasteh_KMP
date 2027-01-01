@@ -1,5 +1,7 @@
 package com.kazemieh.data.auth.source
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.network.auth.AuthApi
 import com.kazemieh.data.auth.mapper.toDomain
 import com.kazemieh.network.auth.dto.request.*
@@ -34,7 +36,7 @@ class AuthDataSourceImpl(
         authApi.webSession().toDomain()
     }
 
-    override suspend fun sendLoginOtp(mobile: String): AppResult<Unit> = safeApiCall {
+    override suspend fun sendLoginOtp(mobile: String): AppResult<LoginOtpDelivery> = safeApiCall {
         authApi.sendLoginOtp(SendLoginOtpRequest(mobile))
     }
 

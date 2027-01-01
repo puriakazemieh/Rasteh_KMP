@@ -14,3 +14,6 @@ data class ConversationResponse(
     val lastMessagePreview: String?,
     val lastProductId: Long? = null,
 )
+
+@Serializable
+data class ShopInboxResponse(val items: List<ConversationResponse>, val hasMore: Boolean)

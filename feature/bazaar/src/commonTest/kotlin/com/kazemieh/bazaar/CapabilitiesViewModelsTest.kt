@@ -195,6 +195,9 @@ class CapabilitiesViewModelsTest {
         override suspend fun getProductsByShop(shopId: Long) = error("unused")
         override suspend fun getProductsByLocation(locationId: Long) = error("unused")
         override suspend fun getProduct(id: Long) = error("unused")
+        override suspend fun compareProducts(id: Long, point: com.kazemieh.common.discovery.MarketPoint?) =
+            AppResult.Success(products)
+
         override suspend fun getOtherSellers(id: Long) = error("unused")
         override suspend fun getMyShopProducts(shopId: Long) = error("unused")
         override suspend fun createProduct(shopId: Long, name: String, description: String?, price: Double, oldPrice: Double?, discountPercent: Int?, condition: String, stock: Int, categoryName: String?, emoji: String?, imageUrl: String?, photo: String?, publicationId: String?) = error("unused")
@@ -203,7 +206,7 @@ class CapabilitiesViewModelsTest {
         override suspend fun getReviews(shopId: Long) = error("unused")
         override suspend fun createReview(shopId: Long, rating: Int, comment: String?) = error("unused")
         override suspend fun searchShops(query: String?, rastehId: Long?, locationId: Long?, type: String?, sort: String?) = AppResult.Success(shops)
-        override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?) = AppResult.Success(products)
+        override suspend fun searchProducts(query: String?, shopId: Long?, condition: String?, minPrice: Long?, maxPrice: Long?, sort: String?, cityId: Long?, categoryId: Long?, freshOnly: Boolean, neighborhoodIds: List<String>) = AppResult.Success(products)
         override suspend fun createOrder(shopId: Long, items: List<Pair<Long, Int>>, note: String?) = error("unused")
         override suspend fun getMyOrders() = AppResult.Success(orders)
         override suspend fun getOrder(id: Long) = error("unused")
@@ -212,14 +215,15 @@ class CapabilitiesViewModelsTest {
         override suspend fun createReport(targetType: String, targetId: Long, reason: String?) = error("unused")
         override suspend fun getAdminShops(status: String) = error("unused")
         override suspend fun getAdminReports(status: String?) = error("unused")
-        override suspend fun resolveReport(id: Long, status: String) = error("unused")
+        override suspend fun getAdminReport(id: Long) = error("unused")
+        override suspend fun resolveReport(id: Long, status: String, reason: String?, expectedRevision: Long?) = error("unused")
         override suspend fun adminUpdateRasteh(id: Long, label: String, colorOklch: String?, iconKey: String?, sortOrder: Int) = error("unused")
         override suspend fun adminCreateRasteh(label: String, colorOklch: String?, iconKey: String?, sortOrder: Int) = error("unused")
         override suspend fun adminCreateLocation(cityId: Long, name: String, kind: String, address: String?, floorCount: Int) = error("unused")
         override suspend fun adminMapLocation(rastehId: Long, locationId: Long) = error("unused")
-        override suspend fun approveShop(id: Long) = error("unused")
-        override suspend fun rejectShop(id: Long) = error("unused")
-        override suspend fun suspendShop(id: Long) = error("unused")
+        override suspend fun approveShop(id: Long, expectedRevision: Long?) = error("unused")
+        override suspend fun rejectShop(id: Long, reason: String, expectedRevision: Long?) = error("unused")
+        override suspend fun suspendShop(id: Long, expectedRevision: Long?) = error("unused")
     }
 
     private class FakeInteractionRepository(

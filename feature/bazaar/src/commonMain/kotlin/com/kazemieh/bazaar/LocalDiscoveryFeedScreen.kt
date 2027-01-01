@@ -1,6 +1,7 @@
 package com.kazemieh.bazaar
 
 import androidx.compose.foundation.layout.*
+import com.kazemieh.common.util.toFaDigits
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ fun LocalDiscoveryFeedScreen(
     feedItems: List<LocalFeedItem>,
     onDeleteSavedSearch: ((String) -> Unit)? = null,
     onOpenOffer: (LocalFeedItem) -> Unit,
+    controls: (@Composable () -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(18.dp),
@@ -58,6 +60,7 @@ fun LocalDiscoveryFeedScreen(
         item(key = "feed-title") {
             Text(stringResource(Resources.String.CapDiscoveryFeedTitle), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.rastehHeading())
         }
+        if (controls != null) item(key = "feed-controls") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { controls() } }
         items(feedItems, key = { "feed-${it.offerId}" }) { item ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), onClick = { onOpenOffer(item) }) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -66,6 +69,8 @@ fun LocalDiscoveryFeedScreen(
                         RastehBadge(item.saleMode, BadgeStyle.Rating)
                     }
                     Text(item.shopName, fontSize = FontSize.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    item.distanceMeters?.let { Text(stringResource(Resources.String.MarketDistanceMeters, it.toFaDigits()),
+                        style = MaterialTheme.typography.bodySmall) }
                     item.priceMinorUnits?.let { Text(RastehPriceFormatter.format(it, item.currency), fontWeight = FontWeight.SemiBold) }
                 }
             }

@@ -24,6 +24,7 @@ data class RfqQuote(
     val availabilityNote: String? = null,
     val validUntil: String = "",
     val status: RfqQuoteStatus = RfqQuoteStatus.SUBMITTED,
+    val shippingMinorUnits: Long = 0,
 )
 
 data class RfqWithQuotes(
@@ -45,6 +46,9 @@ interface RfqRepository {
     suspend fun submitQuote(
         requestId: String, shopLocationId: String, priceMinorUnits: Long, note: String?, validHours: Int,
     ): AppResult<RfqQuote>
+    suspend fun submitPricedQuote(
+        requestId: String, shopLocationId: String, unitPrice: Long, shipping: Long, note: String?, validHours: Int,
+    ): AppResult<RfqQuote> = AppResult.Error("Quote pricing unavailable")
     suspend fun listMyRfqs(): AppResult<List<RfqRequest>>
     suspend fun getRfqWithQuotes(rfqId: String): AppResult<RfqWithQuotes>
     suspend fun acceptQuote(rfqId: String, quoteId: String): AppResult<RfqWithQuotes>

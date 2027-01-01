@@ -18,12 +18,12 @@ data class AdminWithdrawalsState(
 
 sealed interface AdminWithdrawalsIntent {
     data object LoadWithdrawals : AdminWithdrawalsIntent
-    data class ProcessWithdrawal(val id: Long, val status: String, val adminNote: String?) : AdminWithdrawalsIntent
+    data class ProcessWithdrawal(val id: Long, val action: AdminWithdrawalAction) : AdminWithdrawalsIntent
 }
 
 sealed interface AdminWithdrawalsEffect {
     data class ShowError(val message: Any) : AdminWithdrawalsEffect
-    data object ProcessSuccess : AdminWithdrawalsEffect
+    data class ProcessSuccess(val closeReview: Boolean) : AdminWithdrawalsEffect
 }
 
 class AdminWithdrawalsViewModel(
@@ -44,7 +44,7 @@ class AdminWithdrawalsViewModel(
     fun handleIntent(intent: AdminWithdrawalsIntent) {
         when (intent) {
             is AdminWithdrawalsIntent.LoadWithdrawals -> loadWithdrawals()
-            is AdminWithdrawalsIntent.ProcessWithdrawal -> processWithdrawal(intent.id, intent.status, intent.adminNote)
+            is AdminWithdrawalsIntent.ProcessWithdrawal -> processWithdrawal(intent.id, intent.action)
         }
     }
 
@@ -56,28 +56,31 @@ class AdminWithdrawalsViewModel(
         }
     }
 
-    private fun processWithdrawal(id: Long, status: String, adminNote: String?) {
+    private fun processWithdrawal(id: Long, action: AdminWithdrawalAction) {
         val current = _state.value
-        if (current.isProcessing || status !in setOf("PAID", "REJECTED")) return
-        if (status == "REJECTED" && adminNote.isNullOrBlank()) return
+        if (current.isProcessing) return
         val rows = (current.withdrawalsState as? AppResult.Success)?.data ?: return
-        if (rows.none { it.id == id && it.status.uppercase() in setOf("PENDING", "APPROVED") }) return
+        val row = rows.find { it.id == id } ?: return
+        val allowed = when (action) {
+            is AdminWithdrawalAction.CloseCase -> row.payoutChecks?.openCases?.any { it.id == action.caseId } == true
+            else -> row.status in setOf("PENDING", "APPROVED")
+        }
+        if (!allowed) return
         _state.update { it.copy(isProcessing = true) }
         viewModelScope.launch {
-            val result = processWithdrawalUseCase(id, status, adminNote)
-            _state.update {
-                it.copy(isProcessing = false, withdrawalsState = if (result is AppResult.Success) AppResult.Loading else it.withdrawalsState)
-            }
-
-            when (result) {
+            when (val result = processWithdrawalUseCase(id, action)) {
                 is AppResult.Success -> {
-                    _effect.emit(AdminWithdrawalsEffect.ProcessSuccess)
-                    loadWithdrawals()
+                    val refreshed = listWithdrawalsUseCase(null)
+                    _state.update { it.copy(isProcessing = false, withdrawalsState = refreshed) }
+                    _effect.emit(AdminWithdrawalsEffect.ProcessSuccess(
+                        closeReview = action is AdminWithdrawalAction.Decide && action.status != "APPROVED",
+                    ))
                 }
                 is AppResult.Error -> {
+                    _state.update { it.copy(isProcessing = false) }
                     _effect.emit(AdminWithdrawalsEffect.ShowError(result.message))
                 }
-                else -> {}
+                else -> _state.update { it.copy(isProcessing = false) }
             }
         }
     }

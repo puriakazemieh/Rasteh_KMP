@@ -20,8 +20,11 @@ import com.kazemieh.domain.exchange.ExchangeRepository
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.lazy.items
 import com.kazemieh.common.PersianNormalizer
+import com.kazemieh.common.discovery.NeighborhoodItem
 
 internal fun exchangeLabel(code: String): StringResource = when (code) {
     "PENDING" -> S.ExchangePending
@@ -50,8 +53,12 @@ internal fun exchangeLabel(code: String): StringResource = when (code) {
 @Composable
 internal fun AdsPanel(session: ExchangeSession, page: ExchangePage, initialListing: Listing?) {
     val api = session.api
-    var selected by remember { mutableStateOf(initialListing) }
+    var selected by remember { mutableStateOf(initialListing.takeUnless { page == ExchangePage.Review }) }
+    var moderationQuery by rememberSaveable { mutableStateOf("") }
+    var moderationFilter by rememberSaveable { mutableStateOf("") }
     var chat by remember { mutableStateOf<Listing?>(null) }
+    var areas by remember { mutableStateOf(emptyList<NeighborhoodItem>()) }
+    var pickingAreas by rememberSaveable { mutableStateOf(false) }
     chat?.let { ad ->
         ListingChat(session, ad, page == ExchangePage.Mine || ad.mine) { chat = null }
         return
@@ -65,6 +72,9 @@ internal fun AdsPanel(session: ExchangeSession, page: ExchangePage, initialListi
             }
         }) { selected = it }
     }
+    LaunchedEffect(initialListing?.id) {
+        if (page == ExchangePage.Review && initialListing != null) open(initialListing.id, false)
+    }
     val current = selected
     if (current != null) {
         LaunchedEffect(session.revision) { if (session.revision > 0) open(current.id, false) }
@@ -77,23 +87,125 @@ internal fun AdsPanel(session: ExchangeSession, page: ExchangePage, initialListi
                     if (page == ExchangePage.Review) api.review(current.id, command)
                     else api.action(current.id, command)
                 }) { updated ->
-                    if (page == ExchangePage.Browse) selected = null else selected = updated
+                    selected = when (page) {
+                        ExchangePage.Browse -> null
+                        ExchangePage.Review -> updated.copy(duplicateAssessment = current.duplicateAssessment)
+                        else -> updated
+                    }
                 }
             }
         }
         return
     }
-    ExchangeLoad(session, {
-        when (page) {
-            ExchangePage.Review -> api.queue()
-            ExchangePage.Mine -> api.mine()
-            ExchangePage.Contacted -> api.contacted()
-            else -> api.browse()
+    if (page == ExchangePage.Review) {
+        ModerationQueue(session, moderationQuery, moderationFilter, { moderationQuery = it }, { moderationFilter = it }) {
+            open(it.id, false)
         }
-    }) { ads ->
-        ListingList(ads, page, session.busy) { ad ->
-            if (page == ExchangePage.Contacted) chat = ad else open(ad.id, true)
+        return
+    }
+    if (page == ExchangePage.Browse && pickingAreas) {
+        MarketNeighborhoodPicker(areas, multi = true, close = { pickingAreas = false },
+            apply = { areas = it; pickingAreas = false })
+    }
+    key(areas) {
+        ExchangeLoad(session, {
+            when (page) {
+                ExchangePage.Mine -> api.mine()
+                ExchangePage.Contacted -> api.contacted()
+                else -> api.browse(areas.map { it.id })
+            }
+        }) { ads ->
+            ListingList(ads, page, session.busy, neighborhoodCount = areas.size,
+                neighborhoodPicker = if (page == ExchangePage.Browse) ({ pickingAreas = true }) else null) { ad ->
+                if (page == ExchangePage.Contacted) chat = ad else open(ad.id, true)
+            }
         }
+    }
+}
+
+@Composable
+private fun ModerationQueue(
+    session: ExchangeSession,
+    query: String,
+    filter: String,
+    onQuery: (String) -> Unit,
+    onFilter: (String) -> Unit,
+    open: (Listing) -> Unit,
+) {
+    var items by remember(query, filter, session.revision) { mutableStateOf(emptyList<Listing>()) }
+    var cursor by remember(query, filter, session.revision) { mutableStateOf<String?>(null) }
+    var requested by remember(query, filter, session.revision) { mutableStateOf<String?>(null) }
+    var attempt by remember(query, filter, session.revision) { mutableIntStateOf(0) }
+    var loading by remember(query, filter, session.revision) { mutableStateOf(true) }
+    var error by remember(query, filter, session.revision) { mutableStateOf<AppResult.Error?>(null) }
+    LaunchedEffect(query, filter, session.revision, requested, attempt) {
+        loading = true
+        error = null
+        if (requested == null && query.isNotBlank() && attempt == 0) delay(300)
+        when (val result = session.api.moderationPage(query.trim(), filter.ifBlank { null }, requested)) {
+            is AppResult.Success -> {
+                items = (items + result.data.items).distinctBy { it.id }
+                cursor = result.data.nextCursor
+            }
+            is AppResult.Error -> error = result
+            AppResult.Loading -> Unit
+        }
+        loading = false
+    }
+    ModerationQueueContent(
+        query, filter, items, session.busy, loading, error, cursor != null,
+        onQuery, onFilter, { attempt++ }, {
+            loading = true
+            requested = cursor
+        }, open,
+    )
+}
+
+@Composable
+internal fun ModerationQueueContent(
+    query: String,
+    filter: String,
+    ads: List<Listing>,
+    busy: Boolean,
+    loading: Boolean,
+    error: AppResult.Error?,
+    hasMore: Boolean,
+    onQuery: (String) -> Unit,
+    onFilter: (String) -> Unit,
+    retry: () -> Unit,
+    more: () -> Unit,
+    open: (Listing) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedTextField(query, { onQuery(it.take(160)) }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(stringResource(S.ExchangeSearch)) })
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listOf("", "PENDING", "REPORTED", "APPEALED")) { state ->
+                FilterChip(selected = filter == state, onClick = { onFilter(state) }, label = {
+                    Text(stringResource(if (state.isBlank()) S.ExchangeAll else exchangeLabel(state)))
+                })
+            }
+        }
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(ads, key = { it.id }) { ad -> ListingSummaryCard(ad, busy, open) }
+            when {
+                loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                error != null -> item { StatusMessage(failure(error), retry) }
+                ads.isEmpty() -> item { StatusMessage(stringResource(S.CapCommonEmpty)) }
+                hasMore -> item {
+                    OutlinedButton(onClick = more, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(S.ModerationLoadMore))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListingSummaryCard(ad: Listing, busy: Boolean, open: (Listing) -> Unit) {
+    OutlinedCard(onClick = { open(ad) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { ListingSummary(ad) }
     }
 }
 
@@ -129,7 +241,9 @@ internal fun NeighborhoodChoices(areas: List<String>, selected: List<String>, ap
 }
 
 @Composable
-internal fun ListingList(ads: List<Listing>, page: ExchangePage, busy: Boolean, open: (Listing) -> Unit) {
+internal fun ListingList(ads: List<Listing>, page: ExchangePage, busy: Boolean,
+    neighborhoodCount: Int = 0, neighborhoodPicker: (() -> Unit)? = null, open: (Listing) -> Unit,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable(page) { mutableStateOf(emptyList<String>()) }
     var choosing by rememberSaveable(page) { mutableStateOf(false) }
@@ -139,39 +253,29 @@ internal fun ListingList(ads: List<Listing>, page: ExchangePage, busy: Boolean, 
         NeighborhoodChoices(areas, selected) { chosen = it; choosing = false }
         return
     }
-    var filter by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(stringResource(S.ExchangeSearch)) })
-        if (page == ExchangePage.Browse && areas.isNotEmpty()) {
+        if (neighborhoodPicker != null) {
+            OutlinedButton(onClick = neighborhoodPicker, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(S.MarketNeighborhoods) + " · " +
+                    if (neighborhoodCount == 0) stringResource(S.ExchangeAll) else neighborhoodCount.toFaDigits())
+            }
+        } else if (page == ExchangePage.Browse && areas.isNotEmpty()) {
             OutlinedButton(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(S.ListingNeighborhood) + " · " + if (selected.isEmpty()) stringResource(S.ExchangeAll) else selected.size.toFaDigits())
             }
         }
-        if (page == ExchangePage.Review) {
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf("", "PENDING", "REPORTED", "APPEALED")) { state ->
-                    FilterChip(selected = filter == state, onClick = { filter = state }, label = {
-                        Text(stringResource(if (state.isBlank()) S.ExchangeAll else exchangeLabel(state)) +
-                            " " + ads.count { state.isBlank() || it.state == state }.toFaDigits())
-                    })
-                }
-            }
-        }
-        val visible = remember(ads, filter, query, selected) {
+        val visible = remember(ads, query, selected) {
             val term = PersianNormalizer.normalize(query.trim())
             ads.filter { ad ->
-                (selected.isEmpty() || ad.areaName() in selected) && (filter.isBlank() || ad.state == filter) &&
+                (selected.isEmpty() || ad.areaName() in selected) &&
                     PersianNormalizer.normalize("${ad.title} ${ad.city} ${ad.category} ${ad.neighborhood} ${ad.id}").contains(term)
             }
         }
         if (visible.isEmpty()) StatusMessage(stringResource(S.CapCommonEmpty))
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(visible, key = { it.id }) { ad ->
-                OutlinedCard(onClick = { open(ad) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { ListingSummary(ad) }
-                }
-            }
+            items(visible, key = { it.id }) { ad -> ListingSummaryCard(ad, busy, open) }
         }
     }
 }
@@ -219,8 +323,9 @@ internal fun ListingDetails(ad: Listing, page: ExchangePage, busy: Boolean, init
             ExchangeCard { ListingSummary(ad) }
             if (mode.isBlank()) {
                 if (owner && ad.state == "PENDING") Text(stringResource(S.ExchangeAdHint))
-                ListingImage(ad.photo)
+                ListingGallery(ad.photos.ifEmpty { listOfNotNull(ad.photo) })
                 Text(ad.description)
+                if (review) DuplicateAssessmentCard(ad.duplicateAssessment)
                 ad.expires?.let { ExchangeMetric(S.ExchangeDate, numericRun(it.take(10))) }
                 ad.finalPrice?.let { ExchangeMetric(S.ExchangeFinal, money(it)) }
                 ExchangeMetric(S.ExchangeReviewCode, ad.id)
@@ -300,5 +405,29 @@ internal fun ListingDetails(ad: Listing, page: ExchangePage, busy: Boolean, init
             boost = selected?.code ?: "TOP", expectedCost = selected?.cost, expectedDays = selected?.days,
             title = title, description = description, price = price.positiveNumber().takeIf { mode == "EDIT" }))
 
+    }
+}
+
+
+@Composable
+private fun DuplicateAssessmentCard(assessment: DuplicateAssessment?) {
+    ExchangeCard {
+        Text(stringResource(S.ModerationDuplicateTitle), style = MaterialTheme.typography.titleMedium)
+        when {
+            assessment == null -> Text(stringResource(S.ModerationDuplicateUnavailable))
+            assessment.matches.isEmpty() -> Text(stringResource(S.ModerationDuplicateNone))
+            else -> {
+                Text(stringResource(S.ModerationDuplicateFound), color = MaterialTheme.colorScheme.error)
+                assessment.matches.forEach { match ->
+                    HorizontalDivider()
+                    Text(match.title, style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(exchangeLabel(match.state)) + " · " + stringResource(
+                        if (match.indicator == "PHOTO") S.ModerationDuplicatePhoto else S.ModerationDuplicateText,
+                    ))
+                    ExchangeMetric(S.ExchangeReviewCode, match.id)
+                }
+                if (assessment.hasMore) Text(stringResource(S.ModerationDuplicateMore))
+            }
+        }
     }
 }

@@ -17,6 +17,9 @@ import com.kazemieh.designsystem.FontSize
 import com.kazemieh.designsystem.Resources
 import com.kazemieh.designsystem.component.CustomTextField
 import com.kazemieh.domain.admin.DiscountType
+import com.kazemieh.domain.admin.CreateDiscountParam
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,15 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CreateDiscountDialog(
     discount: com.kazemieh.domain.admin.Discount? = null,
     onDismiss: () -> Unit,
-    onConfirm: (
-        code: String,
-        type: DiscountType,
-        value: Double,
-        maxDiscountAmount: Double?,
-        minOrderAmount: Double?,
-        usageLimit: Int?,
-        isActive: Boolean
-    ) -> Unit
+    onConfirm: (CreateDiscountParam) -> Unit
 ) {
     var code by remember { mutableStateOf(discount?.code ?: "") }
     var type by remember { mutableStateOf(discount?.type ?: DiscountType.PERCENTAGE) }
@@ -41,6 +36,15 @@ fun CreateDiscountDialog(
     var minOrderAmount by remember { mutableStateOf(discount?.minOrderAmount?.toString() ?: "") }
     var usageLimit by remember { mutableStateOf(discount?.usageLimit?.toString() ?: "") }
     var isActive by remember { mutableStateOf(discount?.isActive ?: true) }
+    var discoverable by remember { mutableStateOf(discount?.discoverable ?: false) }
+    var start by remember { mutableStateOf(discount?.startDate?.take(10).orEmpty()) }
+    var end by remember { mutableStateOf(discount?.endDate?.take(10).orEmpty()) }
+    val originalStart = discount?.startDate
+    val originalEnd = discount?.endDate
+    val startsAt = originalStart?.takeIf { it.take(10) == start } ?: discountDate(start, false)
+    val endsAt = originalEnd?.takeIf { it.take(10) == end } ?: discountDate(end, true)
+    val datesValid = (start.isBlank() || startsAt != null) && (end.isBlank() || endsAt != null) &&
+        (startsAt == null || endsAt == null || orderedDiscountDates(startsAt, endsAt))
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -131,6 +135,17 @@ fun CreateDiscountDialog(
                     Text(stringResource(Resources.String.IsActiveLabel))
                 }
 
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = discoverable, onCheckedChange = { discoverable = it })
+                    Text(stringResource(Resources.String.CustomerDiscountPublish))
+                }
+                OutlinedTextField(start, { start = it.take(10) }, Modifier.fillMaxWidth(), singleLine = true,
+                    isError = start.isNotBlank() && startsAt == null, placeholder = { Text("YYYY-MM-DD") },
+                    label = { Text(stringResource(Resources.String.StartDateLabel)) })
+                OutlinedTextField(end, { end = it.take(10) }, Modifier.fillMaxWidth(), singleLine = true,
+                    isError = !datesValid && end.isNotBlank(), placeholder = { Text("YYYY-MM-DD") },
+                    label = { Text(stringResource(Resources.String.EndDateLabel)) })
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -141,17 +156,13 @@ fun CreateDiscountDialog(
                     }
                     Button(
                         onClick = {
-                            onConfirm(
-                                code,
-                                type,
-                                value.toDoubleOrNull() ?: 0.0,
-                                maxDiscountAmount.toDoubleOrNull(),
-                                minOrderAmount.toDoubleOrNull(),
-                                usageLimit.toIntOrNull(),
-                                isActive
-                            )
+                            onConfirm(CreateDiscountParam(
+                                code, type, value.toDoubleOrNull() ?: 0.0,
+                                maxDiscountAmount.toDoubleOrNull(), minOrderAmount.toDoubleOrNull(),
+                                startsAt, endsAt, usageLimit.toIntOrNull(), isActive, discoverable,
+                            ))
                         },
-                        enabled = code.isNotBlank() && value.toDoubleOrNull() != null
+                        enabled = code.isNotBlank() && value.toDoubleOrNull() != null && datesValid
                     ) {
                         Text(if (discount == null) stringResource(Resources.String.Create) else stringResource(Resources.String.Update))
                     }
@@ -160,3 +171,17 @@ fun CreateDiscountDialog(
         }
     }
 }
+
+
+@OptIn(ExperimentalTime::class)
+private fun discountDate(value: String, end: Boolean): String? {
+    val date = value.trim().map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("")
+    if (!date.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}"))) return null
+    val timestamp = date + if (end) "T23:59:59Z" else "T00:00:00Z"
+    return runCatching { Instant.parse(timestamp) }.getOrNull()?.let { timestamp }
+}
+
+
+@OptIn(ExperimentalTime::class)
+private fun orderedDiscountDates(start: String, end: String): Boolean =
+    runCatching { Instant.parse(start) <= Instant.parse(end) }.getOrDefault(false)

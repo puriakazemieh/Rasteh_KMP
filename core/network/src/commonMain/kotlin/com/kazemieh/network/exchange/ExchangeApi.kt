@@ -29,8 +29,10 @@ class ExchangeApi(private val client: HttpClient) {
         }
     }
 
-    suspend fun browse(): List<Listing> = safeApiCallRaw {
-        client.get("/api/v1/exchange/ads")
+    suspend fun browse(neighborhoodIds: List<String> = emptyList()): List<Listing> = safeApiCallRaw {
+        client.get("/api/v1/exchange/ads") {
+            neighborhoodIds.forEach { parameter("neighborhoodId", it) }
+        }
     }
 
     suspend fun mine(): List<Listing> = safeApiCallRaw {
@@ -63,6 +65,15 @@ class ExchangeApi(private val client: HttpClient) {
         client.get("/api/admin/exchange/ads")
     }
 
+    suspend fun moderationPage(query: String, state: String?, after: String?, size: Int = 30): ModerationPage = safeApiCallRaw {
+        client.get("/api/admin/exchange/ads/page") {
+            parameter("query", query)
+            state?.let { parameter("state", it) }
+            after?.let { parameter("after", it) }
+            parameter("size", size)
+        }
+    }
+
     suspend fun moderate(id: String): Listing = safeApiCallRaw {
         client.get("/api/admin/exchange/ads/$id")
     }
@@ -74,8 +85,16 @@ class ExchangeApi(private val client: HttpClient) {
         }
     }
 
-    suspend fun quote(id: Long): CreditPlan = safeApiCallRaw {
-        client.get("/api/v1/exchange/credit/products/$id")
+    suspend fun quote(id: Long, quantity: Int = 1, delivery: String = "PICKUP", addressId: Long? = null): CreditPlan = safeApiCallRaw {
+        client.get("/api/v1/exchange/credit/products/$id") {
+            parameter("quantity", quantity)
+            parameter("delivery", delivery)
+            addressId?.let { parameter("addressId", it) }
+        }
+    }
+
+    suspend fun resumeCredit(id: Long): CreditPlan = safeApiCallRaw {
+        client.post("/api/v1/exchange/credit/orders/$id/payment")
     }
 
     suspend fun purchase(input: Purchase): CreditPlan = safeApiCallRaw {
@@ -102,6 +121,13 @@ class ExchangeApi(private val client: HttpClient) {
 
     suspend fun payout(id: Long, input: Payout): SellerBalance = safeApiCallRaw {
         client.post("/api/v1/exchange/payouts/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(input)
+        }
+    }
+
+    suspend fun verifyPayoutOwnership(shop: Long, id: Long, input: VerifyPayoutOwnership): SellerBalance = safeApiCallRaw {
+        client.post("/api/v1/exchange/payouts/$shop/withdrawals/$id/ownership") {
             contentType(ContentType.Application.Json)
             setBody(input)
         }

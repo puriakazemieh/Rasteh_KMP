@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -32,7 +31,9 @@ import com.kazemieh.designsystem.component.LoadingCard
 import com.kazemieh.designsystem.messagebar.ContentWithMessageBar
 import com.kazemieh.designsystem.messagebar.rememberMessageBarState
 import com.kazemieh.designsystem.util.anyToString
+import com.kazemieh.domain.wallet.AdminPayoutChecks
 import com.kazemieh.domain.wallet.AdminWithdrawal
+import com.kazemieh.domain.wallet.AdminWithdrawalAction
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,8 +50,8 @@ fun AdminWithdrawalsScreen(
     val messageBarState = rememberMessageBarState()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
-    var selectedWithdrawal by remember { mutableStateOf<AdminWithdrawal?>(null) }
-    var showProcessDialog by remember { mutableStateOf(false) }
+    var selectedId by remember { mutableStateOf<Long?>(null) }
+    val selectedWithdrawal = (state.withdrawalsState as? AppResult.Success)?.data?.find { it.id == selectedId }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -58,7 +59,7 @@ fun AdminWithdrawalsScreen(
                 is AdminWithdrawalsEffect.ShowError -> messageBarState.addError(effect.message)
                 is AdminWithdrawalsEffect.ProcessSuccess -> {
                     messageBarState.addSuccess(getString(Resources.String.AdmWdProcessed))
-                    showProcessDialog = false
+                    if (effect.closeReview) selectedId = null
                 }
             }
         }
@@ -90,21 +91,18 @@ fun AdminWithdrawalsScreen(
                     viewModel.handleIntent(AdminWithdrawalsIntent.LoadWithdrawals)
                 }
                 is AppResult.Success -> WithdrawalQueue(result.data) {
-                    selectedWithdrawal = it
-                    showProcessDialog = true
+                    selectedId = it.id
                 }
             }
         }
     }
 
-    if (showProcessDialog && selectedWithdrawal != null) {
+    if (selectedWithdrawal?.reviewable == true) {
         ProcessWithdrawalDialog(
-            withdrawal = selectedWithdrawal!!,
+            withdrawal = selectedWithdrawal,
             isLoading = state.isProcessing,
-            onDismiss = { showProcessDialog = false },
-            onConfirm = { status, note ->
-                viewModel.handleIntent(AdminWithdrawalsIntent.ProcessWithdrawal(selectedWithdrawal!!.id, status, note))
-            }
+            onDismiss = { selectedId = null },
+            onAction = { viewModel.handleIntent(AdminWithdrawalsIntent.ProcessWithdrawal(selectedWithdrawal.id, it)) },
         )
     }
 }
@@ -147,9 +145,9 @@ fun WithdrawalQueue(all: List<AdminWithdrawal>, review: (AdminWithdrawal) -> Uni
     }
 }
 
-private fun AdminWithdrawal.amountLabel(): String {
-    val whole = amount.toLong()
-    return if (whole.toDouble() == amount) whole.toFaPrice() else amount.toString().toFaDigits()
+private fun Double.amountLabel(): String {
+    val whole = toLong()
+    return if (whole.toDouble() == this) whole.toFaPrice() else toString().toFaDigits()
 }
 
 @Composable
@@ -158,8 +156,8 @@ private fun WithdrawalAmount(withdrawal: AdminWithdrawal) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.action).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Resources.String.Amount),
-            fontSize = FontSize.EXTRA_SMALL, color = palette.onAction, fontFamily = AppFont())
-        Text(stringResource(Resources.String.PriceFormat, withdrawal.amountLabel()),
+            fontSize = FontSize.SMALL, color = palette.onAction, fontFamily = AppFont())
+        Text(stringResource(Resources.String.PriceFormat, withdrawal.amount.amountLabel()),
             fontWeight = FontWeight.ExtraBold, fontSize = FontSize.LARGE,
             color = palette.onAction, fontFamily = AppFont())
     }
@@ -170,7 +168,7 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val statusUpper = withdrawal.status.uppercase()
     val palette = colors.palette
-    val (statusColor, statusText) = when (statusUpper) {
+    val (statusBackground, statusColor) = when (statusUpper) {
         "PAID" -> palette.successBg to palette.green
         "REJECTED" -> palette.errorBg to palette.danger
         else -> palette.gold to palette.goldInk
@@ -212,19 +210,23 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
                 text = statusLabel,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(statusColor)
+                    .background(statusBackground)
                     .padding(horizontal = 11.dp, vertical = 4.dp),
                 fontSize = FontSize.EXTRA_SMALL,
                 fontWeight = FontWeight.Bold,
-                color = statusText,
+                color = statusColor,
                 fontFamily = AppFont()
             )
         }
         WithdrawalAmount(withdrawal)
         Column(Modifier.fillMaxWidth().border(1.dp, colors.line, RoundedCornerShape(14.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Resources.String.Iban), color = colors.onSurfaceVariant)
-            Text("\u2066${withdrawal.iban}\u2069", fontWeight = FontWeight.Bold)
+            val masked = maskedIban(withdrawal.iban)
+            val checks = withdrawal.payoutChecks
+            if (checks == null) {
+                Text(stringResource(Resources.String.Iban), color = colors.onSurfaceVariant)
+                Text(masked, fontWeight = FontWeight.Bold)
+            } else SettlementChecks(checks, masked)
             if (withdrawal.settlementOrderIds.isNotEmpty()) {
                 var expanded by remember(withdrawal.id) { mutableStateOf(false) }
                 TextButton(onClick = { expanded = !expanded }) {
@@ -237,7 +239,7 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
                 Text(it)
             }
         }
-        if (statusUpper in setOf("PENDING", "APPROVED")) {
+        if (withdrawal.reviewable) {
             Text(
                 text = stringResource(Resources.String.AdmWdReviewBtn),
                 modifier = Modifier
@@ -256,60 +258,177 @@ fun WithdrawalItem(withdrawal: AdminWithdrawal, onClick: () -> Unit) {
     }
 }
 
+private val AdminWithdrawal.reviewable: Boolean get() =
+    status in setOf("PENDING", "APPROVED") || payoutChecks?.openCases?.isNotEmpty() == true
+
+private fun maskedIban(iban: String) = "\u2066•••• ${iban.takeLast(4).toFaDigits()}\u2069"
+
 @Composable
-fun ProcessWithdrawalDialog(
+private fun SettlementChecks(checks: AdminPayoutChecks, maskedIban: String) {
+    val strings = Resources.String
+    val bank = checks.bankName?.let { "$it  ·  $maskedIban" } ?: maskedIban
+    CheckRow(stringResource(strings.PayoutOwnerMatch), stringResource(strings.payoutOwnership(checks.ownership)),
+        checks.ownership != "VERIFIED")
+    CheckRow(stringResource(strings.PayoutBankDestination), bank)
+    val shortfall = when {
+        checks.ledgerShortfall > 0 -> stringResource(strings.PriceFormat, checks.ledgerShortfall.amountLabel())
+        !checks.ledgerConsistent -> stringResource(strings.PayoutLedgerMismatch)
+        else -> stringResource(strings.PayoutNone)
+    }
+    CheckRow(stringResource(strings.PayoutLedgerShortfall), shortfall, !checks.ledgerConsistent || checks.ledgerShortfall > 0)
+    CheckRow(stringResource(strings.PayoutOpenCases),
+        if (checks.openCases.isEmpty()) stringResource(strings.PayoutNone) else checks.openCases.size.toFaDigits(),
+        checks.openCases.isNotEmpty())
+    checks.receiptReference?.let { CheckRow(stringResource(strings.PayoutReceipt), "\u2066$it\u2069") }
+}
+
+@Composable
+private fun CheckRow(label: String, value: String, blocked: Boolean = false) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, Modifier.weight(1f), color = AppTheme.colors.onSurfaceVariant)
+        Text(value, Modifier.weight(1f), textAlign = TextAlign.End, fontWeight = FontWeight.Bold,
+            color = if (blocked) AppTheme.colors.palette.danger else AppTheme.colors.onSurface)
+    }
+}
+
+@Composable
+private fun ProcessWithdrawalDialog(
     withdrawal: AdminWithdrawal,
     isLoading: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (String, String?) -> Unit
+    onAction: (AdminWithdrawalAction) -> Unit,
 ) {
+    val strings = Resources.String
+    val checks = withdrawal.payoutChecks
+    val financed = checks != null || withdrawal.settlementOrderIds.isNotEmpty()
+    val pending = withdrawal.status == "PENDING"
+    val active = pending || withdrawal.status == "APPROVED"
     var adminNote by remember(withdrawal.id) { mutableStateOf("") }
+    var receipt by remember(withdrawal.id) { mutableStateOf("") }
     var checked by remember(withdrawal.id) { mutableStateOf(false) }
-    
+    val receiptValid = receipt.trim().matches(Regex("[A-Za-z0-9][A-Za-z0-9/._-]{0,79}"))
+
     AlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
-        title = { Text(stringResource(Resources.String.AdmWdDialogTitle), fontFamily = AppFont()) },
+        title = { Text(stringResource(strings.AdmWdDialogTitle), fontFamily = AppFont()) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(Resources.String.AdmWdUserFormat, withdrawal.userFullName ?: withdrawal.userId), fontFamily = AppFont())
-                Text(stringResource(Resources.String.AdmWdEmailFormat, withdrawal.userEmail ?: "-"), fontFamily = AppFont())
+                Text(stringResource(strings.AdmWdUserFormat, withdrawal.userFullName ?: withdrawal.userId), fontFamily = AppFont())
                 WithdrawalAmount(withdrawal)
-                Text(stringResource(Resources.String.AdmWdIbanFormat, withdrawal.iban), fontFamily = AppFont())
-                Text(stringResource(Resources.String.AdminPayoutManual))
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked, { checked = it }, enabled = !isLoading)
-                    Text(stringResource(Resources.String.AdminPayoutVerified))
+                Text(stringResource(strings.AdmWdIbanFormat, "\u2066${withdrawal.iban}\u2069"), fontFamily = AppFont())
+                checks?.let {
+                    SettlementChecks(it, maskedIban(withdrawal.iban))
+                    if (active && !it.sellerVerification) {
+                        TextButton(onClick = { onAction(AdminWithdrawalAction.VerifyOwnership) }, enabled = !isLoading) {
+                            Text(stringResource(strings.PayoutVerify))
+                        }
+                    } else if (active && it.ownership != "VERIFIED") {
+                        Text(stringResource(strings.PayoutSellerMustVerify), style = MaterialTheme.typography.bodySmall)
+                    }
+                    PayoutCaseControls(withdrawal.settlementOrderIds.takeIf { active }.orEmpty(), it, isLoading, onAction)
                 }
-                OutlinedTextField(
-                    enabled = !isLoading,
-                    value = adminNote,
-                    onValueChange = { adminNote = it },
-                    label = { Text(stringResource(Resources.String.AdmWdAdminNote), fontFamily = AppFont()) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (active && financed && !pending) {
+                    Text(stringResource(strings.PayoutVerifiedReceiptHelp), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(receipt, { input ->
+                        receipt = input.map { character -> character.digitToIntOrNull()?.digitToChar() ?: character }
+                            .joinToString("")
+                    }, Modifier.fillMaxWidth(), enabled = !isLoading && checks?.clear == true, singleLine = true,
+                        isError = receipt.isNotBlank() && !receiptValid, label = { Text(stringResource(strings.PayoutReceipt)) })
+                }
+                if (active && !financed) {
+                    Text(stringResource(strings.AdminPayoutManual))
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked, { checked = it }, enabled = !isLoading)
+                        Text(stringResource(strings.AdminPayoutVerified))
+                    }
+                }
+                if (active) OutlinedTextField(adminNote, { adminNote = it }, Modifier.fillMaxWidth(), enabled = !isLoading,
+                    label = { Text(stringResource(strings.AdmWdAdminNote), fontFamily = AppFont()) })
             }
         },
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (active) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(
-                    onClick = { onConfirm("REJECTED", adminNote.ifEmpty { null }) },
+                    onClick = { onAction(AdminWithdrawalAction.Decide("REJECTED", adminNote.trim())) },
                     enabled = !isLoading && adminNote.isNotBlank(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text(stringResource(Resources.String.AdmWdReject), fontFamily = AppFont())
+                    Text(stringResource(strings.AdmWdReject), fontFamily = AppFont())
+                }
+                val status = if (financed && pending) "APPROVED" else "PAID"
+                val label = when {
+                    !financed -> strings.AdmWdApprovePay
+                    pending -> strings.PayoutApprove
+                    else -> strings.PayoutRecordReceipt
                 }
                 Button(
-                    onClick = { onConfirm("PAID", adminNote.ifBlank { null }) },
-                    enabled = !isLoading && checked
+                    onClick = {
+                        onAction(AdminWithdrawalAction.Decide(status, adminNote.trim().ifEmpty { null },
+                            receipt.trim().takeIf { financed && !pending }))
+                    },
+                    enabled = !isLoading && if (financed) checks?.clear == true && (pending || receiptValid) else checked,
                 ) {
-                    Text(stringResource(Resources.String.AdmWdApprovePay), fontFamily = AppFont())
+                    Text(stringResource(label), fontFamily = AppFont())
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text(stringResource(Resources.String.Cancel), fontFamily = AppFont())
+                Text(stringResource(strings.Cancel), fontFamily = AppFont())
+            }
+        },
+    )
+}
+
+@Composable
+private fun PayoutCaseControls(
+    orders: List<Long>,
+    checks: AdminPayoutChecks,
+    busy: Boolean,
+    onAction: (AdminWithdrawalAction) -> Unit,
+) {
+    val strings = Resources.String
+    var showNew by remember(checks.openCases) { mutableStateOf(false) }
+    var closing by remember(checks.openCases) { mutableStateOf<Long?>(null) }
+    var note by remember(showNew, closing, checks.openCases) { mutableStateOf("") }
+    var order by remember(showNew, orders) { mutableStateOf(orders.firstOrNull()) }
+    var chooseOrder by remember { mutableStateOf(false) }
+    checks.openCases.forEach { case ->
+        Text(stringResource(strings.PayoutCaseOrder, case.orderId.toFaDigits()), fontWeight = FontWeight.Bold)
+        Text(case.reason)
+        TextButton(onClick = { showNew = false; closing = case.id }, enabled = !busy) {
+            Text(stringResource(strings.PayoutCloseCase))
+        }
+    }
+    if (orders.isNotEmpty()) TextButton(onClick = { closing = null; showNew = true }, enabled = !busy) {
+        Text(stringResource(strings.PayoutOpenCase))
+    }
+    if (showNew) Box {
+        TextButton(onClick = { chooseOrder = true }, enabled = !busy && orders.size > 1) {
+            order?.let { Text(stringResource(strings.PayoutCaseOrder, it.toFaDigits())) }
+        }
+        DropdownMenu(expanded = chooseOrder, onDismissRequest = { chooseOrder = false }) {
+            orders.forEach { id ->
+                DropdownMenuItem(text = { Text(stringResource(strings.PayoutCaseOrder, id.toFaDigits())) },
+                    onClick = { order = id; chooseOrder = false })
             }
         }
-    )
+    }
+    if (showNew || closing != null) {
+        val label = if (showNew) strings.PayoutCaseReason else strings.PayoutCaseResolution
+        OutlinedTextField(note, { note = it.take(500) }, Modifier.fillMaxWidth(), enabled = !busy,
+            label = { Text(stringResource(label)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { showNew = false; closing = null }, enabled = !busy) {
+                Text(stringResource(strings.Cancel))
+            }
+            TextButton(onClick = {
+                val action = if (showNew) AdminWithdrawalAction.OpenCase(requireNotNull(order), note.trim())
+                else AdminWithdrawalAction.CloseCase(requireNotNull(closing), note.trim())
+                onAction(action)
+            }, enabled = !busy && note.isNotBlank() && (!showNew || order != null)) {
+                Text(stringResource(strings.Confirm))
+            }
+        }
+    }
 }

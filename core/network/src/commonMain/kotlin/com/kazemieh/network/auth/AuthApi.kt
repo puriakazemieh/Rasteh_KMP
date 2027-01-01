@@ -1,5 +1,7 @@
 package com.kazemieh.network.auth
 
+import com.kazemieh.common.auth.LoginOtpDelivery
+
 import com.kazemieh.network.common.PageResponse
 
 import com.kazemieh.network.auth.dto.request.LoginRequest
@@ -24,7 +26,7 @@ interface AuthApi {
     suspend fun resetPassword(request: ResetPasswordRequest)
     suspend fun webSession(): AuthResponse
 
-    suspend fun sendLoginOtp(request: SendLoginOtpRequest)
+    suspend fun sendLoginOtp(request: SendLoginOtpRequest): LoginOtpDelivery
 
     suspend fun loginWithOtp(request: LoginWithOtpRequest): AuthResponse
 

@@ -5,13 +5,14 @@
 |com.kazemieh.admin.orders.AdminOrderContractTest|2|0|0|0|
 |com.kazemieh.admin.products.AdminInteractionsContractTest|2|0|0|0|
 |com.kazemieh.auth.screen.AuthStateTest|2|0|0|0|
+|com.kazemieh.auth.screen.OtpCooldownTest|1|0|0|0|
 |com.kazemieh.bazaar.CapabilitiesViewModelsTest|6|0|0|0|
 |com.kazemieh.bazaar.CityAndApplicationTest|3|0|0|0|
 |com.kazemieh.bazaar.ExchangePolicyTest|4|0|0|0|
 |com.kazemieh.bazaar.HomeInteractionTest|2|0|0|0|
 |com.kazemieh.bazaar.PublicationAndChatTest|2|0|0|0|
 |com.kazemieh.bazaar.RedesignContractTest|6|0|0|0|
-|com.kazemieh.bazaar.RedesignRenderTest|2|0|0|0|
+|com.kazemieh.bazaar.RedesignRenderTest|3|0|0|0|
 |com.kazemieh.bazaar.SalesAndImageTest|3|0|0|0|
 |com.kazemieh.bazaar.StoreCodeTest|1|0|0|0|
 |com.kazemieh.blog.BlogContractTest|2|0|0|0|
@@ -28,6 +29,8 @@
 |com.kazemieh.data.StoreManagementTest|5|0|0|0|
 |com.kazemieh.data.auth.mapper.UserMapperTest|1|0|0|0|
 |com.kazemieh.data.auth.repository.AuthRepositorySignOutTest|2|0|0|0|
+|com.kazemieh.data.marketplace.ListingDraftStoreTest|1|0|0|0|
+|com.kazemieh.data.marketplace.ProductDraftStoreTest|1|0|0|0|
 |com.kazemieh.data.workspace.AgentOfflineDraftQueueTest|1|0|0|0|
 |com.kazemieh.designsystem.RastehFormattingTest|2|0|0|0|
 |com.kazemieh.designsystem.RedesignPaletteTest|1|0|0|0|
@@ -44,4 +47,4 @@
 |com.kazemieh.profile.club.CustomerClubViewModelTest|2|0|0|0|
 |com.kazemieh.settings.SettingsViewModelTest|1|0|0|0|
 |com.kazemieh.support.SupportResourcesSmokeTest|1|0|0|0|
-|جمع|104|0|0|0|
+|جمع|108|0|0|0|

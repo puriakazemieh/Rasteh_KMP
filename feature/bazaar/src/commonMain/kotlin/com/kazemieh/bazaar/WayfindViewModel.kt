@@ -3,6 +3,9 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.discovery.MarketRoute
+import com.kazemieh.domain.discovery.DiscoveryFeedRepository
+import kotlinx.coroutines.Job
 import com.kazemieh.domain.marketplace.MarketplaceLocation
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Shop
@@ -19,22 +22,34 @@ data class WayfindState(
 /** مسیریابِ داخلِ محل (wayfind/floorMap): محل + فروشگاه‌هایش، گروه‌بندی‌شده بر اساسِ طبقه. */
 class WayfindViewModel(
     private val repository: MarketplaceRepository,
+    private val discovery: DiscoveryFeedRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WayfindState())
     val state = _state.asStateFlow()
 
     private var loadedFor: Long? = null
+    private val _route = MutableStateFlow<Pair<Long, AppResult<MarketRoute>>?>(null)
+    val route = _route.asStateFlow()
+    private var routeJob: Job? = null
+
+    fun routeTo(locationId: Long, shopId: Long) {
+        val service = discovery ?: return
+        routeJob?.cancel()
+        _route.value = shopId to AppResult.Loading
+        routeJob = viewModelScope.launch { _route.value = shopId to service.marketRoute(locationId, shopId) }
+    }
 
     fun load(locationId: Long) {
         if (loadedFor == locationId && _state.value.shops !is AppResult.Error) return
-        _state.update { it.copy(shops = AppResult.Loading) }
+        _state.update { it.copy(location = null, shops = AppResult.Loading) }
         loadedFor = locationId
         viewModelScope.launch {
             val loc = repository.getLocation(locationId)
-            if (loc is AppResult.Success) _state.update { it.copy(location = loc.data) }
+            if (loc is AppResult.Success && loadedFor == locationId) _state.update { it.copy(location = loc.data) }
         }
         viewModelScope.launch {
-            _state.update { it.copy(shops = repository.getShopsByLocation(locationId, null)) }
+            val shops = repository.getShopsByLocation(locationId, null)
+            if (loadedFor == locationId) _state.update { it.copy(shops = shops) }
         }
     }
 }

@@ -7,6 +7,8 @@ import com.kazemieh.data.wallet.mapper.toDomain
 import com.kazemieh.domain.admin.AdminPage
 import com.kazemieh.domain.wallet.*
 import com.kazemieh.network.admin.AdminApi
+import com.kazemieh.network.admin.dto.request.AdminClosePayoutCaseRequest
+import com.kazemieh.network.admin.dto.request.AdminOpenPayoutCaseRequest
 import com.kazemieh.network.admin.dto.request.AdminProcessWithdrawalRequest
 import com.kazemieh.network.admin.dto.request.AdminWalletAdjustRequest
 import com.kazemieh.network.common.safeApiCall
@@ -56,9 +58,16 @@ class WalletRepositoryImpl(
 
     override suspend fun processWithdrawal(
         id: Long,
-        status: String,
-        adminNote: String?
+        action: AdminWithdrawalAction,
     ): AppResult<Unit> = safeApiCall {
-        adminApi.processWithdrawal(id, AdminProcessWithdrawalRequest(status, adminNote))
+        when (action) {
+            is AdminWithdrawalAction.Decide -> adminApi.processWithdrawal(id,
+                AdminProcessWithdrawalRequest(action.status, action.note, action.receiptReference))
+            AdminWithdrawalAction.VerifyOwnership -> adminApi.verifyPayoutOwnership(id)
+            is AdminWithdrawalAction.OpenCase -> adminApi.openPayoutCase(id,
+                AdminOpenPayoutCaseRequest(action.orderId, action.reason))
+            is AdminWithdrawalAction.CloseCase -> adminApi.closePayoutCase(id, action.caseId,
+                AdminClosePayoutCaseRequest(action.resolution))
+        }
     }
 }

@@ -3,6 +3,8 @@ package com.kazemieh.bazaar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.common.AppResult
+import com.kazemieh.common.discovery.MarketPoint
+import kotlinx.coroutines.Job
 import com.kazemieh.domain.marketplace.MarketplaceRepository
 import com.kazemieh.domain.marketplace.Product
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,8 @@ class CompareViewModel(
     private val _alert = MutableStateFlow<AppResult<Boolean>?>(null)
     val alert = _alert.asStateFlow()
     private var loaded: Long? = null
+    private var origin: MarketPoint? = null
+    private var comparison: Job? = null
 
     fun saveAlert(item: Product, amount: Long) {
         if (loaded != item.id || amount !in 1 until item.price.toLong() ||
@@ -42,22 +46,15 @@ class CompareViewModel(
         }
     }
 
-    fun load(productId: Long) {
-        if (loaded == productId && _state.value !is AppResult.Error) return
+    fun load(productId: Long, point: MarketPoint? = null) {
+        if (loaded == productId && origin == point && _state.value !is AppResult.Error) return
+        if (loaded != productId) _alert.value = null
         _state.value = AppResult.Loading
         loaded = productId
-        _alert.value = null
-        viewModelScope.launch {
-            val product = repository.getProduct(productId)
-            val others = repository.getOtherSellers(productId)
-            if (loaded != productId) return@launch
-            if (product is AppResult.Error || others is AppResult.Error) {
-                _state.value = if (product is AppResult.Error) product else others as AppResult.Error
-                return@launch
-            }
-            val base = if (product is AppResult.Success) listOf(product.data) else emptyList()
-            val rest = if (others is AppResult.Success) others.data else emptyList()
-            _state.value = AppResult.Success((base + rest).distinctBy { it.id })
-        }
+        origin = point
+        comparison?.cancel()
+        comparison = viewModelScope.launch { _state.value = repository.compareProducts(productId, point) }
     }
+
+    fun retry(productId: Long) = load(productId, origin)
 }

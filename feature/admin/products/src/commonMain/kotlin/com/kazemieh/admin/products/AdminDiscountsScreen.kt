@@ -167,24 +167,18 @@ fun AdminDiscountsScreen(
         CreateDiscountDialog(
             discount = selectedDiscount,
             onDismiss = { showDialog = false },
-            onConfirm = { code, type, value, max, min, limit, active ->
-                if (selectedDiscount == null) {
-                    viewModel.handleIntent(
-                        AdminDiscountsIntent.CreateDiscount(
-                            com.kazemieh.domain.admin.CreateDiscountParam(
-                                code, type, value, max, min, null, null, limit, active
-                            )
-                        )
-                    )
+            onConfirm = { form ->
+                val selected = selectedDiscount
+                if (selected == null) {
+                    viewModel.handleIntent(AdminDiscountsIntent.CreateDiscount(form))
                 } else {
-                    viewModel.handleIntent(
-                        AdminDiscountsIntent.UpdateDiscount(
-                            selectedDiscount!!.id,
-                            com.kazemieh.domain.admin.UpdateDiscountParam(
-                                code, type, value, max, min, null, null, limit, active
-                            )
-                        )
-                    )
+                    viewModel.handleIntent(AdminDiscountsIntent.UpdateDiscount(
+                        selected.id,
+                        com.kazemieh.domain.admin.UpdateDiscountParam(
+                            form.code, form.type, form.value, form.maxDiscountAmount, form.minOrderAmount,
+                            form.startDate, form.endDate, form.usageLimit, form.isActive, form.discoverable,
+                        ),
+                    ))
                 }
                 showDialog = false
             }

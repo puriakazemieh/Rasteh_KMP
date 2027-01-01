@@ -177,23 +177,22 @@ internal fun VendorSales(result: AppResult<List<Order>>, retry: () -> Unit, now:
 }
 
 @Composable
-internal fun WeeklyRevenue(orders: List<Order>, now: Instant, open: () -> Unit) {
-    val report = remember(orders, now.epochSeconds / 60) { salesPeriod(orders, 7, now) }
-    val peak = report.revenue.max().coerceAtLeast(1L)
+internal fun WeeklyRevenue(revenue: List<Long>, open: () -> Unit) {
+    val peak = revenue.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     val palette = com.kazemieh.designsystem.AppTheme.colors.palette
     OutlinedCard(onClick = open, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(S.AdmWeeklySales), style = MaterialTheme.typography.titleMedium)
-            Text(money(report.sales), color = palette.brand, style = MaterialTheme.typography.titleSmall)
+            Text(money(revenue.sum()), color = palette.brand, style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth().height(96.dp), verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.SpaceEvenly) {
-                report.revenue.forEach { value ->
+                revenue.forEach { value ->
                     Spacer(Modifier.width(22.dp).height((2 + 94f * value / peak).dp)
                         .background(if (value == peak) palette.action else palette.bar, RoundedCornerShape(6.dp)))
                 }
             }
             Text(stringResource(S.VendorSalesNetLabel), style = MaterialTheme.typography.bodySmall)
-            if (report.missing) Text(stringResource(S.VendorMissingDates))
+
         }
     }
 }

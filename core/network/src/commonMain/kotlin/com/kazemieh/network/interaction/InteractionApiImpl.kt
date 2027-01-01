@@ -12,6 +12,7 @@ import com.kazemieh.network.interaction.dto.response.OfferResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -27,6 +28,9 @@ class InteractionApiImpl(
             setBody(request)
         }
     }
+
+    override suspend fun getShopConversations(shopId: Long, page: Int): com.kazemieh.network.interaction.dto.response.ShopInboxResponse =
+        safeApiCallRaw { client.get("/api/chat/shops/$shopId/conversations") { parameter("page", page) } }
 
     override suspend fun getConversations(): List<ConversationResponse> = safeApiCallRaw {
         client.get("/api/chat/conversations")

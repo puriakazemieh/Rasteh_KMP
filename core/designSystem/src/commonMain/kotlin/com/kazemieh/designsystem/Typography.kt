@@ -2,21 +2,26 @@ package com.kazemieh.designsystem
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // =====================================================================================
 //  Rasteh Design System · Typography
-//  خانواده: Vazirmatn (typeface_fa) · مقیاس بر اساس DesignSystem-Rasteh
+//  خانواده: Vazirmatn · مقیاس بر اساس DesignSystem-Rasteh
 //  ۸۰۰/۳۴ عنوان بزرگ · ۷۰۰/۲۴ سرصفحه · ۶۰۰/۱۷ عنوان کارت · ۴۰۰/۱۵ بدنه (lh 1.9)
 //  ۵۰۰/۱۴ دکمه · ۵۰۰/۱۱ کپشن (letterSpacing 1.5)
 // =====================================================================================
 
 @Composable
-fun AppTypography(): Typography {
-    val family = AppFont()
+fun AppTypography(family: FontFamily = AppFont()): Typography {
+    val defaults = Typography()
     return Typography(
+        displayMedium = defaults.displayMedium.copy(fontFamily = family),
+        displaySmall = defaults.displaySmall.copy(fontFamily = family),
+        headlineLarge = defaults.headlineLarge.copy(fontFamily = family),
+        headlineSmall = defaults.headlineSmall.copy(fontFamily = family),
         // کالکشن پاییز و زمستان · بزرگ‌ترین تیتر
         displayLarge = TextStyle(
             fontFamily = family,

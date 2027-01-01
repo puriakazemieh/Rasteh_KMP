@@ -35,6 +35,9 @@ object RastehNumberFormatter {
 
 /** Exact integer money formatter (no Double rounding). */
 object RastehPriceFormatter {
+    fun checkoutIrr(amount: Long): String =
+        if (amount % 10L == 0L) format(amount / 10L, "تومان") else format(amount)
+
     fun format(minorUnits: Long, currency: String = "IRR", persian: Boolean = true): String {
         val sign = if (minorUnits < 0) "-" else ""
         val raw = (if (minorUnits < 0) -minorUnits else minorUnits).toString()

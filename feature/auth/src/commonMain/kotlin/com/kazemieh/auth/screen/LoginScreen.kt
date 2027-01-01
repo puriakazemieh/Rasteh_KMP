@@ -1,6 +1,7 @@
 package com.kazemieh.auth.screen
 
 
+import com.kazemieh.common.util.toFaDigits
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +152,7 @@ fun LoginContent(
 
                     if (state.resendTimer > 0) {
                         Text(
-                            text = state.resendTimer.toString(),
+                            text = stringResource(Resources.String.OtpRetryIn, state.resendTimer.toString().toFaDigits()),
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     } else {

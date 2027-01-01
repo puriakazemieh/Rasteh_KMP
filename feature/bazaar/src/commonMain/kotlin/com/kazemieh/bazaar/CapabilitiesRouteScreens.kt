@@ -145,7 +145,9 @@ fun RfqComparisonRoute(
             }
         },
     ) { data ->
-        RfqComparisonScreen(data = data, onAcceptQuote = viewModel::acceptQuote)
+        var selected by remember(data.rfq.id) { mutableStateOf<com.kazemieh.domain.rfq.RfqQuote?>(null) }
+        RfqComparisonScreen(data = data, onAcceptQuote = viewModel::acceptQuote, onCheckout = { selected = it })
+        selected?.let { quote -> WholesaleCheckoutDialog(data, quote, dismiss = { selected = null }) }
     }
     if (showForm) {
         ModalBottomSheet(onDismissRequest = { showForm = false }) {

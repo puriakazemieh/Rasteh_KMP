@@ -27,6 +27,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TextButton
+import com.kazemieh.common.discovery.MarketRoute
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,10 +51,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.kazemieh.designsystem.Resources
 
-/**
- * مسیریابِ داخلِ محل (wayfind) · MVP: فهرستِ طبقاتِ محل و فروشگاه‌های هر طبقه.
- * فازِ بعدی: نقشهٔ گرافیکی با مختصاتِ mapX/mapY.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WayfindScreen(
@@ -59,6 +62,29 @@ fun WayfindScreen(
 ) {
     LaunchedEffect(locationId) { viewModel.load(locationId) }
     val state by viewModel.state.collectAsState()
+    var destination by rememberSaveable(locationId) { mutableStateOf<Long?>(null) }
+    destination?.let { id ->
+        val route by viewModel.route.collectAsState()
+        LaunchedEffect(locationId, id) { viewModel.routeTo(locationId, id) }
+        ModalBottomSheet(onDismissRequest = { destination = null }) {
+            LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item {
+                    Text(state.shops.let { (it as? AppResult.Success)?.data?.find { shop -> shop.id == id }?.name }
+                        ?: stringResource(Resources.String.MarketStartRoute), style = MaterialTheme.typography.titleLarge)
+                    when (val response = route?.takeIf { it.first == id }?.second ?: AppResult.Loading) {
+                        AppResult.Loading -> CircularProgressIndicator()
+                        is AppResult.Error -> com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.SearchError)) {
+                            viewModel.routeTo(locationId, id)
+                        }
+                        is AppResult.Success -> MarketRouteCard(response.data)
+                    }
+                    TextButton(onClick = { destination = null; navigateToShop(id) }) {
+                        Text(stringResource(Resources.String.SearchOpenShop))
+                    }
+                }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -131,7 +157,14 @@ fun WayfindScreen(
                                 )
                             }
                             shops.forEach { shop ->
-                                item(key = "shop-${shop.id}") { WayfindShopRow(shop = shop, onClick = { navigateToShop(shop.id) }) }
+                                item(key = "shop-${shop.id}") {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        WayfindShopRow(shop = shop, onClick = { navigateToShop(shop.id) })
+                                        TextButton(onClick = { destination = shop.id }) {
+                                            Text(stringResource(Resources.String.MarketStartRoute))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -160,5 +193,31 @@ private fun WayfindShopRow(shop: Shop, onClick: () -> Unit) {
             }
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+@Composable
+internal fun MarketRouteCard(route: MarketRoute) {
+    if (route.steps.isEmpty()) {
+        com.kazemieh.designsystem.StatusMessage(stringResource(Resources.String.MarketRouteUnavailable))
+        return
+    }
+    var position by rememberSaveable(route.steps.size) { mutableStateOf(0) }
+    val step = route.steps[position.coerceIn(route.steps.indices)]
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(Resources.String.MarketRouteProgress, (position + 1).toFaDigits(),
+            route.steps.size.toFaDigits()), color = MaterialTheme.colorScheme.primary)
+        Text(step.title, style = MaterialTheme.typography.titleMedium)
+        Text(step.instruction.toFaDigits())
+        step.distanceMeters?.let { Text(stringResource(Resources.String.MarketRouteDistance, it.toFaDigits())) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { position-- }, enabled = position > 0) {
+                Text(stringResource(Resources.String.MarketRoutePrevious))
+            }
+            OutlinedButton(onClick = { position++ }, enabled = position < route.steps.lastIndex) {
+                Text(stringResource(Resources.String.MarketRouteNext))
+            }
+        }
     }
 }

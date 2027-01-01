@@ -11,6 +11,8 @@ import com.kazemieh.network.cart.dto.*
 import com.kazemieh.network.cart.dto.*
 import io.ktor.client.HttpClient
 import io.ktor.client.request.*
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 class CartApiImpl(
     private val client: HttpClient
@@ -22,6 +24,7 @@ class CartApiImpl(
 
     override suspend fun addItem(request: AddCartItemRequest): CartResponse = safeApiCallRaw {
         client.post("api/cart/items") {
+            contentType(ContentType.Application.Json)
             setBody(request)
         }
     }
@@ -62,6 +65,7 @@ class CartApiImpl(
 
     override suspend fun applyDiscount(request: ApplyDiscountRequest): CartResponse = safeApiCallRaw {
         client.post("api/cart/discount") {
+            contentType(ContentType.Application.Json)
             setBody(request)
         }
     }

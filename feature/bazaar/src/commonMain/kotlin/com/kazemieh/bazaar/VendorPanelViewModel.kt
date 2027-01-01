@@ -28,8 +28,11 @@ data class VendorPanelState(
     val products: AppResult<List<Product>> = AppResult.Loading,
     val orders: AppResult<List<Order>> = AppResult.Loading,
     val offers: AppResult<List<Offer>> = AppResult.Loading,
+    val inbox: AppResult<com.kazemieh.domain.interaction.ShopInbox> = AppResult.Loading,
+    val inboxPage: Int = -1,
+    val loadingInbox: Boolean = false,
+    val inboxPageFailed: Boolean = false,
     val busy: Boolean = false,
-    val published: Int = 0,
     val message: String? = null,
 )
 
@@ -41,6 +44,8 @@ class VendorPanelViewModel(
 
     private val _state = MutableStateFlow(VendorPanelState())
     val state = _state.asStateFlow()
+
+    private var inboxJob: kotlinx.coroutines.Job? = null
 
     init { loadShops() }
 
@@ -58,12 +63,43 @@ class VendorPanelViewModel(
     fun selectShop(shopId: Long, name: String) {
         val own = (_state.value.shops as? AppResult.Success)?.data ?: return
         if (own.none { it.id == shopId }) return
+        inboxJob?.cancel()
         _state.update { it.copy(shopId = shopId, shopName = name, analytics = null, analyticsFailed = false,
-            products = AppResult.Loading, orders = AppResult.Loading, offers = AppResult.Loading) }
+            products = AppResult.Loading, orders = AppResult.Loading, offers = AppResult.Loading,
+            inbox = AppResult.Loading, inboxPage = -1, loadingInbox = false, inboxPageFailed = false) }
         loadShopData(shopId)
+        if (_state.value.tab == 5) loadInbox()
     }
 
-    fun onTab(tab: Int) = _state.update { it.copy(tab = tab) }
+    fun onTab(tab: Int) {
+        _state.update { it.copy(tab = tab) }
+        if (tab == 5 && _state.value.inbox == AppResult.Loading) loadInbox()
+    }
+
+    fun loadInbox(next: Boolean = false) {
+        val old = _state.value
+        val shop = old.shopId ?: return
+        if (old.loadingInbox) return
+        val existing = (old.inbox as? AppResult.Success)?.data
+        if (next && existing?.hasMore != true) return
+        val page = if (next) old.inboxPage + 1 else 0
+        _state.update { it.copy(loadingInbox = true, inboxPageFailed = false,
+            inbox = if (next) it.inbox else AppResult.Loading) }
+        inboxJob = viewModelScope.launch {
+            val result = interaction.getShopConversations(shop, page)
+            _state.update {
+                if (it.shopId != shop) it
+                else when (result) {
+                    is AppResult.Success -> {
+                        val items = (if (next) existing?.items.orEmpty() else emptyList()) + result.data.items
+                        it.copy(inbox = AppResult.Success(result.data.copy(items = items.distinctBy { row -> row.id })),
+                            inboxPage = page, loadingInbox = false)
+                    }
+                    else -> it.copy(inbox = if (next) it.inbox else result, loadingInbox = false, inboxPageFailed = next)
+                }
+            }
+        }
+    }
 
     fun reloadShop() {
         val current = _state.value
@@ -94,20 +130,6 @@ class VendorPanelViewModel(
         }
     }
 
-    private data class Draft(val shop: Long, val name: String, val price: Double, val stock: Int, val condition: String)
-    private var pending: Pair<Draft, String>? = null
-
-    fun createProduct(name: String, price: Double, stock: Int, condition: String) {
-        val shop = _state.value.shopId ?: return
-        if (name.isBlank() || !price.isFinite() || price < 0 || stock < 0 || _state.value.busy) return
-        val draft = Draft(shop, name.trim(), price, stock, condition)
-        val key = pending?.takeIf { it.first == draft }?.second ?: exchangeKey()
-        pending = draft to key
-        mutateProduct(publish = true) {
-            repository.createProduct(shop, draft.name, null, price, null, null, condition, stock, null, null, null, publicationId = key)
-        }
-    }
-
     fun deleteProduct(id: Long) = mutateProduct { repository.deleteProduct(id) }
 
     fun toggleProductActive(id: Long, active: Boolean) = mutateProduct {
@@ -118,23 +140,17 @@ class VendorPanelViewModel(
         )
     }
 
-    private fun mutateProduct(publish: Boolean = false, action: suspend () -> AppResult<*>) {
+    private fun mutateProduct(action: suspend () -> AppResult<*>) {
         val shopId = _state.value.shopId ?: return
         if (_state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             val ok = action() is AppResult.Success
-            if (ok && publish) pending = null
             val updated = if (ok) repository.getMyShopProducts(shopId) else null
-            val message = when {
-                !ok -> getString(if (publish) Resources.String.VmProductAddFailed else Resources.String.VendorError)
-                publish -> getString(Resources.String.VmProductAdded)
-                else -> null
-            }
+            val message = if (ok) null else getString(Resources.String.VendorError)
             _state.update {
                 if (it.shopId != shopId) it.copy(busy = false)
-                else it.copy(products = updated ?: it.products, busy = false, message = message,
-                    published = it.published + if (ok && publish) 1 else 0)
+                else it.copy(products = updated ?: it.products, busy = false, message = message)
             }
         }
     }

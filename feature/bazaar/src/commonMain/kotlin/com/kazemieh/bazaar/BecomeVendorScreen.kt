@@ -53,6 +53,7 @@ import com.kazemieh.designsystem.AppTheme
 fun BecomeVendorScreen(
     navigateBack: () -> Unit,
     viewModel: BecomeVendorViewModel = koinViewModel(),
+    openVendor: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -71,6 +72,11 @@ fun BecomeVendorScreen(
             )
         },
     ) { padding ->
+        if (state.progress != null || state.loadingProgress) {
+            SellerApplicationPanel(state, viewModel, Modifier.fillMaxSize().padding(padding), openVendor)
+            return@Scaffold
+        }
+
         if (state.submitted) {
             SubmittedContent(modifier = Modifier.fillMaxSize().padding(padding), onDone = navigateBack)
             return@Scaffold
@@ -83,6 +89,7 @@ fun BecomeVendorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 12.dp),
         ) {
+            SellerApplicationSelector(state, viewModel)
             Text(
                 text = stringResource(Resources.String.BvIntro),
                 fontSize = FontSize.SMALL,
@@ -187,6 +194,17 @@ fun BecomeVendorScreen(
                 Text(state.address)
             }
             if (state.correctionId == null) {
+                Text(stringResource(Resources.String.VendorDocuments), style = MaterialTheme.typography.titleMedium)
+                ListingPicker(state.documentPhoto, enabled = !state.isSubmitting, select = viewModel::selectDocument)
+                if (state.documentPhoto != null) {
+                    if (state.name.isBlank() || state.address.isBlank()) {
+                        Text(stringResource(Resources.String.VendorDocumentReady))
+                    }
+                    androidx.compose.material3.TextButton(onClick = viewModel::uploadDocument,
+                        enabled = state.name.isNotBlank() && state.address.isNotBlank() && !state.isSubmitting) {
+                        Text(stringResource(Resources.String.VendorDocumentUpload))
+                    }
+                }
                 ToggleRow(stringResource(Resources.String.StoreApplicationConsent), state.consent) {
                     viewModel.handleIntent(BecomeVendorIntent.OnConsent(it))
                 }
@@ -207,7 +225,7 @@ fun BecomeVendorScreen(
             PrimaryButton(
                 text = stringResource(when { state.isSubmitting -> Resources.String.BvSubmitting; state.correctionId != null -> Resources.String.RequestReview; else -> Resources.String.BvSubmit }),
                 enabled = state.canSubmit,
-                onClick = { viewModel.handleIntent(BecomeVendorIntent.Submit) },
+                onClick = { if (state.documentPhoto != null) viewModel.submitWithDocument() else viewModel.handleIntent(BecomeVendorIntent.Submit) },
             )
             Spacer(Modifier.height(24.dp))
         }
@@ -215,7 +233,7 @@ fun BecomeVendorScreen(
 }
 
 @Composable
-private fun ToggleRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
